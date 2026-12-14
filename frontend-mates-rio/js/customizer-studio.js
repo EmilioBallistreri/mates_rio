@@ -58,8 +58,9 @@ const studio = {
   activeProduct: 'mate', // 'mate' | 'termo' | 'caja'
   activeRibbonTab: 'text', // 'product' | 'text' | 'icons' | 'upload' | 'lines' | 'finish'
   viewMode: '2d', // '2d' | '360'
-  flowStep: 'product', // 'product' | 'mode' | 'template-categories' | 'template-gallery' | 'editor'
+  flowStep: 'product', // 'product' | 'model' | 'mode' | 'template-categories' | 'template-gallery' | 'editor'
   flowMode: null, // null | 'custom' | 'templates'
+  activeModelSubcat: 'all',
   selectedTemplateCategory: null,
   activeTemplateId: null,
   activeTemplateName: null,
@@ -278,15 +279,29 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initStudioEngine() {
-  // 1. Detectar producto de URL si existe (?product=termo o ?product=caja)
+  // 1. Sincronizar modelos reales (Mates y Termos) desde el catálogo de la tienda
+  syncCatalogModelsIntoStudio();
+
+  // 1.2 Detectar producto y/o modelo de URL si existe (?product=termo o ?mate=mate-2)
   const urlParams = new URLSearchParams(window.location.search);
   const prodFromUrl = urlParams.get('product') || urlParams.get('categoria') || urlParams.get('tipo');
+  const mateFromUrl = urlParams.get('mate') || urlParams.get('id');
   if (prodFromUrl && PRODUCTS_CATALOG[prodFromUrl]) {
     studio.activeProduct = prodFromUrl;
   }
-  const mateFromUrl = urlParams.get('mate') || urlParams.get('id');
   if (mateFromUrl) {
+    // Detectar automáticamente si el ID corresponde a un Termo o a un Mate del catálogo
+    if (PRODUCTS_CATALOG.termo.models.some(m => m.id === mateFromUrl)) {
+      studio.activeProduct = 'termo';
+    } else if (PRODUCTS_CATALOG.mate.models.some(m => m.id === mateFromUrl)) {
+      studio.activeProduct = 'mate';
+    }
     studio.selectedMateId = mateFromUrl;
+  } else {
+    const activeModels = PRODUCTS_CATALOG[studio.activeProduct]?.models || [];
+    if (activeModels.length > 0 && !activeModels.some(m => m.id === studio.selectedMateId)) {
+      studio.selectedMateId = activeModels[0].id;
+    }
   }
 
   // 2. Renderizar componentes del Ribbon
@@ -313,7 +328,7 @@ function initStudioEngine() {
   updateStageBadge();
   updatePriceDisplay();
 
-  // 6. Inicializar flujo guiado (Producto -> Modalidad -> Plantillas / Estudio)
+  // 6. Inicializar flujo guiado (Producto -> Modelo [Mate/Termo] -> Modalidad -> Plantillas / Estudio)
   const modeFromUrl = urlParams.get('mode');
   if (modeFromUrl === 'editor' || modeFromUrl === 'custom') {
     studio.flowMode = 'custom';
@@ -321,8 +336,10 @@ function initStudioEngine() {
   } else if (modeFromUrl === 'templates') {
     studio.flowMode = 'templates';
     goToStudioFlowStep('template-categories', { skipScroll: true });
-  } else if (prodFromUrl || mateFromUrl) {
+  } else if (mateFromUrl) {
     goToStudioFlowStep('mode', { skipScroll: true });
+  } else if (prodFromUrl) {
+    goToStudioFlowStep(productHasModelStep(studio.activeProduct) ? 'model' : 'mode', { skipScroll: true });
   } else {
     goToStudioFlowStep('product', { skipScroll: true });
   }
@@ -1766,10 +1783,17 @@ window.addEventListener('storage', (e) => {
       e.key === 'mates_rio_deleted_customizer_templates') {
     loadDynamicCustomizerAssets();
   }
+  if (e.key === 'mates_rio_custom_products' ||
+      e.key === 'mates_rio_edited_products' ||
+      e.key === 'mates_rio_deleted_products' ||
+      e.key === 'mates_rio_inventory') {
+    if (typeof syncCatalogModelsIntoStudio === 'function') syncCatalogModelsIntoStudio();
+  }
 });
 
 window.addEventListener('storeStateUpdated', () => {
   loadDynamicCustomizerAssets();
+  if (typeof syncCatalogModelsIntoStudio === 'function') syncCatalogModelsIntoStudio();
 });
 
 function renderRibbonTemplatesForActiveProduct() {
@@ -1963,11 +1987,250 @@ function renderTemplateMiniPreviewSvg(tpl, prodKey) {
   `;
 }
 
+// ==========================================================================
+// SINCRONIZACIÓN EN VIVO CON EL CATÁLOGO REAL (MATES Y TERMOS DISPONIBLES)
+// ==========================================================================
+function productHasModelStep(prodKey) {
+  return prodKey === 'mate' || prodKey === 'termo';
+}
+
+function getAvailableCatalogModels(prodKey) {
+  if (!productHasModelStep(prodKey)) {
+    return PRODUCTS_CATALOG[prodKey]?.models || [];
+  }
+
+  if (typeof window.syncProductsFromStorage === 'function') {
+    try { window.syncProductsFromStorage(); } catch (e) {}
+  }
+
+  let sourceList = [];
+  if (typeof getAllProducts === 'function') {
+    sourceList = getAllProducts() || [];
+  } else if (typeof PRODUCTS_DATA !== 'undefined' && Array.isArray(PRODUCTS_DATA)) {
+    sourceList = PRODUCTS_DATA;
+  }
+
+  const targetCat = prodKey === 'mate' ? 'mates' : 'termos';
+  const filtered = sourceList.filter(p => {
+    if (!p || !p.id) return false;
+    const cat = String(p.category || '').toLowerCase().trim();
+    if (cat !== targetCat) return false;
+    if (p.inStock === false) return false;
+    if (typeof p.stock === 'number' && p.stock <= 0) return false;
+    return true;
+  });
+
+  if (filtered.length > 0) {
+    return filtered.map(p => ({
+      id: p.id,
+      name: p.name,
+      price: Number(p.price) || 0,
+      originalPrice: p.originalPrice ? Number(p.originalPrice) : null,
+      image: p.image || (Array.isArray(p.images) && p.images[0]) || (prodKey === 'mate' ? 'assets/images/prod_mate_imperial.jpg' : 'assets/images/cat_termos.jpg'),
+      subcategory: p.subcategory || '',
+      description: p.description || '',
+      specs: Array.isArray(p.specs) ? p.specs : [],
+      stock: typeof p.stock === 'number' ? p.stock : null,
+      inStock: p.inStock !== false,
+      fromCatalog: true
+    }));
+  }
+
+  return PRODUCTS_CATALOG[prodKey]?.models || [];
+}
+
+function getSelectedModelForProduct(prodKey) {
+  const key = prodKey || studio.activeProduct || 'mate';
+  const prod = PRODUCTS_CATALOG[key];
+  if (!prod || !Array.isArray(prod.models) || prod.models.length === 0) return null;
+  if (key === studio.activeProduct) {
+    const found = prod.models.find(m => m.id === studio.selectedMateId);
+    if (found) return found;
+  }
+  return prod.models[0];
+}
+
+function syncCatalogModelsIntoStudio() {
+  ['mate', 'termo'].forEach(prodKey => {
+    const liveModels = getAvailableCatalogModels(prodKey);
+    if (liveModels.length > 0) {
+      PRODUCTS_CATALOG[prodKey].models = liveModels;
+      PRODUCTS_CATALOG[prodKey].defaultModel = liveModels[0].id;
+    }
+
+    // Mostrar precio real "Desde $ ..." en la tarjeta del Paso 1
+    const priceEl = document.getElementById(`card-price-${prodKey}`);
+    if (priceEl && PRODUCTS_CATALOG[prodKey].models.length > 0) {
+      const prices = PRODUCTS_CATALOG[prodKey].models.map(m => Number(m.price) || 0).filter(v => v > 0);
+      const minPrice = prices.length ? Math.min(...prices) : PRODUCTS_CATALOG[prodKey].models[0].price;
+      const prefix = PRODUCTS_CATALOG[prodKey].models.length > 1 ? 'Desde ' : '';
+      priceEl.textContent = `${prefix}$ ${Number(minPrice).toLocaleString('es-AR')}`;
+    }
+  });
+
+  // Garantizar que el modelo seleccionado actualmente siga existiendo
+  const activeModels = PRODUCTS_CATALOG[studio.activeProduct]?.models || [];
+  if (activeModels.length > 0 && !activeModels.some(m => m.id === studio.selectedMateId)) {
+    studio.selectedMateId = activeModels[0].id;
+  }
+
+  renderModelsDropdown();
+  updatePriceDisplay();
+  if (studio.flowStep === 'model') {
+    renderCatalogModelsStep();
+  } else if (studio.flowStep === 'mode') {
+    updateModeStepCopy();
+  } else if (studio.flowStep === 'editor') {
+    updateEditorContextBar();
+  }
+}
+
+function filterCatalogModelsBySubcat(subcat) {
+  studio.activeModelSubcat = subcat || 'all';
+  renderCatalogModelsStep();
+}
+
+function renderCatalogModelsStep() {
+  const grid = document.getElementById('flow-catalog-models-grid');
+  const pillsBar = document.getElementById('flow-model-subcat-pills');
+  const headingEl = document.getElementById('model-step-heading');
+  const descEl = document.getElementById('model-step-desc');
+  const countPillEl = document.getElementById('model-step-count-pill');
+  if (!grid) return;
+
+  const prodKey = studio.activeProduct || 'mate';
+  if (!productHasModelStep(prodKey)) return;
+
+  const isMate = prodKey === 'mate';
+  const singular = isMate ? 'Mate' : 'Termo';
+  const plural = isMate ? 'mates' : 'termos';
+  const models = getAvailableCatalogModels(prodKey);
+  if (models.length > 0) {
+    PRODUCTS_CATALOG[prodKey].models = models;
+    PRODUCTS_CATALOG[prodKey].defaultModel = models[0].id;
+  }
+
+  if (headingEl) headingEl.textContent = `Paso 2: Elegí qué ${singular} querés personalizar`;
+  if (descEl) {
+    descEl.textContent = `Estos son los ${plural} disponibles actualmente en nuestro catálogo. Elegí el tuyo para continuar con la personalización.`;
+  }
+  if (countPillEl) {
+    countPillEl.textContent = `${models.length} ${models.length === 1 ? singular.toLowerCase() + ' disponible' : plural + ' disponibles'}`;
+  }
+
+  // Generar filtros de subcategoría si existen múltiples subcategorías
+  const subcats = [...new Set(models.map(m => (m.subcategory || '').trim()).filter(Boolean))];
+  if (pillsBar) {
+    if (subcats.length > 1) {
+      pillsBar.style.display = 'flex';
+      if (studio.activeModelSubcat !== 'all' && !subcats.includes(studio.activeModelSubcat)) {
+        studio.activeModelSubcat = 'all';
+      }
+      pillsBar.innerHTML = [
+        `<button type="button" class="flow-cat-filter-pill ${studio.activeModelSubcat === 'all' ? 'active' : ''}" onclick="filterCatalogModelsBySubcat('all')">
+          <span>Todos</span><small>${models.length}</small>
+        </button>`,
+        ...subcats.map(sub => {
+          const cnt = models.filter(m => (m.subcategory || '').trim() === sub).length;
+          return `
+            <button type="button" class="flow-cat-filter-pill ${studio.activeModelSubcat === sub ? 'active' : ''}" onclick="filterCatalogModelsBySubcat('${escapeHtml(sub).replace(/'/g, "\\'")}')">
+              <span>${escapeHtml(sub)}</span><small>${cnt}</small>
+            </button>
+          `;
+        })
+      ].join('');
+    } else {
+      pillsBar.style.display = 'none';
+      studio.activeModelSubcat = 'all';
+    }
+  }
+
+  const visibleModels = studio.activeModelSubcat === 'all'
+    ? models
+    : models.filter(m => (m.subcategory || '').trim() === studio.activeModelSubcat);
+
+  if (visibleModels.length === 0) {
+    grid.innerHTML = `
+      <div class="flow-empty-state">
+        <i class="fas fa-store-slash"></i>
+        <h3>No hay ${plural} disponibles en esta categoría por el momento</h3>
+        <p>Probá ver todos los modelos disponibles o consultanos por WhatsApp.</p>
+        <button type="button" class="btn btn-primary" onclick="filterCatalogModelsBySubcat('all')">
+          Ver todos los ${plural}
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  const fallbackImg = isMate ? 'assets/images/prod_mate_imperial.jpg' : 'assets/images/cat_termos.jpg';
+
+  grid.innerHTML = visibleModels.map(m => {
+    const isSelected = m.id === studio.selectedMateId;
+    const priceStr = `$ ${Number(m.price || 0).toLocaleString('es-AR')}`;
+    const origPriceHtml = m.originalPrice && m.originalPrice > m.price
+      ? `<span class="catalog-model-old-price">$ ${Number(m.originalPrice).toLocaleString('es-AR')}</span>`
+      : '';
+    const subBadgeHtml = m.subcategory
+      ? `<span class="catalog-model-subcat-badge">${escapeHtml(m.subcategory)}</span>`
+      : '';
+    const shortDesc = (m.description || '').trim();
+
+    return `
+      <article class="catalog-model-card ${isSelected ? 'selected' : ''}" onclick="selectCatalogModelInFlow('${escapeHtml(m.id)}')">
+        <div class="catalog-model-img-wrap">
+          <img src="${m.image || fallbackImg}" alt="${escapeHtml(m.name)}" loading="lazy" onerror="this.src='${fallbackImg}';" />
+          ${subBadgeHtml}
+          ${isSelected ? '<span class="catalog-model-selected-check" title="Seleccionado"><i class="fas fa-check"></i></span>' : ''}
+        </div>
+        <div class="catalog-model-body">
+          <h3 class="catalog-model-title">${escapeHtml(m.name)}</h3>
+          ${shortDesc ? `<p class="catalog-model-desc">${escapeHtml(shortDesc)}</p>` : ''}
+          <div class="catalog-model-footer">
+            <div class="catalog-model-price-box">
+              ${origPriceHtml}
+              <span class="catalog-model-price">${priceStr}</span>
+            </div>
+            <button type="button" class="catalog-model-cta-btn" onclick="event.stopPropagation(); selectCatalogModelInFlow('${escapeHtml(m.id)}')">
+              Personalizar <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function selectCatalogModelInFlow(modelId) {
+  const prodKey = studio.activeProduct || 'mate';
+  const prod = PRODUCTS_CATALOG[prodKey];
+  if (!prod) return;
+  const found = (prod.models || []).find(m => m.id === modelId);
+  if (!found) return;
+
+  studio.selectedMateId = found.id;
+  renderModelsDropdown();
+  updatePriceDisplay();
+  updateModeStepCopy();
+  updateEditorContextBar();
+  goToStudioFlowStep('mode');
+}
+
+function goBackFromMode() {
+  if (productHasModelStep(studio.activeProduct)) {
+    goToStudioFlowStep('model');
+  } else {
+    goToStudioFlowStep('product');
+  }
+}
+
 function selectProductInFlow(prodKey) {
   if (!PRODUCTS_CATALOG[prodKey]) return;
+  syncCatalogModelsIntoStudio();
   studio.activeProduct = prodKey;
   const prodDef = PRODUCTS_CATALOG[prodKey];
   studio.selectedMateId = prodDef.defaultModel;
+  studio.activeModelSubcat = 'all';
   studio.activeTemplateId = null;
   studio.activeTemplateName = null;
   studio.selectedTemplateCategory = null;
@@ -1979,7 +2242,12 @@ function selectProductInFlow(prodKey) {
   renderRibbonTemplatesForActiveProduct();
   if (typeof syncCurvatureControlsVisibility === 'function') syncCurvatureControlsVisibility();
 
-  goToStudioFlowStep('mode');
+  // Mate y Termo pasan por el Paso 2 (elegir modelo del catálogo); Caja salta directo a Modalidad
+  if (productHasModelStep(prodKey)) {
+    goToStudioFlowStep('model');
+  } else {
+    goToStudioFlowStep('mode');
+  }
 }
 
 function selectCustomizationMode(mode) {
@@ -2147,6 +2415,24 @@ function updateEditorContextBar() {
     btn.classList.toggle('active', btn.getAttribute('data-editor-prod') === prodKey);
   });
 
+  const modelBtn = document.getElementById('editor-active-model-btn');
+  const modelThumb = document.getElementById('editor-active-model-thumb');
+  const modelNameEl = document.getElementById('editor-active-model-name');
+  if (modelBtn && modelNameEl) {
+    const selectedModel = getSelectedModelForProduct(prodKey);
+    if (productHasModelStep(prodKey) && selectedModel) {
+      modelBtn.style.display = 'inline-flex';
+      modelNameEl.textContent = selectedModel.name;
+      if (modelThumb) {
+        modelThumb.src = selectedModel.image || '';
+        modelThumb.alt = selectedModel.name;
+        modelThumb.style.display = selectedModel.image ? 'block' : 'none';
+      }
+    } else {
+      modelBtn.style.display = 'none';
+    }
+  }
+
   const tplBadge = document.getElementById('editor-active-template-badge');
   const tplName = document.getElementById('editor-active-template-name');
   if (tplBadge && tplName) {
@@ -2173,10 +2459,17 @@ function updateEditorContextBar() {
 function updateModeStepCopy() {
   const prodKey = studio.activeProduct || 'mate';
   const prodName = getShortProductName(prodKey);
-  const priceStr = getProductDisplayPrice(prodKey);
+  const selectedModel = getSelectedModelForProduct(prodKey);
+  const hasModelStep = productHasModelStep(prodKey);
+  const priceStr = selectedModel
+    ? `$ ${Number(selectedModel.price || 0).toLocaleString('es-AR')}`
+    : getProductDisplayPrice(prodKey);
   const categories = getTemplateCategoriesForProduct(prodKey);
   const totalTpls = (PRODUCT_TEMPLATES[prodKey] || []).length;
 
+  const backBtnText = document.getElementById('mode-back-btn-text');
+  const thumbEl = document.getElementById('mode-selected-model-thumb');
+  const iconEl = document.getElementById('mode-selected-icon');
   const nameEl = document.getElementById('mode-selected-product-name');
   const priceEl = document.getElementById('mode-selected-product-price');
   const headingEl = document.getElementById('mode-step-heading');
@@ -2184,11 +2477,27 @@ function updateModeStepCopy() {
   const countBadgeEl = document.getElementById('mode-templates-count-badge');
   const tplDescEl = document.getElementById('mode-templates-desc');
 
-  if (nameEl) nameEl.textContent = prodName;
+  if (backBtnText) {
+    backBtnText.textContent = hasModelStep ? `Cambiar ${prodName}` : 'Cambiar producto';
+  }
+  if (thumbEl && iconEl) {
+    if (hasModelStep && selectedModel && selectedModel.image) {
+      thumbEl.src = selectedModel.image;
+      thumbEl.alt = selectedModel.name;
+      thumbEl.style.display = 'block';
+      iconEl.style.display = 'none';
+    } else {
+      thumbEl.style.display = 'none';
+      iconEl.style.display = '';
+    }
+  }
+  if (nameEl) {
+    nameEl.textContent = (hasModelStep && selectedModel) ? selectedModel.name : prodName;
+  }
   if (priceEl) priceEl.textContent = priceStr;
   if (headingEl) {
-    const art = prodKey === 'caja' ? 'tu' : 'tu';
-    headingEl.textContent = `¿Cómo querés personalizar ${art} ${prodName}?`;
+    const stepNum = hasModelStep ? 3 : 2;
+    headingEl.textContent = `Paso ${stepNum}: ¿Cómo querés personalizar tu ${prodName}?`;
   }
   if (customTitleEl) {
     customTitleEl.textContent = prodKey === 'mate'
@@ -2205,8 +2514,10 @@ function updateModeStepCopy() {
 
 function updateStudioFlowUI() {
   const step = studio.flowStep || 'product';
+  const hasModelStep = productHasModelStep(studio.activeProduct);
   const sections = {
     product: document.getElementById('flow-step-product'),
+    model: document.getElementById('flow-step-model'),
     mode: document.getElementById('flow-step-mode'),
     'template-categories': document.getElementById('flow-step-template-categories'),
     'template-gallery': document.getElementById('flow-step-template-gallery'),
@@ -2230,6 +2541,8 @@ function updateStudioFlowUI() {
     const prodName = getShortProductName(studio.activeProduct || 'mate').toLowerCase();
     if (step === 'product') {
       subtitleEl.textContent = 'Elegí qué producto querés personalizar para crear tu diseño propio o elegir una plantilla editable por categoría.';
+    } else if (step === 'model') {
+      subtitleEl.textContent = `Seleccioná el ${prodName} disponible del catálogo que querés grabar y personalizar en vivo.`;
     } else if (step === 'mode') {
       subtitleEl.textContent = `Elegí si querés empezar desde cero con tu ${prodName} o inspirarte con nuestras categorías de plantillas.`;
     } else if (step === 'template-categories' || step === 'template-gallery') {
@@ -2239,19 +2552,37 @@ function updateStudioFlowUI() {
     }
   }
 
-  // Actualizar indicador de pasos (Stepper)
+  // Actualizar indicador de pasos (Stepper) con numeración dinámica según Producto y Modalidad
   const stepper = document.getElementById('studio-flow-stepper');
   if (stepper) {
+    const showModelStep = hasModelStep;
     const showTemplatesStep = studio.flowMode !== 'custom' || step === 'template-categories' || step === 'template-gallery';
+
+    stepper.querySelectorAll('.flow-step-model-only').forEach(el => {
+      el.style.display = showModelStep ? '' : 'none';
+    });
     stepper.querySelectorAll('.flow-step-templates-only').forEach(el => {
       el.style.display = showTemplatesStep ? '' : 'none';
     });
-    const editorNum = document.getElementById('flow-step-editor-num');
-    if (editorNum) editorNum.textContent = showTemplatesStep ? '4' : '3';
 
-    const order = showTemplatesStep
-      ? ['product', 'mode', 'templates', 'editor']
-      : ['product', 'mode', 'editor'];
+    const modelLabelEl = document.getElementById('flow-step-model-label');
+    if (modelLabelEl) {
+      modelLabelEl.textContent = studio.activeProduct === 'termo' ? 'Termo' : 'Mate';
+    }
+
+    const order = ['product'];
+    if (showModelStep) order.push('model');
+    order.push('mode');
+    if (showTemplatesStep) order.push('templates');
+    order.push('editor');
+
+    const modeNum = document.getElementById('flow-step-mode-num');
+    const templatesNum = document.getElementById('flow-step-templates-num');
+    const editorNum = document.getElementById('flow-step-editor-num');
+    if (modeNum) modeNum.textContent = String(order.indexOf('mode') + 1);
+    if (templatesNum && showTemplatesStep) templatesNum.textContent = String(order.indexOf('templates') + 1);
+    if (editorNum) editorNum.textContent = String(order.indexOf('editor') + 1);
+
     const normalizedStep = (step === 'template-categories' || step === 'template-gallery') ? 'templates' : step;
     const activeIdx = order.indexOf(normalizedStep);
 
@@ -2263,7 +2594,9 @@ function updateStudioFlowUI() {
     });
   }
 
-  if (step === 'mode') {
+  if (step === 'model') {
+    renderCatalogModelsStep();
+  } else if (step === 'mode') {
     updateModeStepCopy();
   } else if (step === 'template-categories') {
     renderTemplateCategoriesGrid();
@@ -2280,8 +2613,13 @@ function updateStudioFlowUI() {
 }
 
 function goToStudioFlowStep(step, opts = {}) {
-  const validSteps = ['product', 'mode', 'template-categories', 'template-gallery', 'editor'];
+  const validSteps = ['product', 'model', 'mode', 'template-categories', 'template-gallery', 'editor'];
   if (!validSteps.includes(step)) return;
+
+  // Caja tiene un único modelo: nunca abrir el paso 'model'
+  if (step === 'model' && !productHasModelStep(studio.activeProduct)) {
+    step = 'mode';
+  }
 
   if (step === 'template-categories' || step === 'template-gallery') {
     studio.flowMode = 'templates';
@@ -2299,6 +2637,10 @@ function goToStudioFlowStep(step, opts = {}) {
 }
 
 window.selectProductInFlow = selectProductInFlow;
+window.selectCatalogModelInFlow = selectCatalogModelInFlow;
+window.filterCatalogModelsBySubcat = filterCatalogModelsBySubcat;
+window.goBackFromMode = goBackFromMode;
+window.syncCatalogModelsIntoStudio = syncCatalogModelsIntoStudio;
 window.selectCustomizationMode = selectCustomizationMode;
 window.selectTemplateCategory = selectTemplateCategory;
 window.selectTemplateAndOpenEditor = selectTemplateAndOpenEditor;
@@ -5042,39 +5384,37 @@ function escapeHtml(str) {
     }
   });
 
-  // 2. Sincronizar nombres simplificados y precios dinámicos desde el Panel Admin
+  // 2. Sincronizar modelos reales del catálogo y precio de Caja desde el Panel Admin
   window.syncStudioPricingFromAdmin = function() {
     PRODUCTS_CATALOG.mate.name = 'Mate';
     PRODUCTS_CATALOG.termo.name = 'Termo';
     PRODUCTS_CATALOG.caja.name = 'Caja de presentación';
     PRODUCTS_CATALOG.caja.surfaceName = 'Frente de Caja de Presentación Vertical (Grabado Blanco)';
 
+    // Primero sincronizar Mates y Termos en vivo desde el catálogo de la tienda
+    if (typeof window.syncCatalogModelsIntoStudio === 'function') {
+      window.syncCatalogModelsIntoStudio();
+    }
+
     if (typeof getCustomizationPricingConfig === 'function') {
       const cfg = getCustomizationPricingConfig();
       if (cfg && cfg.baseProducts) {
-        if (cfg.baseProducts.mate) {
-          const pMate = Number(cfg.baseProducts.mate.price) || 46500;
-          PRODUCTS_CATALOG.mate.models[0].price = pMate;
-          PRODUCTS_CATALOG.mate.models[0].name = 'Mate Imperial Personalizable';
-        }
-        if (cfg.baseProducts.termo) {
-          const pTermo = Number(cfg.baseProducts.termo.price) || 42900;
-          PRODUCTS_CATALOG.termo.models[0].price = pTermo;
-          PRODUCTS_CATALOG.termo.models[0].name = 'Termo de Acero 1L Personalizable';
-        }
         if (cfg.baseProducts.caja) {
           const pCaja = Number(cfg.baseProducts.caja.price) || 32000;
           PRODUCTS_CATALOG.caja.models[0].price = pCaja;
           PRODUCTS_CATALOG.caja.models[0].name = 'Caja de Presentación Personalizable';
         }
+        // Solo usar precios base del admin en Mate/Termo si no hay modelos del catálogo
+        if (!PRODUCTS_CATALOG.mate.models[0]?.fromCatalog && cfg.baseProducts.mate) {
+          PRODUCTS_CATALOG.mate.models[0].price = Number(cfg.baseProducts.mate.price) || 46500;
+        }
+        if (!PRODUCTS_CATALOG.termo.models[0]?.fromCatalog && cfg.baseProducts.termo) {
+          PRODUCTS_CATALOG.termo.models[0].price = Number(cfg.baseProducts.termo.price) || 42900;
+        }
       }
     }
 
-    const matePriceEl = document.getElementById('card-price-mate');
-    const termoPriceEl = document.getElementById('card-price-termo');
     const cajaPriceEl = document.getElementById('card-price-caja');
-    if (matePriceEl) matePriceEl.textContent = `$ ${PRODUCTS_CATALOG.mate.models[0].price.toLocaleString('es-AR')}`;
-    if (termoPriceEl) termoPriceEl.textContent = `$ ${PRODUCTS_CATALOG.termo.models[0].price.toLocaleString('es-AR')}`;
     if (cajaPriceEl) cajaPriceEl.textContent = `$ ${PRODUCTS_CATALOG.caja.models[0].price.toLocaleString('es-AR')}`;
   };
 

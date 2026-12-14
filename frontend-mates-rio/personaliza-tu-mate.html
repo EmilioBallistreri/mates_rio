@@ -31,7 +31,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css?v=20261214-flow2" />
+  <link rel="stylesheet" href="css/styles.css?v=20261214-flow3" />
 
   <!-- Immediate Theme Initializer (Modo Claro Exclusivo) -->
   <script>
@@ -280,19 +280,24 @@
           <span class="flow-step-num">1</span>
           <span class="flow-step-label">Producto</span>
         </button>
+        <span class="flow-step-sep flow-step-model-only"><i class="fas fa-chevron-right"></i></span>
+        <button type="button" class="flow-step-pill flow-step-model-only" data-flow-step="model" onclick="goToStudioFlowStep('model')">
+          <span class="flow-step-num" id="flow-step-model-num">2</span>
+          <span class="flow-step-label" id="flow-step-model-label">Modelo</span>
+        </button>
         <span class="flow-step-sep"><i class="fas fa-chevron-right"></i></span>
         <button type="button" class="flow-step-pill" data-flow-step="mode" onclick="goToStudioFlowStep('mode')">
-          <span class="flow-step-num">2</span>
+          <span class="flow-step-num" id="flow-step-mode-num">3</span>
           <span class="flow-step-label">Modalidad</span>
         </button>
         <span class="flow-step-sep flow-step-templates-only"><i class="fas fa-chevron-right"></i></span>
         <button type="button" class="flow-step-pill flow-step-templates-only" data-flow-step="templates" onclick="goToStudioFlowStep('template-categories')">
-          <span class="flow-step-num">3</span>
+          <span class="flow-step-num" id="flow-step-templates-num">4</span>
           <span class="flow-step-label">Plantillas</span>
         </button>
         <span class="flow-step-sep"><i class="fas fa-chevron-right"></i></span>
         <button type="button" class="flow-step-pill" data-flow-step="editor" onclick="goToStudioFlowStep('editor')">
-          <span class="flow-step-num" id="flow-step-editor-num">4</span>
+          <span class="flow-step-num" id="flow-step-editor-num">5</span>
           <span class="flow-step-label">Estudio</span>
         </button>
       </nav>
@@ -351,16 +356,47 @@
       </section>
 
       <!-- ====================================================================
-           PASO 2: MODALIDAD (PERSONALIZACIÓN PROPIA VS UTILIZAR PLANTILLAS)
+           PASO 2: ELEGIR MODELO DEL CATÁLOGO (SOLO MATE Y TERMO)
            ==================================================================== -->
-      <section class="studio-flow-section" id="flow-step-mode" style="display: none;" aria-label="Elegir modalidad de personalización">
+      <section class="studio-flow-section" id="flow-step-model" style="display: none;" aria-label="Elegir modelo del catálogo">
         <div class="flow-topbar">
           <button type="button" class="flow-back-btn" onclick="goToStudioFlowStep('product')">
             <i class="fas fa-arrow-left"></i> Cambiar producto
           </button>
           <div class="flow-selected-product-pill">
-            <i class="fas fa-check-circle"></i>
-            <span>Producto elegido: <strong id="mode-selected-product-name">Mate</strong></span>
+            <i class="fas fa-store"></i>
+            <span id="model-step-count-pill">Catálogo disponible</span>
+          </div>
+        </div>
+
+        <div class="flow-section-header">
+          <h2 class="flow-section-title" id="model-step-heading">Paso 2: Elegí qué Mate querés personalizar</h2>
+          <p class="flow-section-desc" id="model-step-desc">Mostramos únicamente los modelos disponibles actualmente en nuestro catálogo. El precio y la pieza elegida se aplican automáticamente a tu pedido.</p>
+        </div>
+
+        <!-- Filtros por subcategoría generados automáticamente desde el catálogo -->
+        <div class="flow-category-pills-bar" id="flow-model-subcat-pills" style="display: none;">
+          <!-- Renderizado dinámicamente por customizer-studio.js -->
+        </div>
+
+        <!-- Grilla dinámica sincronizada con el catálogo de la tienda -->
+        <div class="catalog-models-grid" id="flow-catalog-models-grid">
+          <!-- Renderizado dinámicamente por customizer-studio.js -->
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PASO 3: MODALIDAD (PERSONALIZACIÓN PROPIA VS UTILIZAR PLANTILLAS)
+           ==================================================================== -->
+      <section class="studio-flow-section" id="flow-step-mode" style="display: none;" aria-label="Elegir modalidad de personalización">
+        <div class="flow-topbar">
+          <button type="button" class="flow-back-btn" id="mode-back-btn" onclick="goBackFromMode()">
+            <i class="fas fa-arrow-left"></i> <span id="mode-back-btn-text">Cambiar producto</span>
+          </button>
+          <div class="flow-selected-product-pill">
+            <img id="mode-selected-model-thumb" class="flow-pill-thumb" src="" alt="" style="display: none;" />
+            <i class="fas fa-check-circle" id="mode-selected-icon"></i>
+            <span>Elegido: <strong id="mode-selected-product-name">Mate</strong></span>
             <span class="flow-pill-price" id="mode-selected-product-price">$ 46.500</span>
           </div>
         </div>
@@ -479,6 +515,11 @@
           </div>
 
           <div class="editor-context-right">
+            <button type="button" class="editor-active-model-btn" id="editor-active-model-btn" onclick="goToStudioFlowStep('model')" style="display: none;" title="Cambiar modelo del catálogo">
+              <img id="editor-active-model-thumb" src="" alt="" />
+              <span id="editor-active-model-name">Modelo</span>
+              <i class="fas fa-repeat"></i>
+            </button>
             <span class="editor-active-template-badge" id="editor-active-template-badge" style="display: none;">
               <i class="fas fa-layer-group"></i> <span id="editor-active-template-name">Plantilla</span>
             </span>
@@ -1760,7 +1801,7 @@
   <script src="https://sdk.mercadopago.com/js/v2"></script>
   <script src="js/mercadopago-checkout.js"></script>
   <script src="js/app.js"></script>
-  <script src="js/customizer-studio.js?v=20261214-flow2"></script>
+  <script src="js/customizer-studio.js?v=20261214-flow3"></script>
 </body>
 
 </html>
