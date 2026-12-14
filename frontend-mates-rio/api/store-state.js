@@ -52,8 +52,19 @@ let memoryState = {
   updatedAt: 0
 };
 
+function normalizeSupabaseOrigin(rawUrl) {
+  const cleaned = String(rawUrl || '').trim();
+  if (!cleaned) return '';
+  try {
+    const parsed = new URL(cleaned);
+    return parsed.origin;
+  } catch (e) {
+    return cleaned.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+  }
+}
+
 function getSupabaseConfig() {
-  const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim().replace(/\/$/, '');
+  const url = normalizeSupabaseOrigin(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '');
   const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || '').trim();
   const table = (process.env.SUPABASE_STATE_TABLE || 'store_state').trim();
   if (!url || !key) return null;

@@ -3,8 +3,19 @@
 // Convierte DataURLs del Panel Admin en URLs permanentes y livianas en la nube.
 // ==========================================================================
 
+function normalizeSupabaseOrigin(rawUrl) {
+  const cleaned = String(rawUrl || '').trim();
+  if (!cleaned) return '';
+  try {
+    const parsed = new URL(cleaned);
+    return parsed.origin;
+  } catch (e) {
+    return cleaned.replace(/\/(rest|storage)\/v1\/?$/i, '').replace(/\/+$/, '');
+  }
+}
+
 function getSupabaseStorageConfig() {
-  const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim().replace(/\/$/, '');
+  const url = normalizeSupabaseOrigin(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '');
   const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || '').trim();
   const bucket = (process.env.SUPABASE_STORAGE_BUCKET || 'mates-rio-media').trim();
   if (!url || !key) return null;
