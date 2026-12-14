@@ -18863,8 +18863,6 @@ body[data-active-product="termo"] .stage-top-left-360-btn {
   }
 }
 
-<<<<<<< HEAD
-
 /* ==========================================================================
    FLUJO GUIADO DE PERSONALIZACIÓN:
    PRODUCTO -> MODALIDAD -> CATEGORÍAS DE PLANTILLAS -> GALERÍA -> ESTUDIO
@@ -19596,63 +19594,387 @@ body.page-customizer:not(.studio-in-editor) .mobile-sticky-action-bar {
   color: #ffffff;
 }
 
-/* 7. Responsive para tablet y celular */
+/* 7. Responsive para tablet y celular (Flujo Guiado + Estudio) */
 @media (max-width: 960px) {
   .template-categories-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
+  /* Hero limpio y legible en pasos 1 a 3 */
+  body.page-customizer:not(.studio-in-editor) .customizer-main-container {
+    padding: 14px 0 36px !important;
+  }
+
+  body.page-customizer:not(.studio-in-editor) .customizer-hero-head {
+    margin-bottom: 14px !important;
+    padding: 4px 4px !important;
+  }
+
+  body.page-customizer:not(.studio-in-editor) .customizer-hero-head .studio-page-title {
+    font-size: 1.55rem !important;
+    margin-bottom: 6px !important;
+  }
+
+  body.page-customizer:not(.studio-in-editor) .customizer-hero-head .studio-page-subtitle {
+    display: block !important;
+    font-size: 0.85rem !important;
+    line-height: 1.45 !important;
+    color: #52525b !important;
+    margin: 0 auto !important;
+    max-width: 95% !important;
+  }
+
+  /* Stepper compacto en una sola fila sin cortes feos */
   .studio-flow-stepper {
-    border-radius: 14px;
-    padding: 8px 10px;
-    gap: 4px;
-    max-width: 100%;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    justify-content: flex-start !important;
+    border-radius: 14px !important;
+    padding: 6px 8px !important;
+    gap: 4px !important;
+    margin: 0 auto 18px !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .studio-flow-stepper::-webkit-scrollbar {
+    display: none;
   }
 
   .flow-step-pill {
-    padding: 6px 9px;
-    font-size: 0.74rem;
-    gap: 5px;
+    flex: 0 0 auto;
+    padding: 6px 10px !important;
+    font-size: 0.75rem !important;
+    gap: 5px !important;
+    white-space: nowrap;
   }
 
   .flow-step-num {
-    width: 19px;
-    height: 19px;
-    font-size: 0.66rem;
+    width: 19px !important;
+    height: 19px !important;
+    font-size: 0.66rem !important;
   }
 
-  .mode-choice-grid,
-  .template-categories-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
+  .flow-step-sep {
+    flex: 0 0 auto;
+    font-size: 0.6rem !important;
+  }
+
+  .flow-section-header {
+    margin-bottom: 16px !important;
+    padding: 0 4px;
+  }
+
+  .flow-section-title {
+    font-size: 1.18rem !important;
+    line-height: 1.25 !important;
+    margin-bottom: 6px !important;
+  }
+
+  .flow-section-desc {
+    font-size: 0.84rem !important;
+    line-height: 1.45 !important;
+  }
+
+  /* Paso 1 en celular: 1 tarjeta por fila, prolija, legible y fácil de tocar */
+  #flow-step-product .product-selector-cards-wrap {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    margin-bottom: 16px !important;
+  }
+
+  #flow-step-product .prod-select-card {
+    padding: 18px 16px !important;
+    border-radius: 14px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    text-align: left !important;
+    min-height: auto !important;
+    position: relative !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #flow-step-product .prod-card-body {
+    text-align: left !important;
+    width: 100% !important;
+    padding-right: 0 !important;
+  }
+
+  #flow-step-product .prod-card-title {
+    font-size: 1.08rem !important;
+    font-weight: 800 !important;
+    margin-bottom: 5px !important;
+    white-space: normal !important;
+    padding-right: 32px !important;
+  }
+
+  #flow-step-product .prod-card-desc {
+    display: block !important;
+    font-size: 0.82rem !important;
+    line-height: 1.42 !important;
+    color: #52525b !important;
+    margin: 0 0 12px !important;
+    text-align: left !important;
+  }
+
+  #flow-step-product .prod-card-meta {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding-top: 10px !important;
+    border-top: 1px solid #f0f0f2 !important;
+  }
+
+  #flow-step-product .prod-card-price {
+    font-size: 1.05rem !important;
+    font-weight: 800 !important;
+  }
+
+  #flow-step-product .prod-card-cta {
+    padding: 7px 14px !important;
+    font-size: 0.8rem !important;
+  }
+
+  #flow-step-product .prod-card-check {
+    position: absolute !important;
+    top: 14px !important;
+    right: 14px !important;
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  /* Topbar de navegación atrás + píldora de contexto */
+  .flow-topbar {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .flow-back-btn {
+    padding: 8px 13px !important;
+    font-size: 0.78rem !important;
+    gap: 6px !important;
+  }
+
+  .flow-selected-product-pill {
+    padding: 6px 11px !important;
+    font-size: 0.76rem !important;
+    gap: 6px !important;
+    max-width: 100%;
+  }
+
+  .flow-pill-price {
+    padding: 2px 7px !important;
+    font-size: 0.73rem !important;
+  }
+
+  /* Paso 2: Tarjetas de Modalidad */
+  .mode-choice-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
   }
 
   .mode-choice-card {
-    padding: 22px 20px;
+    padding: 20px 18px !important;
+    gap: 12px !important;
+    border-radius: 16px !important;
   }
 
-  .flow-topbar {
-    flex-direction: column;
-    align-items: stretch;
+  .mode-choice-icon {
+    width: 46px !important;
+    height: 46px !important;
+    border-radius: 12px !important;
+    font-size: 1.15rem !important;
   }
 
-  .flow-back-btn,
-  .flow-selected-product-pill {
-    justify-content: center;
+  .mode-choice-title {
+    font-size: 1.12rem !important;
   }
 
+  .mode-choice-desc {
+    font-size: 0.84rem !important;
+    margin-bottom: 6px !important;
+  }
+
+  .mode-choice-cta {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 11px 16px !important;
+    font-size: 0.84rem !important;
+  }
+
+  /* Paso 3A: Categorías de Plantillas */
+  .template-categories-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .template-category-card {
+    padding: 16px !important;
+    gap: 10px !important;
+    border-radius: 14px !important;
+  }
+
+  .tpl-cat-icon-box {
+    width: 40px !important;
+    height: 40px !important;
+    font-size: 1rem !important;
+  }
+
+  .tpl-cat-title {
+    font-size: 1rem !important;
+  }
+
+  .tpl-cat-desc {
+    font-size: 0.82rem !important;
+  }
+
+  /* Paso 3B: Pills deslizables + Galería 2 columnas en celular */
+  .flow-category-pills-bar {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    justify-content: flex-start !important;
+    gap: 7px !important;
+    margin-bottom: 16px !important;
+    padding: 2px 2px 6px !important;
+  }
+
+  .flow-category-pills-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .flow-cat-filter-pill {
+    flex: 0 0 auto;
+    padding: 7px 12px !important;
+    font-size: 0.77rem !important;
+    white-space: nowrap;
+  }
+
+  .template-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .template-gallery-card {
+    border-radius: 14px !important;
+  }
+
+  .tpl-gallery-preview {
+    height: 155px !important;
+    padding: 10px !important;
+  }
+
+  .tpl-gallery-editable-pill {
+    top: 7px !important;
+    right: 7px !important;
+    padding: 3px 7px !important;
+    font-size: 0.62rem !important;
+  }
+
+  .tpl-gallery-body {
+    padding: 12px !important;
+  }
+
+  .tpl-gallery-title {
+    font-size: 0.9rem !important;
+    line-height: 1.22 !important;
+  }
+
+  .tpl-gallery-sub {
+    font-size: 0.74rem !important;
+    margin-bottom: 8px !important;
+  }
+
+  .tpl-gallery-meta {
+    font-size: 0.68rem !important;
+    margin-bottom: 10px !important;
+  }
+
+  .tpl-gallery-use-btn {
+    padding: 8px 10px !important;
+    font-size: 0.74rem !important;
+    border-radius: 8px !important;
+  }
+
+  /* Paso 4: Barra superior del Estudio compacta en celular */
   .studio-editor-context-bar {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 8px 10px !important;
+    margin-bottom: 10px !important;
+    border-radius: 12px !important;
   }
 
   .editor-context-left,
   .editor-context-right {
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100%;
+  }
+
+  .editor-product-switcher {
+    flex: 1;
     justify-content: space-between;
   }
-=======
+
+  .editor-prod-pill {
+    flex: 1;
+    text-align: center;
+    padding: 6px 8px !important;
+    font-size: 0.75rem !important;
+  }
+
+  .editor-active-template-badge {
+    font-size: 0.72rem !important;
+    padding: 5px 9px !important;
+    max-width: 56%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .editor-explore-tpl-btn {
+    padding: 6px 11px !important;
+    font-size: 0.74rem !important;
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 400px) {
+  .template-gallery-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tpl-gallery-preview {
+    height: 185px !important;
+  }
+
+  .flow-topbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .flow-back-btn,
+  .flow-selected-product-pill {
+    justify-content: center !important;
+  }
+}
+
 /* Botón X directo y limpio en el input de redacción libre (sin cuadrado ni bordes) */
 .clear-input-inline-btn {
   position: absolute !important;
@@ -19741,5 +20063,4 @@ body.page-customizer:not(.studio-in-editor) .mobile-sticky-action-bar {
   background: var(--accent-gold) !important;
   color: #09090b !important;
   font-weight: 800 !important;
->>>>>>> 55608cbc5ac9aae0e7d40d5c21a35ad50f8e0a31
 }

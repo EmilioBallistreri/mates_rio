@@ -1123,7 +1123,6 @@ const PRODUCT_TEMPLATES = {
       ]
     },
     {
-<<<<<<< HEAD
       id: 'tpl_mate_boca',
       category: 'deportes',
       name: 'Pasión Xeneize',
@@ -1276,20 +1275,6 @@ const PRODUCT_TEMPLATES = {
         { type: 'icon', graphicId: 'corona', name: 'Corona Imperial', file: 'assets/images/designs/corona.svg', angle: 0, scale: 0.85 },
         { type: 'icon', graphicId: 'corona', name: 'Corona Imperial', file: 'assets/images/designs/corona.svg', angle: 180, scale: 0.85 }
       ]
-=======
-      id: 'tpl_caja_dedicatoria',
-      name: 'Dedicatoria & Escudo',
-      subtitle: 'Grabado Láser en Madera',
-      file: 'assets/images/designs/criollos/escudo_nacional.svg',
-      apply: () => applyCajaDedicatoriaTemplate()
-    },
-    {
-      id: 'tpl_caja_aniversario',
-      name: 'Edición Especial',
-      subtitle: 'Tapa Regalo Conmemorativa',
-      file: 'assets/images/designs/criollos/sol_mayo.svg',
-      apply: () => applyCajaAniversarioTemplate()
->>>>>>> 55608cbc5ac9aae0e7d40d5c21a35ad50f8e0a31
     }
   ],
 
@@ -1344,7 +1329,6 @@ const PRODUCT_TEMPLATES = {
     },
     {
       id: 'tpl_termo_escudo',
-<<<<<<< HEAD
       category: 'criollos',
       name: 'Argentina & Malvinas',
       subtitle: 'Grabado Patrio sobre Acero',
@@ -1508,19 +1492,6 @@ const PRODUCT_TEMPLATES = {
         { type: 'text', text: 'NOMBRE DE TU EMPRESA', font: 'Cinzel', fontSize: 16, x: 250, y: 255 },
         { type: 'text', text: 'GRACIAS POR CONFIAR', font: 'Montserrat', fontSize: 13, x: 250, y: 310 }
       ]
-=======
-      name: 'Escudo Nacional Argentino',
-      subtitle: 'Grabado sobre Acero Inox',
-      file: 'assets/images/designs/criollos/escudo_nacional.svg',
-      apply: () => applyTermoEscudoTemplate()
-    },
-    {
-      id: 'tpl_termo_afa',
-      name: '3 Estrellas Campeón',
-      subtitle: 'Termo Selección Argentina',
-      file: 'assets/images/designs/deportes/escudo_afa.svg',
-      apply: () => applyTermoAfaTemplate()
->>>>>>> 55608cbc5ac9aae0e7d40d5c21a35ad50f8e0a31
     }
   ]
 };
@@ -2011,7 +1982,6 @@ function selectProductInFlow(prodKey) {
   goToStudioFlowStep('mode');
 }
 
-<<<<<<< HEAD
 function selectCustomizationMode(mode) {
   studio.flowMode = mode;
   if (mode === 'custom') {
@@ -2344,107 +2314,9 @@ function applyCajaMatesRioTemplate() { applyProductTemplate('caja', 'tpl_caja_ma
 function applyCajaDedicatoriaTemplate() { applyProductTemplate('caja', 'tpl_caja_dedicatoria'); }
 function applyTermoFranjaTemplate() { applyProductTemplate('termo', 'tpl_termo_franja'); }
 function applyTermoEscudoTemplate() { applyProductTemplate('termo', 'tpl_termo_escudo'); }
+function applyTermoAfaTemplate() { applyProductTemplate('termo', 'tpl_termo_afa'); }
+function applyCajaAniversarioTemplate() { applyProductTemplate('caja', 'tpl_caja_aniversario'); }
 
-=======
-function applyTermoAfaTemplate() {
-  if (studio.activeProduct !== 'termo') {
-    switchActiveProduct('termo');
-  }
-  saveStudioHistoryState();
-  const { cx } = STUDIO_CONFIG;
-  studio.items = [
-    {
-      id: `tpl_termo_afa_ic_${Date.now()}`,
-      type: 'icon',
-      graphicId: 'escudo_afa',
-      name: 'Escudo AFA 3 Estrellas',
-      file: 'assets/images/designs/deportes/escudo_afa.svg',
-      fileBlack: 'assets/images/designs/deportes/escudo_afa.svg',
-      scale: 1.45,
-      x: cx,
-      y: 200,
-      rotation: 0
-    },
-    {
-      id: `tpl_termo_afa_txt1_${Date.now()}`,
-      type: 'text',
-      text: 'CAMPEONES DEL MUNDO',
-      font: 'Cinzel',
-      fontSize: 16,
-      scale: 1.0,
-      x: cx,
-      y: 285,
-      rotation: 0,
-      arcPosition: 'straight'
-    },
-    {
-      id: `tpl_termo_afa_txt2_${Date.now()}`,
-      type: 'text',
-      text: '★★★ QATAR 2022 ★★★',
-      font: 'Montserrat',
-      fontSize: 13,
-      scale: 1.0,
-      x: cx,
-      y: 335,
-      rotation: 0,
-      arcPosition: 'straight'
-    }
-  ];
-  studio.activeItemId = studio.items[0].id;
-  renderVirolaCanvas();
-  showNotificationToast('Plantilla 3 Estrellas AFA aplicada al Termo', 'fa-trophy');
-}
-
-function applyCajaAniversarioTemplate() {
-  if (studio.activeProduct !== 'caja') {
-    switchActiveProduct('caja');
-  }
-  saveStudioHistoryState();
-  const { cx } = STUDIO_CONFIG;
-  studio.items = [
-    {
-      id: `tpl_caja_aniv_txt1_${Date.now()}`,
-      type: 'text',
-      text: 'EDICIÓN ESPECIAL',
-      font: 'Cinzel',
-      fontSize: 22,
-      scale: 1.05,
-      x: cx,
-      y: 135,
-      rotation: 0,
-      arcPosition: 'straight'
-    },
-    {
-      id: `tpl_caja_aniv_ic_${Date.now()}`,
-      type: 'icon',
-      graphicId: 'sol_mayo',
-      name: 'Sol de Mayo',
-      file: 'assets/images/designs/criollos/sol_mayo.svg',
-      fileWhite: 'assets/images/designs/criollos/sol_mayo.svg',
-      scale: 1.4,
-      x: cx,
-      y: 245,
-      rotation: 0
-    },
-    {
-      id: `tpl_caja_aniv_txt2_${Date.now()}`,
-      type: 'text',
-      text: 'GRABADO ARTESANAL • 2026',
-      font: 'Montserrat',
-      fontSize: 13,
-      scale: 1.0,
-      x: cx,
-      y: 350,
-      rotation: 0,
-      arcPosition: 'straight'
-    }
-  ];
-  studio.activeItemId = studio.items[0].id;
-  renderVirolaCanvas();
-  showNotificationToast('Plantilla Edición Especial aplicada a la Caja', 'fa-box');
-}
-
->>>>>>> 55608cbc5ac9aae0e7d40d5c21a35ad50f8e0a31
 // ==========================================================================
 // SISTEMA DE PLANTILLAS PREDISEÑADAS COMPLETAS Y 100% EDITABLES
 // ==========================================================================
@@ -6004,6 +5876,7 @@ function escapeHtml(str) {
       virolaLinesGroup.style.display = studio.activeProduct === 'mate' ? '' : 'none';
     }
   }
+  window.syncCurvatureControlsVisibility = syncCurvatureControlsVisibility;
 
   // Sincronización automática al cambiar de producto (Mate / Termo en negro, Caja vertical en blanco; coordenadas centradas)
   const _origSwitchActiveProduct = window.switchActiveProduct;
