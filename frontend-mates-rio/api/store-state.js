@@ -60,6 +60,15 @@ function getSupabaseConfig() {
   return { url, key, table };
 }
 
+function buildSupabaseHeaders(key, extra = {}) {
+  const headers = { apikey: key, ...extra };
+  // Las nuevas claves sb_secret_ NO son JWT y deben ir solo en apikey (sin Authorization: Bearer)
+  if (!key.startsWith('sb_secret_') && !key.startsWith('sb_publishable_')) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  return headers;
+}
+
 function readCandidateFile(filePath) {
   try {
     if (fs.existsSync(filePath)) {
@@ -119,11 +128,7 @@ async function readFromSupabase() {
     const endpoint = `${sb.url}/rest/v1/${encodeURIComponent(sb.table)}?id=eq.main&select=data,version,updated_at`;
     const res = await fetch(endpoint, {
       method: 'GET',
-      headers: {
-        apikey: sb.key,
-        Authorization: `Bearer ${sb.key}`,
-        Accept: 'application/json'
-      },
+      headers: buildSupabaseHeaders(sb.key, { Accept: 'application/json' }),
       cache: 'no-store'
     });
 
@@ -163,12 +168,10 @@ async function writeToSupabase(stateObj) {
     const endpoint = `${sb.url}/rest/v1/${encodeURIComponent(sb.table)}?on_conflict=id`;
     const res = await fetch(endpoint, {
       method: 'POST',
-      headers: {
-        apikey: sb.key,
-        Authorization: `Bearer ${sb.key}`,
+      headers: buildSupabaseHeaders(sb.key, {
         'Content-Type': 'application/json',
         Prefer: 'resolution=merge-duplicates,return=minimal'
-      },
+      }),
       body: JSON.stringify({
         id: 'main',
         data: clean,

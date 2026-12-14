@@ -11,6 +11,15 @@ function getSupabaseStorageConfig() {
   return { url, key, bucket };
 }
 
+function buildSupabaseHeaders(key, extra = {}) {
+  const headers = { apikey: key, ...extra };
+  // Las nuevas claves sb_secret_ NO son JWT y deben ir solo en apikey (sin Authorization: Bearer)
+  if (!key.startsWith('sb_secret_') && !key.startsWith('sb_publishable_')) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  return headers;
+}
+
 function parseDataUrl(dataUrl) {
   if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) return null;
   const commaIdx = dataUrl.indexOf(',');
@@ -99,13 +108,11 @@ module.exports = async function handler(req, res) {
     const uploadEndpoint = `${sb.url}/storage/v1/object/${encodeURIComponent(sb.bucket)}/${objectPath}`;
     const uploadRes = await fetch(uploadEndpoint, {
       method: 'POST',
-      headers: {
-        apikey: sb.key,
-        Authorization: `Bearer ${sb.key}`,
+      headers: buildSupabaseHeaders(sb.key, {
         'Content-Type': parsed.mime,
         'x-upsert': 'true',
         'cache-control': '31536000'
-      },
+      }),
       body: parsed.buffer
     });
 
