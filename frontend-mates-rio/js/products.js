@@ -1023,10 +1023,47 @@ window.syncProductsFromStorage = syncProductsFromStorage;
   let activeApiUrl = null;
   let lastKnownServerTimestamp = 0;
   let lastKnownServerVersion = 0;
+  let lastStorageMode = 'unknown';
+  let lastCloudPersistent = false;
+  let lastSupabaseConfigured = false;
+  let lastSyncError = null;
   let hasCompletedInitialPull = false;
   let pushDebounceTimer = null;
   let pendingPatch = {};
   let sseSource = null;
+
+  function notifySyncStatusChanged() {
+    try {
+      window.dispatchEvent(new CustomEvent('cloudSyncStatusChanged', {
+        detail: {
+          storageMode: lastStorageMode,
+          cloudPersistent: lastCloudPersistent,
+          supabaseConfigured: lastSupabaseConfigured,
+          lastSyncError
+        }
+      }));
+    } catch (e) {}
+  }
+
+  function updateCloudMetaFromResponse(json) {
+    if (!json || typeof json !== 'object') return;
+    const meta = json.meta || {};
+    const prevMode = lastStorageMode;
+    const prevErr = lastSyncError;
+    if (meta.storageMode) {
+      lastStorageMode = meta.storageMode;
+    } else if (json.data && json.data._storageMode) {
+      lastStorageMode = json.data._storageMode;
+    } else if (activeApiUrl && activeApiUrl.includes(':5000')) {
+      lastStorageMode = 'express-local';
+    }
+    lastCloudPersistent = Boolean(meta.cloudPersistent) || ['supabase', 'kv', 'github', 'express-local'].includes(lastStorageMode);
+    lastSupabaseConfigured = Boolean(meta.supabaseConfigured);
+    lastSyncError = meta.cloudError || (json.success === false ? (json.message || 'Error de sincronización') : null);
+    if (prevMode !== lastStorageMode || prevErr !== lastSyncError) {
+      notifySyncStatusChanged();
+    }
+  }
 
   const syncChannel = typeof BroadcastChannel !== 'undefined'
     ? new BroadcastChannel('mates_rio_live_sync')
@@ -1187,13 +1224,28 @@ window.syncProductsFromStorage = syncProductsFromStorage;
       try {
         const targetUrl = isGet ? `${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}` : url;
         const res = await fetch(targetUrl, options);
-        if (res.ok) {
-          const json = await res.json();
-          if (json && json.success && json.data) {
-            activeApiUrl = url;
-            connectRealtimeStream(url);
-            return json;
-          }
+        let json = null;
+        try {
+          json = await res.json();
+        } catch (parseErr) {}
+
+        if (res.ok && json && json.success && json.data) {
+          activeApiUrl = url;
+          updateCloudMetaFromResponse(json);
+          connectRealtimeStream(url);
+          return json;
+        }
+
+        if (!isGet && res.status === 413) {
+          lastSyncError = 'El tamaño de los datos supera el límite del servidor (4.5 MB). Comprimí las imágenes o conectá Supabase Storage.';
+          notifySyncStatusChanged();
+          return { success: false, message: lastSyncError };
+        }
+
+        if (json && json.meta && json.meta.cloudError) {
+          activeApiUrl = url;
+          updateCloudMetaFromResponse(json);
+          return json;
         }
       } catch (e) {
         // Intentar siguiente URL candidata
@@ -1243,6 +1295,45 @@ window.syncProductsFromStorage = syncProductsFromStorage;
     } catch (e) {
       sseSource = null;
     }
+  }
+
+  function getUploadEndpointUrl() {
+    if (activeApiUrl && activeApiUrl.includes('/api/store-state')) {
+      return activeApiUrl.replace('/api/store-state', '/api/upload-image');
+    }
+    if (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http')) {
+      return `${window.location.origin}/api/upload-image`;
+    }
+    return '/api/upload-image';
+  }
+
+  async function uploadImageToCloud(dataUrl, opts = {}) {
+    if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) {
+      return { url: dataUrl, uploaded: false };
+    }
+
+    try {
+      const endpoint = getUploadEndpointUrl();
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          dataUrl,
+          folder: opts.folder || 'uploads',
+          filename: opts.filename || 'imagen'
+        })
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json && json.success && json.url) {
+          return { url: json.url, uploaded: true, storage: json.storage || 'supabase' };
+        }
+      }
+    } catch (e) {
+      // Fallback limpio a DataURL local si no hay conexión o aún no se configuró Supabase
+    }
+
+    return { url: dataUrl, uploaded: false };
   }
 
   async function pushStoreStateToServer(patchObj) {
@@ -1546,7 +1637,11 @@ window.syncProductsFromStorage = syncProductsFromStorage;
         invCount,
         slidesCount,
         lastUpdatedAt: lastTs,
-        activeApiUrl: activeApiUrl || 'Local / Ephemeral'
+        activeApiUrl: activeApiUrl || 'Local / Ephemeral',
+        storageMode: lastStorageMode,
+        cloudPersistent: lastCloudPersistent,
+        supabaseConfigured: lastSupabaseConfigured,
+        lastSyncError
       };
     },
 
@@ -1559,6 +1654,7 @@ window.syncProductsFromStorage = syncProductsFromStorage;
     pull: pullStoreStateFromServer,
     push: pushStoreStateToServer,
     pushNow: flushPendingPatchesNow,
-    refresh: refreshAllPageViews
+    refresh: refreshAllPageViews,
+    uploadImage: uploadImageToCloud
   };
 })();

@@ -1,0 +1,33 @@
+-- ============================================================================
+-- MATES RÍO: CONFIGURACIÓN INICIAL DE SUPABASE (POSTGRESQL + STORAGE)
+-- Ejecutar UNA SOLA VEZ en: Supabase Dashboard -> SQL Editor -> New Query -> Run
+-- ============================================================================
+
+-- 1. Tabla principal para el estado global de la tienda (catálogo, precios,
+--    banners, categorías, plantillas/íconos del personalizador, pedidos, etc.)
+create table if not exists public.store_state (
+  id text primary key,
+  data jsonb not null default '{}'::jsonb,
+  version integer not null default 1,
+  updated_at bigint not null default 0
+);
+
+-- Activar Row Level Security (el backend/Vercel accede con SUPABASE_SERVICE_ROLE_KEY)
+alter table public.store_state enable row level security;
+
+-- Insertar registro base si no existe
+insert into public.store_state (id, data, version, updated_at)
+values ('main', '{}'::jsonb, 1, 0)
+on conflict (id) do nothing;
+
+-- 2. Bucket público de Storage para fotos de productos, banners y plantillas
+insert into storage.buckets (id, name, public)
+values ('mates-rio-media', 'mates-rio-media', true)
+on conflict (id) do update set public = true;
+
+-- Permitir lectura pública de las imágenes del bucket mates-rio-media
+drop policy if exists "Lectura publica mates-rio-media" on storage.objects;
+create policy "Lectura publica mates-rio-media"
+on storage.objects
+for select
+using (bucket_id = 'mates-rio-media');

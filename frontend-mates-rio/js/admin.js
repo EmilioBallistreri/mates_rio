@@ -5362,17 +5362,25 @@ function handleTemplateFileSelect(event) {
   }
 
   const reader = new FileReader();
-  reader.onload = (e) => {
-    const dataUrl = e.target.result;
+  reader.onload = async (e) => {
+    let finalUrl = e.target.result;
+    if (window.MatesRioCloudSync && typeof window.MatesRioCloudSync.uploadImage === 'function') {
+      const up = await window.MatesRioCloudSync.uploadImage(finalUrl, {
+        folder: 'templates',
+        filename: file.name
+      });
+      if (up && up.url) finalUrl = up.url;
+    }
+
     currentTemplateUploadedImage = {
       name: file.name,
       type: file.type,
       size: file.size,
-      file: dataUrl
+      file: finalUrl
     };
 
     const dataEl = document.getElementById('cust-tpl-uploaded-data');
-    if (dataEl) dataEl.value = dataUrl;
+    if (dataEl) dataEl.value = finalUrl;
 
     const statusEl = document.getElementById('cust-tpl-file-status');
     const nameEl = document.getElementById('cust-tpl-file-name');
@@ -5386,7 +5394,7 @@ function handleTemplateFileSelect(event) {
     }
 
     renderTemplateLivePreview();
-    showAdminToast('¡Diseño cargado con éxito! Previsualización actualizada.', 'fa-check');
+    showAdminToast('¡Diseño cargado y subido a la nube! Previsualización actualizada.', 'fa-check');
   };
   reader.readAsDataURL(file);
 }
@@ -5687,3 +5695,151 @@ function deleteCustomizerTemplate(templateId) {
 }
 
 
+
+// ==========================================================================
+// 11. INTEGRACIÓN SUPABASE STORAGE & ESTADO REAL DE SINCRONIZACIÓN EN LA NUBE
+// ==========================================================================
+(function initSupabaseAdminCloudIntegration() {
+  async function uploadOrKeepLocal(dataUrl, folder, filename) {
+    if (!dataUrl || typeof dataUrl !== 'string') return { url: dataUrl, uploaded: false };
+    if (window.MatesRioCloudSync && typeof window.MatesRioCloudSync.uploadImage === 'function') {
+      return await window.MatesRioCloudSync.uploadImage(dataUrl, { folder, filename });
+    }
+    return { url: dataUrl, uploaded: false };
+  }
+
+  // 1. Subida automática de fotos de productos a Supabase Storage (con compresión previa)
+  handleProductFilesSelect = async function(event, mode) {
+    const files = event.target && event.target.files ? Array.from(event.target.files) : [];
+    if (files.length === 0) return;
+
+    const targetList = mode === 'edit' ? uploadedImagesEdit : uploadedImagesNew;
+    let cloudUploadedCount = 0;
+
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) continue;
+      const compressedUrl = await compressImageFile(file, 900, 0.84);
+      if (!compressedUrl) continue;
+      const res = await uploadOrKeepLocal(compressedUrl, 'products', file.name);
+      if (res && res.url) {
+        targetList.push(res.url);
+        if (res.uploaded) cloudUploadedCount++;
+      }
+    }
+
+    renderUploadedImagesPreview(mode);
+    if (event.target && typeof event.target.value === 'string') {
+      event.target.value = '';
+    }
+    if (typeof showAdminToast === 'function') {
+      const msg = cloudUploadedCount > 0
+        ? `Foto(s) subida(s) a la nube (Supabase Storage) correctamente`
+        : `Foto(s) cargada(s) y optimizada(s) correctamente`;
+      showAdminToast(msg, cloudUploadedCount > 0 ? 'fa-cloud-arrow-up' : 'fa-camera');
+    }
+  };
+
+  // 2. Subida automática de banners / slides a Supabase Storage
+  handleSlideFileSelect = async function(event) {
+    const file = event.target && event.target.files && event.target.files[0];
+    if (!file) return;
+    const compressed = await compressImageFile(file, 1400, 0.85);
+    if (!compressed) return;
+    const res = await uploadOrKeepLocal(compressed, 'slides', file.name);
+    const finalUrl = (res && res.url) ? res.url : compressed;
+
+    const preview = document.getElementById('slide-img-preview');
+    const input = document.getElementById('slide-img-url');
+    if (preview) {
+      preview.src = finalUrl;
+      preview.style.objectFit = 'contain';
+    }
+    if (input) input.value = finalUrl;
+    if (typeof showAdminToast === 'function') {
+      showAdminToast(
+        res && res.uploaded
+          ? 'Imagen de banner subida a Supabase Storage y lista para guardar'
+          : 'Imagen de banner cargada y lista para guardar',
+        res && res.uploaded ? 'fa-cloud-arrow-up' : 'fa-image'
+      );
+    }
+  };
+
+  // 3. Indicador REAL de estado de conexión a la nube en la barra superior y sección Sync
+  const _origRenderSyncSection = typeof renderSyncSection === 'function' ? renderSyncSection : null;
+
+  updateAdminTopSyncBadge = function() {
+    const pill = document.getElementById('admin-topbar-sync-status');
+    if (!pill || !window.MatesRioSyncManager) return;
+    const stats = window.MatesRioSyncManager.getStats();
+    const mode = stats.storageMode || 'unknown';
+
+    if (stats.lastSyncError || mode === 'supabase-error' || mode === 'kv-error') {
+      pill.classList.remove('status-active', 'status-offline');
+      pill.style.background = 'rgba(239, 68, 68, 0.14)';
+      pill.style.color = '#b91c1c';
+      pill.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+      pill.innerHTML = `<i class="fas fa-triangle-exclamation"></i> <span>Error de Nube</span>`;
+      pill.title = stats.lastSyncError || 'Error al sincronizar con la base de datos en la nube';
+      return;
+    }
+
+    if (mode === 'supabase') {
+      pill.classList.remove('status-offline');
+      pill.classList.add('status-active');
+      pill.style.background = 'rgba(16, 185, 129, 0.14)';
+      pill.style.color = '#047857';
+      pill.style.borderColor = 'rgba(16, 185, 129, 0.45)';
+      pill.innerHTML = `<i class="fas fa-cloud-check fa-solid fa-cloud"></i> <span>Supabase En Vivo</span>`;
+      pill.title = 'Conectado a Supabase PostgreSQL + Storage. Todos los cambios se reflejan en vivo en toda la web.';
+      return;
+    }
+
+    if (stats.cloudPersistent) {
+      pill.classList.remove('status-offline');
+      pill.classList.add('status-active');
+      pill.style.background = 'rgba(16, 185, 129, 0.14)';
+      pill.style.color = '#047857';
+      pill.style.borderColor = 'rgba(16, 185, 129, 0.45)';
+      pill.innerHTML = `<i class="fas fa-cloud"></i> <span>Nube Activa</span>`;
+      pill.title = `Sincronización persistente activa (${mode}).`;
+      return;
+    }
+
+    // Modo local / temporal sin base de datos en la nube configurada
+    pill.classList.remove('status-active');
+    pill.classList.add('status-offline');
+    pill.style.background = 'rgba(245, 158, 11, 0.15)';
+    pill.style.color = '#b45309';
+    pill.style.borderColor = 'rgba(245, 158, 11, 0.45)';
+    pill.innerHTML = `<i class="fas fa-circle-exclamation"></i> <span>Solo Local (Sin Nube)</span>`;
+    pill.title = 'Los cambios se guardan solo en este navegador hasta conectar SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en Vercel.';
+  };
+
+  renderSyncSection = function() {
+    if (_origRenderSyncSection) _origRenderSyncSection();
+    if (!window.MatesRioSyncManager) return;
+    const stats = window.MatesRioSyncManager.getStats();
+    const statusBadge = document.getElementById('sync-server-status-badge');
+    if (statusBadge) {
+      if (stats.lastSyncError) {
+        statusBadge.innerHTML = `<span class="sync-dot" style="background:#ef4444;"></span> Error de sincronización: ${stats.lastSyncError}`;
+      } else if (stats.storageMode === 'supabase') {
+        statusBadge.innerHTML = `<span class="sync-dot dot-online"></span> Conectado a Supabase PostgreSQL + Storage (Sincronización real multi-dispositivo)`;
+      } else if (stats.cloudPersistent) {
+        statusBadge.innerHTML = `<span class="sync-dot dot-online"></span> Nube persistente activa (${stats.storageMode})`;
+      } else {
+        statusBadge.innerHTML = `<span class="sync-dot dot-local"></span> Modo Local Temporal — Configurá SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en Vercel para publicar cambios a todos los clientes`;
+      }
+    }
+    updateAdminTopSyncBadge();
+  };
+
+  window.addEventListener('cloudSyncStatusChanged', () => {
+    updateAdminTopSyncBadge();
+    const syncSection = document.getElementById('sec-sync');
+    if (syncSection && syncSection.classList.contains('active')) {
+      renderSyncSection();
+    }
+  });
+})();
