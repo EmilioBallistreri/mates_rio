@@ -207,6 +207,13 @@
         </div>
 
         <div class="topbar-right">
+          <button type="button" id="admin-topbar-sync-status" class="topbar-sync-status-pill"
+            onclick="if (window.MatesRioSyncManager) { window.MatesRioSyncManager.syncNow().then(() => { if (typeof updateAdminTopSyncBadge === 'function') updateAdminTopSyncBadge(); if (typeof showAdminToast === 'function') showAdminToast('Sincronización verificada con la nube', 'fa-cloud'); }); }"
+            title="Estado de sincronización en la nube (clic para sincronizar ahora)"
+            style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid #d4d4d8; background: #f4f4f5; color: #3f3f46; font-size: 0.76rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+            <i class="fas fa-spinner fa-spin"></i> <span>Verificando nube...</span>
+          </button>
+
           <div class="topbar-live-clock" id="topbar-live-clock" style="display: none;">
             <i class="fas fa-clock"></i> <span id="clock-display">--:--:--</span> (Bs. As.)
           </div>
@@ -2097,8 +2104,8 @@
   <div class="admin-toast-box" id="admin-toast-box"></div>
 
   <!-- Shared product catalog data -->
-  <script src="js/products.js"></script>
+  <script src="js/products.js?v=20261214-sb"></script>
   <!-- Admin Engine -->
-  <script src="js/admin.js"></script>
+  <script src="js/admin.js?v=20261214-sb"></script>
 </body>
 </html>

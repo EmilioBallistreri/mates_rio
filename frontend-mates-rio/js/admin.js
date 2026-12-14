@@ -5790,7 +5790,7 @@ function deleteCustomizerTemplate(templateId) {
       pill.style.background = 'rgba(16, 185, 129, 0.14)';
       pill.style.color = '#047857';
       pill.style.borderColor = 'rgba(16, 185, 129, 0.45)';
-      pill.innerHTML = `<i class="fas fa-cloud-check fa-solid fa-cloud"></i> <span>Supabase En Vivo</span>`;
+      pill.innerHTML = `<i class="fas fa-cloud"></i> <span>Supabase En Vivo</span>`;
       pill.title = 'Conectado a Supabase PostgreSQL + Storage. Todos los cambios se reflejan en vivo en toda la web.';
       return;
     }
