@@ -251,6 +251,7 @@ textarea {
   align-items: center;
   gap: 14px;
   flex-shrink: 0;
+  margin-right: clamp(24px, 3.5vw, 60px);
 }
 
 .brand-logo-wrap,
@@ -260,6 +261,7 @@ textarea {
   gap: 12px;
   text-decoration: none;
   flex-shrink: 0;
+  padding-right: 12px;
 }
 
 .brand-logo-img {
@@ -311,7 +313,7 @@ textarea {
   justify-content: flex-end;
   flex: 1;
   min-width: 0;
-  margin-left: clamp(14px, 3vw, 44px);
+  margin-left: clamp(20px, 3vw, 48px);
 }
 
 .main-nav {
@@ -490,14 +492,17 @@ textarea {
 .dropdown-cat-info {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  flex: 1;
 }
 
 .dropdown-cat-name {
   font-family: var(--font-heading);
-  font-size: 0.84rem;
+  font-size: 0.92rem;
   font-weight: 700;
   color: var(--text-main);
   letter-spacing: 0.3px;
+  line-height: 1.2;
 }
 
 .dropdown-cat-desc {
@@ -11953,10 +11958,11 @@ body.theme-light .ribbon-font-item {
   margin-bottom: 40px;
 }
 
-body.theme-light .studio-main-stage-full {
-  background: radial-gradient(circle at center, #ffffff 0%, #f4f4f5 60%, #e4e4e7 100%);
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.12);
+body.theme-light .studio-main-stage-full,
+html.theme-light .studio-main-stage-full {
+  background: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  box-shadow: none !important;
 }
 
 /* Barra superior del Lienzo con alternancia de modos */
@@ -12162,7 +12168,7 @@ html.theme-light .drop-overlay-content p {
   max-width: 520px;
   max-height: 520px;
   touch-action: none;
-  filter: drop-shadow(0 20px 42px rgba(0, 0, 0, 0.7));
+  filter: none !important;
   user-select: none;
 }
 
@@ -12344,7 +12350,7 @@ body.theme-light .design-modal-card {
 /* Responsive adjustments */
 @media (max-width: 1024px) {
   .product-selector-cards-wrap {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .customizer-hero-head .studio-page-title {
@@ -13885,27 +13891,43 @@ body {
   }
 
   .category-card {
-    height: 165px !important;
-    padding: 14px 12px !important;
+    height: 140px !important;
+    min-height: 140px !important;
+    padding: 10px 8px !important;
     border-radius: 12px !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: flex-end !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center !important;
     overflow: hidden !important;
   }
 
-  .category-card-content {
+  .category-card-content,
+  .category-card-content-clean {
     width: 100% !important;
     min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .category-name {
-    font-size: clamp(0.92rem, 4.2vw, 1.18rem) !important;
-    line-height: 1.15 !important;
-    margin-bottom: 4px !important;
-    word-break: break-word !important;
-    overflow-wrap: break-word !important;
-    white-space: normal !important;
+    font-size: clamp(0.78rem, 3.2vw, 0.95rem) !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.5px !important;
   }
 
   .category-footer-row {
@@ -14110,95 +14132,107 @@ body {
   }
 
   /* ========================================================================
-     TALLER DE GRABADO / PERSONALIZADOR 360° EN CELULAR (CERO CORTES/SOLAPES)
+     TALLER DE GRABADO / PERSONALIZADOR 360° EN CELULAR (VISTA COMPACTA EN UNA PANTALLA)
      ======================================================================== */
   .customizer-main-container {
-    padding: 14px 0 88px !important;
+    padding: 8px 0 24px !important;
     overflow-x: hidden !important;
   }
 
   .customizer-hero-head {
-    margin-bottom: 12px !important;
-    padding: 4px 0 !important;
+    margin-bottom: 6px !important;
+    padding: 2px 0 !important;
+    text-align: center !important;
+  }
+
+  .customizer-hero-head .studio-badge-pill {
+    display: none !important;
   }
 
   .customizer-hero-head .studio-page-title {
-    font-size: clamp(1.35rem, 6vw, 1.75rem) !important;
-    line-height: 1.2 !important;
+    font-size: 1.25rem !important;
+    line-height: 1.15 !important;
+    margin-bottom: 2px !important;
   }
 
-  /* Tarjetas de elección: Mate, Termo, Caja de presentación */
+  .customizer-hero-head .studio-page-subtitle {
+    display: none !important;
+  }
+
+  /* Tarjetas de elección en una sola fila compacta de 3 columnas */
   .product-selector-cards-wrap {
     display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: 8px !important;
-    margin-bottom: 14px !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 6px !important;
+    margin-bottom: 8px !important;
   }
 
   .prod-select-card {
-    padding: 12px 14px !important;
-    border-radius: 12px !important;
+    padding: 6px 4px !important;
+    border-radius: 8px !important;
     display: flex !important;
-    flex-direction: row !important;
+    flex-direction: column !important;
+    justify-content: center !important;
     align-items: center !important;
-    gap: 12px !important;
+    text-align: center !important;
     min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
     width: 100% !important;
+    border-width: 1.5px !important;
+    cursor: pointer !important;
   }
 
   .prod-card-icon-wrap {
-    width: 40px !important;
-    height: 40px !important;
-    min-width: 40px !important;
-    min-height: 40px !important;
-    border-radius: 10px !important;
-    font-size: 1.05rem !important;
-    flex-shrink: 0 !important;
+    display: none !important;
   }
 
   .prod-card-body {
     flex: 1 1 auto !important;
     min-width: 0 !important;
+    padding: 0 !important;
+    text-align: center !important;
+    width: 100% !important;
   }
 
   .prod-card-title {
-    font-size: 0.94rem !important;
-    line-height: 1.2 !important;
-    margin-bottom: 4px !important;
-    white-space: normal !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+    margin-bottom: 2px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .prod-card-desc {
+    display: none !important;
   }
 
   .prod-card-meta {
     display: flex !important;
-    flex-wrap: wrap !important;
     align-items: center !important;
-    gap: 6px !important;
+    justify-content: center !important;
+    gap: 4px !important;
   }
 
   .prod-card-price {
-    font-size: 0.92rem !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
   }
 
   .prod-card-free {
-    font-size: 0.64rem !important;
-    padding: 2px 7px !important;
+    display: none !important;
   }
 
   .prod-card-check {
-    position: static !important;
-    width: 24px !important;
-    height: 24px !important;
-    min-width: 24px !important;
-    min-height: 24px !important;
-    border-radius: 50% !important;
-    flex-shrink: 0 !important;
-    margin-left: auto !important;
+    display: none !important;
   }
 
-  /* Barra Ribbon en Celular */
+  /* Barra Ribbon en Celular: Estructura compacta y directa */
   .studio-ribbon-container {
-    border-radius: 12px !important;
-    margin-bottom: 14px !important;
+    border-radius: 10px !important;
+    margin-bottom: 8px !important;
     overflow: visible !important;
   }
 
@@ -14208,7 +14242,7 @@ body {
     overflow-x: auto !important;
     justify-content: flex-start !important;
     gap: 4px !important;
-    padding: 6px 8px !important;
+    padding: 4px 6px !important;
     -webkit-overflow-scrolling: touch !important;
     scrollbar-width: none !important;
   }
@@ -14220,13 +14254,13 @@ body {
   .ribbon-tab-btn {
     flex-shrink: 0 !important;
     white-space: nowrap !important;
-    padding: 8px 12px !important;
-    font-size: 0.74rem !important;
-    border-radius: 8px !important;
+    padding: 6px 9px !important;
+    font-size: 0.72rem !important;
+    border-radius: 6px !important;
   }
 
   .ribbon-toolbar-content {
-    padding: 10px 12px !important;
+    padding: 6px 8px !important;
     min-height: 0 !important;
   }
 
@@ -14234,14 +14268,14 @@ body {
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
-    gap: 10px !important;
+    gap: 6px !important;
     width: 100% !important;
   }
 
   .ribbon-group {
     width: 100% !important;
     min-width: 0 !important;
-    padding: 0 0 10px 0 !important;
+    padding: 0 0 6px 0 !important;
     border-right: none !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
     display: flex !important;
@@ -14281,12 +14315,15 @@ body {
     min-width: 0 !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
-    font-size: 0.85rem !important;
+    font-size: 0.82rem !important;
+    height: 34px !important;
   }
 
   #active-text-size-input {
-    width: 58px !important;
-    min-width: 58px !important;
+    width: 52px !important;
+    min-width: 52px !important;
+    height: 32px !important;
+    font-size: 0.8rem !important;
   }
 
   /* Carrusel de escudos e iconos encuadrado en celular */
@@ -14310,18 +14347,18 @@ body {
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
     justify-content: flex-start !important;
-    gap: 8px !important;
-    padding: 4px 2px !important;
+    gap: 6px !important;
+    padding: 3px 2px !important;
     -webkit-overflow-scrolling: touch !important;
   }
 
   /* Escenario Principal 2D y 360° en Celular */
   .studio-main-stage-full {
-    padding: 12px 10px 14px 10px !important;
+    padding: 8px 6px 10px 6px !important;
     min-height: 0 !important;
     height: auto !important;
-    border-radius: 14px !important;
-    margin-bottom: 18px !important;
+    border-radius: 12px !important;
+    margin-bottom: 10px !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -14336,11 +14373,12 @@ body {
     right: auto !important;
     width: 100% !important;
     display: flex !important;
-    flex-direction: column !important;
+    flex-direction: row !important;
     align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    margin-bottom: 8px !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    margin-bottom: 6px !important;
+    padding: 0 4px !important;
   }
 
   .stage-mode-switch-segmented {
@@ -14353,19 +14391,38 @@ body {
   .stage-mode-btn {
     flex: 1 1 50% !important;
     justify-content: center !important;
-    padding: 8px 10px !important;
+    padding: 6px 10px !important;
     font-size: 0.73rem !important;
     white-space: nowrap !important;
   }
 
-  /* Lienzo Cuadrado Responsivo: Encuadra perfectamente el círculo de la virola, el termo y la caja */
+  .stage-badge-status {
+    display: none !important;
+  }
+
+  .stage-top-left-360-btn {
+    padding: 6px 10px !important;
+    font-size: 0.74rem !important;
+    height: 32px !important;
+    border-radius: 6px !important;
+  }
+
+  .stage-top-right-finish-btn {
+    padding: 6px 12px !important;
+    font-size: 0.76rem !important;
+    height: 32px !important;
+    border-radius: 6px !important;
+    margin-left: auto !important;
+  }
+
+  /* Lienzo Cuadrado Responsivo: Optimizado para caber en una sola pantalla móvil sin scroll */
   .studio-canvas-wrap {
-    width: min(88vw, 330px) !important;
-    max-width: min(88vw, 330px) !important;
-    height: min(88vw, 330px) !important;
-    min-height: 280px !important;
+    width: clamp(210px, 36vh, 280px) !important;
+    max-width: 88vw !important;
+    height: clamp(210px, 36vh, 280px) !important;
+    min-height: unset !important;
     aspect-ratio: 1 / 1 !important;
-    margin: 0 auto 8px auto !important;
+    margin: 0 auto 6px auto !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -14412,13 +14469,13 @@ body {
     width: 100% !important;
     height: auto !important;
     min-height: 0 !important;
-    padding: 10px !important;
-    margin: 6px auto 8px auto !important;
+    padding: 6px 8px !important;
+    margin: 4px auto 6px auto !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 8px !important;
+    gap: 6px !important;
   }
 
   .active-item-status {
@@ -14879,12 +14936,20 @@ body.theme-inverted #mate-model-select {
   }
 
   .category-card {
-    height: 150px !important;
-    padding: 12px 10px !important;
+    height: 130px !important;
+    min-height: 130px !important;
+    padding: 8px 6px !important;
+    justify-content: center !important;
+    align-items: center !important;
   }
 
   .category-name {
-    font-size: 0.88rem !important;
+    font-size: 0.8rem !important;
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    text-align: center !important;
+    margin: 0 !important;
   }
 }
 
@@ -15171,7 +15236,24 @@ body.theme-inverted #mobile-menu-btn i {
     height: calc(100vh - 62px) !important;
     height: calc(100dvh - 62px) !important;
     z-index: 1150 !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
   }
+}
+
+html.mobile-drawer-open,
+body.mobile-drawer-open {
+  overflow: hidden !important;
+  height: 100% !important;
+  touch-action: none !important;
+  overscroll-behavior: none !important;
+}
+
+.mobile-nav-footer {
+  padding: 16px 16px clamp(42px, 9vh, 65px) !important;
+  padding-bottom: calc(clamp(42px, 9vh, 65px) + env(safe-area-inset-bottom, 0px)) !important;
+  overflow-x: hidden !important;
 }
 
 html.theme-light .mobile-drawer-header,
@@ -18527,19 +18609,30 @@ body.theme-inverted .prod-select-card.active .prod-card-check {
   color: #09090b !important;
 }
 
-/* 7. Handles SVG del Personalizador (✕, ↻, ⤡) 100% FIJOS sin vibración al pasar el mouse */
-.virola-handle,
-.virola-handle:hover,
-.virola-handle:active,
-.virola-handle:focus {
+/* 7. Handles SVG del Personalizador (✕, ↻, ⤡) Táctiles directos y nítidos */
+.virola-handle {
+  cursor: pointer !important;
+  pointer-events: all !important;
+  touch-action: none !important;
+  user-select: none !important;
   transition: none !important;
   animation: none !important;
 }
 
-.virola-handle circle,
-.virola-handle:hover circle {
-  transition: none !important;
-  animation: none !important;
+.virola-handle circle {
+  pointer-events: all !important;
+  cursor: pointer !important;
+  transition: transform 0.12s ease, filter 0.12s ease !important;
+}
+
+.virola-handle:active circle {
+  transform: scale(0.92);
+  filter: brightness(1.25) !important;
+}
+
+.virola-handle text {
+  pointer-events: none !important;
+  user-select: none !important;
 }
 
 /* 8. Modales de Login, Perfil, Checkout y Finalización en Modo Claro */
@@ -18602,7 +18695,7 @@ body.theme-inverted .prod-select-card.active .prod-card-check {
 }
 
 /* ==========================================================================
-   PERSONALIZACIÓN: AJUSTES DE LÍNEA ÚNICA Y VISTA 360° SIN SOMBRAS
+   PERSONALIZACIÓN: BOTÓN 360° EXCLUSIVO PARA TERMO Y RIBBON TEXT REDISEÑADO
    ========================================================================== */
 .stage-top-left-360-btn {
   position: relative !important;
@@ -18613,10 +18706,10 @@ body.theme-inverted .prod-select-card.active .prod-card-check {
   font-weight: 800 !important;
   padding: 8px 16px !important;
   border-radius: 999px !important;
-  font-size: 0.78rem !important;
+  font-size: 0.8rem !important;
   letter-spacing: 0.6px !important;
   text-transform: uppercase !important;
-  display: inline-flex !important;
+  display: none !important; /* Exclusivo de Termo: solo visible cuando data-active-product="termo" */
   align-items: center !important;
   gap: 7px !important;
   cursor: pointer !important;
@@ -18624,6 +18717,10 @@ body.theme-inverted .prod-select-card.active .prod-card-check {
   box-shadow: none !important;
   filter: none !important;
   transition: transform 0.2s ease, opacity 0.2s ease !important;
+}
+
+body[data-active-product="termo"] .stage-top-left-360-btn {
+  display: inline-flex !important;
 }
 
 .stage-top-left-360-btn i {
@@ -18650,11 +18747,11 @@ body.theme-inverted .prod-select-card.active .prod-card-check {
   filter: none !important;
 }
 
-/* Todo en una sola línea en la barra Ribbon superior (sin scrollbar horizontal en pantallas medianas y grandes) */
+/* Ribbon Superior: Estilos nítidos, más grandes, prolijos y sin scroll lateral */
 @media (min-width: 992px) {
   .ribbon-toolbar-content {
-    overflow-x: hidden !important;
-    padding: 10px 14px !important;
+    overflow-x: auto !important;
+    padding: 8px 14px !important;
   }
   .ribbon-tab-panel.active {
     display: flex !important;
@@ -18662,17 +18759,111 @@ body.theme-inverted .prod-select-card.active .prod-card-check {
     gap: 8px !important;
     justify-content: flex-start !important;
     align-items: center !important;
+    width: 100% !important;
   }
-  .ribbon-group {
+  #ribbon-panel-text .ribbon-group {
     padding: 4px 8px !important;
     margin-right: 0 !important;
     flex-shrink: 0 !important;
   }
-  .ribbon-group-label {
-    font-size: 0.65rem !important;
+  #ribbon-panel-text .ribbon-group-content {
+    gap: 6px !important;
+  }
+  #ribbon-panel-text #active-text-input {
+    width: 180px !important;
+    min-width: 150px !important;
+    max-width: 240px !important;
+    height: 34px !important;
+    font-size: 0.82rem !important;
+    padding: 4px 26px 4px 10px !important;
+  }
+  #ribbon-panel-text .ribbon-btn-lg {
+    font-size: 0.8rem !important;
+    padding: 5px 12px !important;
+    height: 34px !important;
+    white-space: nowrap !important;
+  }
+  #ribbon-panel-text #ribbon-font-select-btn {
+    min-width: 120px !important;
+    max-width: 150px !important;
+    padding: 5px 10px !important;
+    height: 34px !important;
+    font-size: 0.82rem !important;
+  }
+  #ribbon-panel-text #active-text-size-input {
+    width: 46px !important;
+    height: 34px !important;
+    font-size: 0.82rem !important;
+    padding: 0 4px !important;
+  }
+  #ribbon-panel-text #active-text-size-slider {
+    display: none !important;
+  }
+  #ribbon-panel-text .ribbon-btn-icon-only {
+    width: 30px !important;
+    height: 34px !important;
+    padding: 0 !important;
+  }
+  #ribbon-panel-text .lines-pill-btn {
+    padding: 5px 10px !important;
+    font-size: 0.78rem !important;
+    height: 34px !important;
+  }
+  #ribbon-panel-text .active-text-curve-btn {
+    padding: 5px 11px !important;
+    font-size: 0.8rem !important;
+    height: 34px !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+  #ribbon-panel-text .ribbon-group-label {
+    font-size: 0.68rem !important;
+    margin-top: 3px !important;
+    line-height: 1 !important;
+    font-weight: 700 !important;
+  }
+
+  /* Para Termo y Caja: Al no tener curvatura ni líneas de virola, expandir los 3 grupos para abarcar la mayor parte del panel */
+  body[data-active-product="termo"] #ribbon-panel-text,
+  body[data-active-product="caja"] #ribbon-panel-text {
+    width: 100% !important;
+    justify-content: flex-start !important;
+  }
+  body[data-active-product="termo"] #ribbon-panel-text #active-text-input,
+  body[data-active-product="caja"] #ribbon-panel-text #active-text-input {
+    width: 290px !important;
+    max-width: 360px !important;
+    height: 36px !important;
+    font-size: 0.88rem !important;
+  }
+  body[data-active-product="termo"] #ribbon-panel-text #ribbon-font-select-btn,
+  body[data-active-product="caja"] #ribbon-panel-text #ribbon-font-select-btn {
+    min-width: 160px !important;
+    height: 36px !important;
+    font-size: 0.86rem !important;
+  }
+  body[data-active-product="termo"] #ribbon-panel-text .ribbon-btn-lg,
+  body[data-active-product="caja"] #ribbon-panel-text .ribbon-btn-lg {
+    height: 36px !important;
+    font-size: 0.84rem !important;
+    padding: 6px 14px !important;
+  }
+  body[data-active-product="termo"] #ribbon-panel-text #active-text-size-input,
+  body[data-active-product="caja"] #ribbon-panel-text #active-text-size-input {
+    width: 52px !important;
+    height: 36px !important;
+    font-size: 0.86rem !important;
+  }
+  body[data-active-product="termo"] #ribbon-panel-text .ribbon-btn-icon-only,
+  body[data-active-product="caja"] #ribbon-panel-text .ribbon-btn-icon-only {
+    width: 34px !important;
+    height: 36px !important;
   }
 }
 
+<<<<<<< HEAD
 
 /* ==========================================================================
    FLUJO GUIADO DE PERSONALIZACIÓN:
@@ -19461,4 +19652,94 @@ body.page-customizer:not(.studio-in-editor) .mobile-sticky-action-bar {
   .editor-context-right {
     justify-content: space-between;
   }
+=======
+/* Botón X directo y limpio en el input de redacción libre (sin cuadrado ni bordes) */
+.clear-input-inline-btn {
+  position: absolute !important;
+  right: 9px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  color: #71717a !important;
+  font-size: 0.95rem !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  z-index: 5 !important;
+  transition: color 0.15s ease, transform 0.15s ease !important;
+}
+
+.clear-input-inline-btn:hover {
+  color: #ffffff !important;
+  transform: translateY(-50%) scale(1.15) !important;
+}
+
+/* Carpeta Desplegable de Categorías de Íconos (Línea horizontal compacta) */
+.ribbon-category-folder-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  height: 38px !important;
+  padding: 0 14px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 8px !important;
+  color: #ffffff !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  transition: all 0.18s ease !important;
+}
+
+.ribbon-category-folder-btn:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: var(--accent-gold) !important;
+  color: var(--accent-gold) !important;
+}
+
+.ribbon-category-dropdown {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  left: 0 !important;
+  z-index: 999999 !important;
+  width: 220px !important;
+  background: #18181b !important;
+  border: 1.5px solid var(--accent-gold) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.85), 0 0 15px rgba(212, 175, 55, 0.2) !important;
+  padding: 6px !important;
+  backdrop-filter: blur(14px) !important;
+}
+
+.ribbon-cat-dropdown-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 9px 12px !important;
+  border-radius: 6px !important;
+  color: #ede8df !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+}
+
+.ribbon-cat-dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: var(--accent-gold) !important;
+  transform: translateX(3px) !important;
+}
+
+.ribbon-cat-dropdown-item.active {
+  background: var(--accent-gold) !important;
+  color: #09090b !important;
+  font-weight: 800 !important;
+>>>>>>> 55608cbc5ac9aae0e7d40d5c21a35ad50f8e0a31
 }

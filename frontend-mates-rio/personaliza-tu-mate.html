@@ -520,15 +520,15 @@
                   <input type="text" id="active-text-input" class="ribbon-input-text"
                     placeholder="Escribí nombres, fechas, frases o dedicatorias..."
                     oninput="onActiveTextInput(this.value)"
-                    style="padding-right: 36px; width: 100%; box-sizing: border-box;" />
-                  <button type="button" class="ribbon-btn ribbon-btn-icon-only" onclick="clearActiveText()"
-                    title="Borrar texto" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border: none; background: transparent; color: #71717a; cursor: pointer; z-index: 2;">
+                    style="padding-right: 30px; width: 100%; box-sizing: border-box;" />
+                  <button type="button" class="clear-input-inline-btn" onclick="clearActiveText()"
+                    title="Borrar texto" aria-label="Borrar texto">
                     <i class="fas fa-times"></i>
                   </button>
                 </div>
                 <button type="button" class="ribbon-btn ribbon-btn-lg" onclick="addNewTextBlock('', 'top')"
                   title="Agregar otro bloque de texto libre">
-                  <i class="fas fa-plus"></i> Nuevo Texto
+                  <i class="fas fa-plus"></i> Texto
                 </button>
               </div>
               <span class="ribbon-group-label">Redacción Libre</span>
@@ -610,56 +610,25 @@
               <span class="ribbon-group-label">Formato & Curvatura</span>
             </div>
 
-            <!-- Grupo 6: Capas de Texto Activas -->
-            <div class="ribbon-group">
-              <div class="ribbon-group-content" id="text-layers-container">
-                <!-- Capas en pills dinámicos -->
-              </div>
-              <span class="ribbon-group-label">Capas Activas</span>
-            </div>
-
-            <!-- Grupo 7: Operaciones -->
-            <div class="ribbon-group">
-              <div class="ribbon-group-content">
-                <button type="button" class="ribbon-btn" onclick="duplicateActiveItem()" title="Duplicar texto">
-                  <i class="fas fa-clone"></i>
-                </button>
-                <button type="button" class="ribbon-btn" onclick="deleteActiveVirolaItem()" title="Eliminar texto">
-                  <i class="fas fa-trash-can"></i>
-                </button>
-              </div>
-              <span class="ribbon-group-label">Editar</span>
-            </div>
-
           </div>
 
           <!-- PESTAÑA 2: DISEÑOS, ESCUDOS, EMOJIS Y PLANTILLAS -->
           <div class="ribbon-tab-panel" data-panel="icons" id="ribbon-panel-icons">
 
-            <!-- Grupo 1: Filtro de Categoría -->
-            <div class="ribbon-group">
+            <!-- Grupo 1: Carpeta Desplegable de Categorías (Todo en una sola línea horizontal) -->
+            <div class="ribbon-group" style="position: relative;">
               <div class="ribbon-group-content">
-                <button type="button" class="ribbon-btn active" data-cat-filter="deportes"
-                  onclick="filterRibbonDesigns('deportes')">
-                  <i class="fas fa-futbol"></i> Deportes
+                <button type="button" class="ribbon-btn ribbon-category-folder-btn" id="ribbon-category-folder-btn"
+                  onclick="toggleRibbonCategoryDropdown()" title="Elegir categoría de diseños">
+                  <i class="fas fa-folder-open" style="color: var(--accent-gold); font-size: 0.95rem;"></i>
+                  <span id="active-category-folder-label" style="font-weight: 700;">Deportes</span>
+                  <i class="fas fa-chevron-down" style="font-size: 0.7rem; margin-left: 6px; opacity: 0.7;"></i>
                 </button>
-                <button type="button" class="ribbon-btn" data-cat-filter="criollo"
-                  onclick="filterRibbonDesigns('criollo')">
-                  <i class="fas fa-sun"></i> Criollos
-                </button>
-                <button type="button" class="ribbon-btn" data-cat-filter="fauna" onclick="filterRibbonDesigns('fauna')">
-                  <i class="fas fa-feather"></i> Fauna
-                </button>
-                <button type="button" class="ribbon-btn" data-cat-filter="simbolos"
-                  onclick="filterRibbonDesigns('simbolos')">
-                  <i class="fas fa-star"></i> Símbolos
-                </button>
-                <button type="button" class="ribbon-btn" data-cat-filter="emojis"
-                  onclick="filterRibbonDesigns('emojis')">
-                  <i class="far fa-face-smile"></i> Emojis
-                </button>
+                <div class="ribbon-category-dropdown" id="ribbon-category-dropdown" style="display: none;">
+                  <!-- Generado dinámicamente -->
+                </div>
               </div>
-              <span class="ribbon-group-label">Diseños & Escudos</span>
+              <span class="ribbon-group-label">Categorías</span>
             </div>
 
             <!-- Grupo 2: Diseños Rápidos (Carrusel interactivo con flechas y scroll fluido) -->
@@ -825,8 +794,12 @@
       <!-- 4. LIENZO CENTRAL EXPANDIDO (VISTA ESTÁNDAR 2D ÚNICAMENTE) -->
       <section class="studio-main-stage-full" id="studio-main-stage" aria-label="Lienzo de Grabado">
 
-        <!-- Barra de Control Superior en el Lienzo (con botón Finalizar Pedido arriba a la derecha) -->
+        <!-- Barra de Control Superior en el Lienzo (con botón 360° opuesto a Finalizar Pedido) -->
         <div class="stage-topbar-controls">
+          <button type="button" class="btn btn-outline-dark stage-top-left-360-btn" id="btn-termo-360-toggle" onclick="toggleTermo360View()" style="display: none;" title="Alternar Vista 360° Horizontal">
+            <i class="fas fa-arrows-rotate"></i> <span id="termo-360-btn-text">360°</span>
+          </button>
+
           <div class="stage-badge-status" id="stage-badge-status">
             <i class="fas fa-circle live-pulse-dot"></i> <span id="stage-status-text">CORONA DE ALPACA MACIZA (ANCHO 70MM) • ESCALA 1:1 CNC</span>
           </div>
@@ -1784,6 +1757,8 @@
 
   <!-- Scripts -->
   <script src="js/products.js"></script>
+  <script src="https://sdk.mercadopago.com/js/v2"></script>
+  <script src="js/mercadopago-checkout.js"></script>
   <script src="js/app.js"></script>
   <script src="js/customizer-studio.js?v=20261214-flow"></script>
 </body>

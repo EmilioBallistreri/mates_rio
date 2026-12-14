@@ -73,8 +73,8 @@ const studio = {
   circularLines: 'doble', // 'no' | 'simple' | 'doble'
   
   // Opciones de asistencia CAD
-  snappingEnabled: true,
-  clipToMetal: true,
+  snappingEnabled: false,
+  clipToMetal: false,
   activeGuides: { v: false, h: false, ring: false, angle: null },
 
   // Capas de personalización (textos, escudos, logos e imágenes)
@@ -746,12 +746,67 @@ function onActiveTextSizeChange(val) {
 function filterRibbonDesigns(catKey) {
   studio.activeCategory = catKey;
 
+  const labelEl = document.getElementById('active-category-folder-label');
+  if (labelEl && VECTOR_CATEGORIES[catKey]) {
+    labelEl.textContent = VECTOR_CATEGORIES[catKey].name;
+  }
+
   document.querySelectorAll('[data-cat-filter]').forEach(btn => {
     btn.classList.toggle('active', btn.getAttribute('data-cat-filter') === catKey);
   });
 
+  renderRibbonCategoryDropdown();
   renderRibbonQuickDesigns(catKey);
 }
+
+function toggleRibbonCategoryDropdown() {
+  const dropdown = document.getElementById('ribbon-category-dropdown');
+  if (!dropdown) return;
+  const isHidden = dropdown.style.display === 'none' || !dropdown.style.display;
+  dropdown.style.display = isHidden ? 'block' : 'none';
+  if (isHidden) {
+    renderRibbonCategoryDropdown();
+  }
+}
+window.toggleRibbonCategoryDropdown = toggleRibbonCategoryDropdown;
+
+function selectRibbonCategory(catKey) {
+  filterRibbonDesigns(catKey);
+  const dropdown = document.getElementById('ribbon-category-dropdown');
+  if (dropdown) dropdown.style.display = 'none';
+}
+window.selectRibbonCategory = selectRibbonCategory;
+
+function renderRibbonCategoryDropdown() {
+  const dropdown = document.getElementById('ribbon-category-dropdown');
+  const labelEl = document.getElementById('active-category-folder-label');
+  if (!dropdown) return;
+
+  const currentCat = studio.activeCategory || 'deportes';
+  const currentCatObj = VECTOR_CATEGORIES[currentCat];
+  if (labelEl) {
+    labelEl.textContent = currentCatObj ? currentCatObj.name : 'Categorías';
+  }
+
+  const categoryKeys = Object.keys(VECTOR_CATEGORIES).filter(k => k !== 'plantillas');
+  dropdown.innerHTML = categoryKeys.map(catKey => {
+    const cat = VECTOR_CATEGORIES[catKey];
+    const iconClass = catKey === 'deportes' ? 'fa-futbol' :
+                      catKey === 'criollo' ? 'fa-sun' :
+                      catKey === 'fauna' ? 'fa-feather' :
+                      catKey === 'simbolos' ? 'fa-star' :
+                      catKey === 'emojis' ? 'fa-face-smile' : 'fa-shapes';
+    const isActive = catKey === currentCat;
+    return `
+      <div class="ribbon-cat-dropdown-item ${isActive ? 'active' : ''}" onclick="selectRibbonCategory('${catKey}')">
+        <i class="fas ${iconClass}" style="width: 18px; text-align: center; color: ${isActive ? '#09090b' : 'var(--accent-gold)'};"></i>
+        <span>${cat.name || catKey}</span>
+        ${isActive ? '<i class="fas fa-check" style="margin-left: auto; font-size: 0.75rem;"></i>' : ''}
+      </div>
+    `;
+  }).join('');
+}
+window.renderRibbonCategoryDropdown = renderRibbonCategoryDropdown;
 
 
 // ==========================================================================
@@ -1068,6 +1123,7 @@ const PRODUCT_TEMPLATES = {
       ]
     },
     {
+<<<<<<< HEAD
       id: 'tpl_mate_boca',
       category: 'deportes',
       name: 'Pasión Xeneize',
@@ -1220,6 +1276,20 @@ const PRODUCT_TEMPLATES = {
         { type: 'icon', graphicId: 'corona', name: 'Corona Imperial', file: 'assets/images/designs/corona.svg', angle: 0, scale: 0.85 },
         { type: 'icon', graphicId: 'corona', name: 'Corona Imperial', file: 'assets/images/designs/corona.svg', angle: 180, scale: 0.85 }
       ]
+=======
+      id: 'tpl_caja_dedicatoria',
+      name: 'Dedicatoria & Escudo',
+      subtitle: 'Grabado Láser en Madera',
+      file: 'assets/images/designs/criollos/escudo_nacional.svg',
+      apply: () => applyCajaDedicatoriaTemplate()
+    },
+    {
+      id: 'tpl_caja_aniversario',
+      name: 'Edición Especial',
+      subtitle: 'Tapa Regalo Conmemorativa',
+      file: 'assets/images/designs/criollos/sol_mayo.svg',
+      apply: () => applyCajaAniversarioTemplate()
+>>>>>>> 55608cbc5ac9aae0e7d40d5c21a35ad50f8e0a31
     }
   ],
 
@@ -1274,6 +1344,7 @@ const PRODUCT_TEMPLATES = {
     },
     {
       id: 'tpl_termo_escudo',
+<<<<<<< HEAD
       category: 'criollos',
       name: 'Argentina & Malvinas',
       subtitle: 'Grabado Patrio sobre Acero',
@@ -1437,6 +1508,19 @@ const PRODUCT_TEMPLATES = {
         { type: 'text', text: 'NOMBRE DE TU EMPRESA', font: 'Cinzel', fontSize: 16, x: 250, y: 255 },
         { type: 'text', text: 'GRACIAS POR CONFIAR', font: 'Montserrat', fontSize: 13, x: 250, y: 310 }
       ]
+=======
+      name: 'Escudo Nacional Argentino',
+      subtitle: 'Grabado sobre Acero Inox',
+      file: 'assets/images/designs/criollos/escudo_nacional.svg',
+      apply: () => applyTermoEscudoTemplate()
+    },
+    {
+      id: 'tpl_termo_afa',
+      name: '3 Estrellas Campeón',
+      subtitle: 'Termo Selección Argentina',
+      file: 'assets/images/designs/deportes/escudo_afa.svg',
+      apply: () => applyTermoAfaTemplate()
+>>>>>>> 55608cbc5ac9aae0e7d40d5c21a35ad50f8e0a31
     }
   ]
 };
@@ -1560,29 +1644,7 @@ function applyGenericCustomTemplate(tpl) {
 }
 
 function renderDynamicRibbonCategoryButtons() {
-  const panel = document.getElementById('ribbon-panel-icons');
-  if (!panel) return;
-  const groupContent = panel.querySelector('.ribbon-group:first-child .ribbon-group-content');
-  if (!groupContent) return;
-
-  Object.keys(VECTOR_CATEGORIES).forEach(catKey => {
-    if (catKey === 'plantillas') return;
-    let existingBtn = groupContent.querySelector(`[data-cat-filter="${catKey}"]`);
-    if (!existingBtn) {
-      const newBtn = document.createElement('button');
-      newBtn.type = 'button';
-      newBtn.className = `ribbon-btn ${studio.activeCategory === catKey ? 'active' : ''}`;
-      newBtn.setAttribute('data-cat-filter', catKey);
-      newBtn.onclick = () => filterRibbonDesigns(catKey);
-      const iconClass = catKey === 'deportes' ? 'fa-futbol' :
-                        catKey === 'criollo' ? 'fa-sun' :
-                        catKey === 'fauna' ? 'fa-feather' :
-                        catKey === 'simbolos' ? 'fa-star' :
-                        catKey === 'emojis' ? 'fa-face-smile' : 'fa-shapes';
-      newBtn.innerHTML = `<i class="fas ${iconClass}"></i> ${VECTOR_CATEGORIES[catKey].name || catKey}`;
-      groupContent.appendChild(newBtn);
-    }
-  });
+  renderRibbonCategoryDropdown();
 }
 
 function loadDynamicCustomizerAssets() {
@@ -1949,6 +2011,7 @@ function selectProductInFlow(prodKey) {
   goToStudioFlowStep('mode');
 }
 
+<<<<<<< HEAD
 function selectCustomizationMode(mode) {
   studio.flowMode = mode;
   if (mode === 'custom') {
@@ -2282,6 +2345,106 @@ function applyCajaDedicatoriaTemplate() { applyProductTemplate('caja', 'tpl_caja
 function applyTermoFranjaTemplate() { applyProductTemplate('termo', 'tpl_termo_franja'); }
 function applyTermoEscudoTemplate() { applyProductTemplate('termo', 'tpl_termo_escudo'); }
 
+=======
+function applyTermoAfaTemplate() {
+  if (studio.activeProduct !== 'termo') {
+    switchActiveProduct('termo');
+  }
+  saveStudioHistoryState();
+  const { cx } = STUDIO_CONFIG;
+  studio.items = [
+    {
+      id: `tpl_termo_afa_ic_${Date.now()}`,
+      type: 'icon',
+      graphicId: 'escudo_afa',
+      name: 'Escudo AFA 3 Estrellas',
+      file: 'assets/images/designs/deportes/escudo_afa.svg',
+      fileBlack: 'assets/images/designs/deportes/escudo_afa.svg',
+      scale: 1.45,
+      x: cx,
+      y: 200,
+      rotation: 0
+    },
+    {
+      id: `tpl_termo_afa_txt1_${Date.now()}`,
+      type: 'text',
+      text: 'CAMPEONES DEL MUNDO',
+      font: 'Cinzel',
+      fontSize: 16,
+      scale: 1.0,
+      x: cx,
+      y: 285,
+      rotation: 0,
+      arcPosition: 'straight'
+    },
+    {
+      id: `tpl_termo_afa_txt2_${Date.now()}`,
+      type: 'text',
+      text: '★★★ QATAR 2022 ★★★',
+      font: 'Montserrat',
+      fontSize: 13,
+      scale: 1.0,
+      x: cx,
+      y: 335,
+      rotation: 0,
+      arcPosition: 'straight'
+    }
+  ];
+  studio.activeItemId = studio.items[0].id;
+  renderVirolaCanvas();
+  showNotificationToast('Plantilla 3 Estrellas AFA aplicada al Termo', 'fa-trophy');
+}
+
+function applyCajaAniversarioTemplate() {
+  if (studio.activeProduct !== 'caja') {
+    switchActiveProduct('caja');
+  }
+  saveStudioHistoryState();
+  const { cx } = STUDIO_CONFIG;
+  studio.items = [
+    {
+      id: `tpl_caja_aniv_txt1_${Date.now()}`,
+      type: 'text',
+      text: 'EDICIÓN ESPECIAL',
+      font: 'Cinzel',
+      fontSize: 22,
+      scale: 1.05,
+      x: cx,
+      y: 135,
+      rotation: 0,
+      arcPosition: 'straight'
+    },
+    {
+      id: `tpl_caja_aniv_ic_${Date.now()}`,
+      type: 'icon',
+      graphicId: 'sol_mayo',
+      name: 'Sol de Mayo',
+      file: 'assets/images/designs/criollos/sol_mayo.svg',
+      fileWhite: 'assets/images/designs/criollos/sol_mayo.svg',
+      scale: 1.4,
+      x: cx,
+      y: 245,
+      rotation: 0
+    },
+    {
+      id: `tpl_caja_aniv_txt2_${Date.now()}`,
+      type: 'text',
+      text: 'GRABADO ARTESANAL • 2026',
+      font: 'Montserrat',
+      fontSize: 13,
+      scale: 1.0,
+      x: cx,
+      y: 350,
+      rotation: 0,
+      arcPosition: 'straight'
+    }
+  ];
+  studio.activeItemId = studio.items[0].id;
+  renderVirolaCanvas();
+  showNotificationToast('Plantilla Edición Especial aplicada a la Caja', 'fa-box');
+}
+
+>>>>>>> 55608cbc5ac9aae0e7d40d5c21a35ad50f8e0a31
 // ==========================================================================
 // SISTEMA DE PLANTILLAS PREDISEÑADAS COMPLETAS Y 100% EDITABLES
 // ==========================================================================
@@ -2955,6 +3118,42 @@ function renderVirolaCanvas() {
     `;
   }
 
+  // 2.5 HELPER UNIFICADO DE BOTONES MANEJADORES (ELIMINAR, ROTAR, ESCALAR)
+  function createSvgHandle(type, x, y, itemId) {
+    let icon = '⤡';
+    let cursor = 'nwse-resize';
+    let bgFill = '#18181b';
+    let title = 'Escalar';
+
+    if (type === 'delete') {
+      icon = '✕';
+      cursor = 'pointer';
+      bgFill = '#111111';
+      title = 'Eliminar';
+    } else if (type === 'rotate') {
+      icon = '↻';
+      cursor = 'grab';
+      bgFill = '#18181b';
+      title = 'Rotar';
+    }
+
+    return `
+      <g class="virola-handle handle-${type}" 
+         data-handle="${type}" 
+         data-item-id="${itemId}"
+         transform="translate(${x.toFixed(2)}, ${y.toFixed(2)})"
+         onmousedown="startHandleTransform(event, '${type}', '${itemId}')"
+         ontouchstart="startHandleTransform(event, '${type}', '${itemId}')"
+         style="cursor: ${cursor}; touch-action: none !important;">
+        <title>${title}</title>
+        <!-- Botón táctil nítido de radio 16 (diámetro 32px), toque directo sin zonas intermedias -->
+        <circle r="16" fill="${bgFill}" stroke="#ffffff" stroke-width="2.2" pointer-events="all" style="cursor: ${cursor}; pointer-events: all !important;" />
+        <text x="0" y="4.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900" pointer-events="none" style="pointer-events: none !important; user-select: none;">${icon}</text>
+      </g>
+    `;
+  }
+  window.createSvgHandle = createSvgHandle;
+
   // 3. CAPAS DE TEXTO
   let textsHtml = '';
   let defsTextPathsHtml = '';
@@ -2975,26 +3174,58 @@ function renderVirolaCanvas() {
 
     if (isStraight) {
       const rot = t.rotation !== undefined ? t.rotation : 0;
+      const fSize = t.fontSize || 22;
+      const textLen = (t.text || '').length;
+      const estWidth = Math.max(50, textLen * fSize * 0.65 + 24);
+      const estHeight = Math.max(34, fSize + 22);
+      const halfW = estWidth / 2;
+      const halfH = estHeight / 2;
+
       textsHtml += `
         <g class="virola-text-group ${isActive ? 'active-text-item' : ''}" 
            data-item-id="${t.id}"
            transform="translate(${x.toFixed(2)}, ${y.toFixed(2)}) rotate(${rot})"
            onmousedown="startFreeItemDrag('${t.id}', event)"
-           ontouchstart="startFreeItemDrag('${t.id}', event)">
+           ontouchstart="startFreeItemDrag('${t.id}', event)"
+           style="cursor: grab;">
+          <!-- Hit area invisible generosa para que el toque en celular nunca falle -->
+          <rect x="${(-halfW).toFixed(2)}" y="${(-halfH).toFixed(2)}" width="${estWidth.toFixed(2)}" height="${estHeight.toFixed(2)}" fill="transparent" pointer-events="all" />
           <text font-family="'${t.font || 'Cinzel'}', serif" 
-                font-size="${t.fontSize || 22}" 
+                font-size="${fSize}" 
                 font-weight="${fWeight}" 
                 letter-spacing="${lSpacing}" 
                 fill="#120e0a" 
                 text-anchor="middle" 
                 dominant-baseline="central" 
-                style="cursor: grab;" 
+                style="cursor: grab; pointer-events: none;" 
                 class="virola-curved-text ${isActive ? 'active-text-element' : ''}" 
                 data-item-id="${t.id}">
             ${escapeHtml(t.text)}
           </text>
         </g>
       `;
+
+      if (isActive) {
+        const delX = halfW + 10;
+        const delY = -halfH - 10;
+        const rotX = -halfW - 10;
+        const rotY = -halfH - 10;
+        const scX = halfW + 10;
+        const scY = halfH + 10;
+
+        activeHandlesHtml += `
+          <g class="virola-text-handles-group active-text-handles" data-item-id="${t.id}"
+             transform="translate(${x.toFixed(2)}, ${y.toFixed(2)}) rotate(${rot})">
+            <rect x="${(-halfW).toFixed(2)}" y="${(-halfH).toFixed(2)}" 
+                  width="${estWidth.toFixed(2)}" height="${estHeight.toFixed(2)}" 
+                  fill="none" stroke="#111111" stroke-width="1.8" stroke-dasharray="4,4" 
+                  rx="6" ry="6" opacity="0.9" pointer-events="none" />
+            ${createSvgHandle('delete', delX, delY, t.id)}
+            ${createSvgHandle('rotate', rotX, rotY, t.id)}
+            ${createSvgHandle('scale', scX, scY, t.id)}
+          </g>
+        `;
+      }
     } else {
       const pathId = `text-path-${t.id}`;
       let pathD = '';
@@ -3023,13 +3254,23 @@ function renderVirolaCanvas() {
 
       defsTextPathsHtml += `<path id="${pathId}" d="${pathD}" fill="none" />`;
 
+      const fSize = t.fontSize || 22;
+      const textLen = (t.text || '').length;
+      const estWidth = Math.max(64, textLen * fSize * 0.65 + 24);
+      const estHeight = Math.max(36, fSize + 22);
+      const halfW = estWidth / 2;
+      const halfH = estHeight / 2;
+
       textsHtml += `
         <g class="virola-text-group ${isActive ? 'active-text-item' : ''}" 
            data-item-id="${t.id}" 
            onmousedown="startFreeItemDrag('${t.id}', event)" 
-           ontouchstart="startFreeItemDrag('${t.id}', event)">
+           ontouchstart="startFreeItemDrag('${t.id}', event)"
+           style="cursor: grab;">
+          <!-- Trazo amplio transparente para hit táctil instantáneo en celular -->
+          <path d="${pathD}" fill="none" stroke="transparent" stroke-width="${(fSize + 24).toFixed(2)}" pointer-events="stroke" style="cursor: grab;" />
           <text font-family="'${t.font || 'Cinzel'}', serif" 
-                font-size="${t.fontSize || 22}" 
+                font-size="${fSize}" 
                 font-weight="${fWeight}" 
                 letter-spacing="${lSpacing}" 
                 fill="#120e0a" 
@@ -3042,6 +3283,28 @@ function renderVirolaCanvas() {
           </text>
         </g>
       `;
+
+      if (isActive) {
+        const delX = halfW + 10;
+        const delY = -halfH - 10;
+        const rotX = -halfW - 10;
+        const rotY = -halfH - 10;
+        const scX = halfW + 10;
+        const scY = halfH + 10;
+
+        activeHandlesHtml += `
+          <g class="virola-text-handles-group active-text-handles" data-item-id="${t.id}"
+             transform="translate(${x.toFixed(2)}, ${y.toFixed(2)})">
+            <rect x="${(-halfW).toFixed(2)}" y="${(-halfH).toFixed(2)}" 
+                  width="${estWidth.toFixed(2)}" height="${estHeight.toFixed(2)}" 
+                  fill="none" stroke="#111111" stroke-width="1.8" stroke-dasharray="4,4" 
+                  rx="8" ry="8" opacity="0.9" pointer-events="none" />
+            ${createSvgHandle('delete', delX, delY, t.id)}
+            ${createSvgHandle('rotate', rotX, rotY, t.id)}
+            ${createSvgHandle('scale', scX, scY, t.id)}
+          </g>
+        `;
+      }
     }
   });
 
@@ -3082,18 +3345,10 @@ function renderVirolaCanvas() {
 
       if (isActive) {
         activeHandlesHtml += `
-          <g class="virola-sticker-group active-sticker" data-item-id="${item.id}"
-             transform="translate(${anchorX.toFixed(2)}, ${anchorY.toFixed(2)})"
-             onmousedown="startFreeItemDrag('${item.id}', event)"
-             ontouchstart="startFreeItemDrag('${item.id}', event)">
-            <g class="virola-handle handle-delete" data-handle="delete" transform="translate(22, -12)" style="cursor: pointer;">
-              <circle r="10" fill="#111111" stroke="#ffffff" stroke-width="1.5" />
-              <text x="0" y="3.5" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="900" pointer-events="none">✕</text>
-            </g>
-            <g class="virola-handle handle-scale" data-handle="scale" transform="translate(-22, -12)" style="cursor: nwse-resize;">
-              <circle r="10" fill="#18181b" stroke="#ffffff" stroke-width="1.5" />
-              <text x="0" y="3.5" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="900" pointer-events="none">⤡</text>
-            </g>
+          <g class="virola-active-handle-group active-sticker-handles" data-item-id="${item.id}"
+             transform="translate(${anchorX.toFixed(2)}, ${anchorY.toFixed(2)})">
+            ${createSvgHandle('delete', 22, -12, item.id)}
+            ${createSvgHandle('scale', -22, -12, item.id)}
           </g>
         `;
       }
@@ -3122,33 +3377,22 @@ function renderVirolaCanvas() {
     `;
 
     if (isActive) {
-      const delX = halfW + 8;
-      const delY = -halfH - 8;
-      const rotX = -halfW - 8;
-      const rotY = -halfH - 8;
-      const scX = halfW + 8;
-      const scY = halfH + 8;
+      const delX = halfW + 10;
+      const delY = -halfH - 10;
+      const rotX = -halfW - 10;
+      const rotY = -halfH - 10;
+      const scX = halfW + 10;
+      const scY = halfH + 10;
       activeHandlesHtml += `
-        <g class="virola-sticker-group active-sticker" data-item-id="${item.id}"
-           transform="translate(${x.toFixed(2)}, ${y.toFixed(2)}) rotate(${rot})"
-           onmousedown="startFreeItemDrag('${item.id}', event)"
-           ontouchstart="startFreeItemDrag('${item.id}', event)">
+        <g class="virola-active-handle-group active-sticker-handles" data-item-id="${item.id}"
+           transform="translate(${x.toFixed(2)}, ${y.toFixed(2)}) rotate(${rot})">
           <rect x="${(-halfW - 5).toFixed(2)}" y="${(-halfH - 5).toFixed(2)}" 
                 width="${(itemW + 10).toFixed(2)}" height="${(itemH + 10).toFixed(2)}" 
                 fill="none" stroke="#111111" stroke-width="1.8" stroke-dasharray="4,4" 
                 rx="6" ry="6" opacity="0.9" pointer-events="none" />
-          <g class="virola-handle handle-delete" data-handle="delete" transform="translate(${delX.toFixed(2)}, ${delY.toFixed(2)})" style="cursor: pointer;">
-            <circle r="10" fill="#111111" stroke="#ffffff" stroke-width="1.5" />
-            <text x="0" y="3.5" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="900" pointer-events="none">✕</text>
-          </g>
-          <g class="virola-handle handle-rotate" data-handle="rotate" transform="translate(${rotX.toFixed(2)}, ${rotY.toFixed(2)})" style="cursor: grab;">
-            <circle r="10" fill="#18181b" stroke="#ffffff" stroke-width="1.5" />
-            <text x="0" y="3.5" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="900" pointer-events="none">↻</text>
-          </g>
-          <g class="virola-handle handle-scale" data-handle="scale" transform="translate(${scX.toFixed(2)}, ${scY.toFixed(2)})" style="cursor: nwse-resize;">
-            <circle r="10" fill="#18181b" stroke="#ffffff" stroke-width="1.5" />
-            <text x="0" y="3.5" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="900" pointer-events="none">⤡</text>
-          </g>
+          ${createSvgHandle('delete', delX, delY, item.id)}
+          ${createSvgHandle('rotate', rotX, rotY, item.id)}
+          ${createSvgHandle('scale', scX, scY, item.id)}
         </g>
       `;
     }
@@ -3216,29 +3460,18 @@ function renderVirolaCanvas() {
         ${defsTextPathsHtml}
       </defs>
 
-      <!-- Círculo exterior grande color negro (sin sombras grises) -->
-      <circle cx="${cx}" cy="${cy}" r="${rOuter + 8}" fill="#000000" stroke="#000000" stroke-width="2" />
+      <!-- Fondo completamente blanco sin sombras ni gradientes -->
+      <rect width="500" height="500" fill="#ffffff" />
 
-      <!-- Corona de Alpaca / Virola Metálica (Ancho 70px) -->
-      <path d="M ${cx} ${cy - rOuter} 
-               A ${rOuter} ${rOuter} 0 1 0 ${cx} ${cy + rOuter} 
-               A ${rOuter} ${rOuter} 0 1 0 ${cx} ${cy - rOuter} Z
-               M ${cx} ${cy - rInner} 
-               A ${rInner} ${rInner} 0 1 1 ${cx} ${cy + rInner} 
-               A ${rInner} ${rInner} 0 1 1 ${cx} ${cy - rInner} Z"
-            fill="#FAF8F5" 
-            stroke="#000000" 
-            stroke-width="2" 
-            fill-rule="evenodd" />
+      <!-- Corona de la Virola: Círculo grande negro exterior y círculo chiquito negro interior sobre fondo blanco puro -->
+      <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#ffffff" stroke="#000000" stroke-width="2.5" pointer-events="none" />
+      <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#ffffff" stroke="#000000" stroke-width="2.5" pointer-events="none" />
 
-      <!-- Ranuras concéntricas -->
+      <!-- Ranuras concéntricas opcionales -->
       ${circularLinesHtml}
 
-      <!-- Círculo interior color negro (sin sombreado gris) -->
-      <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#000000" stroke="#000000" stroke-width="2" />
-
-      <!-- Grabados Láser -->
-      <g class="virola-engravings-container" ${studio.clipToMetal ? 'clip-path="url(#metal-ring-clip)"' : ''}>
+      <!-- Grabados Láser recortados exactamente en los bordes de la virola (como en cajas y termos) -->
+      <g class="virola-engravings-container" clip-path="url(#metal-ring-clip)">
         <g class="virola-icons-layer">${iconsHtml}</g>
         <g class="virola-texts-layer">${textsHtml}</g>
       </g>
@@ -4045,47 +4278,96 @@ function updateLiveSvgItemTransform(item) {
   return true;
 }
 
-function startFreeItemDrag(itemId, e) {
+function startHandleTransform(e, type, itemId) {
   if (e && e.cancelable) e.preventDefault();
   if (e) e.stopPropagation();
+
+  if (type === 'delete') {
+    deleteVirolaItem(itemId, e);
+    return;
+  }
 
   const item = studio.items.find(i => i.id === itemId);
   if (!item) return;
 
   studio.activeItemId = itemId;
-  const targetHandle = e && e.target && e.target.closest ? e.target.closest('.virola-handle') : null;
-  const handleType = targetHandle?.getAttribute('data-handle');
-
-  if (handleType === 'delete') {
-    deleteVirolaItem(itemId, e);
-    return;
-  }
+  studio.dragItemId = itemId;
+  studio.dragMode = type; // 'scale' | 'rotate'
+  studio.dragMoved = false;
 
   const coords = getPointerCoords(e);
   const { cx, cy, rRing } = STUDIO_CONFIG;
 
-  const currentRad = ((item.angle || 0) * Math.PI) / 180;
+  const defAngle = item.type === 'text' ? (item.arcPosition === 'bottom' ? 90 : 270) : 270;
+  const currentAngle = item.angle !== undefined ? item.angle : defAngle;
+  const currentRad = (currentAngle * Math.PI) / 180;
   const curX = item.x !== undefined ? item.x : cx + (item.radius || rRing) * Math.cos(currentRad);
   const curY = item.y !== undefined ? item.y : cy + (item.radius || rRing) * Math.sin(currentRad);
 
-  if (handleType === 'scale') {
-    studio.dragMode = 'scale';
-  } else if (handleType === 'rotate') {
-    studio.dragMode = 'rotate';
-  } else {
-    studio.dragMode = 'move';
-  }
-
-  studio.dragItemId = itemId;
   studio.dragStart = {
     x: coords.x,
     y: coords.y,
     itemX: curX,
     itemY: curY,
-    itemAngle: item.angle || 0,
+    itemAngle: currentAngle,
     itemRadius: item.radius || rRing,
     itemRotation: item.rotation || 0,
     itemScale: item.scale || 1.0,
+    itemFontSize: item.fontSize || 22,
+    initialDist: Math.max(16, Math.hypot(coords.x - curX, coords.y - curY)),
+    initialAngle: (Math.atan2(coords.y - curY, coords.x - curX) * 180) / Math.PI,
+    pointerAngle: (Math.atan2(coords.y - cy, coords.x - cx) * 180) / Math.PI
+  };
+
+  if (item.type === 'text') {
+    renderTextLayersUI();
+    updateActiveTextControls(item);
+  }
+}
+window.startHandleTransform = startHandleTransform;
+
+function startFreeItemDrag(itemId, e) {
+  if (e && e.cancelable) e.preventDefault();
+  if (e) e.stopPropagation();
+
+  const targetHandle = e && e.target && e.target.closest ? e.target.closest('.virola-handle') : null;
+  if (targetHandle) {
+    const handleType = targetHandle.getAttribute('data-handle');
+    if (handleType) {
+      startHandleTransform(e, handleType, itemId);
+      return;
+    }
+  }
+
+  const item = studio.items.find(i => i.id === itemId);
+  if (!item) return;
+
+  studio.activeItemId = itemId;
+  studio.dragItemId = itemId;
+  studio.dragMode = 'move';
+  studio.dragMoved = false;
+
+  const coords = getPointerCoords(e);
+  const { cx, cy, rRing } = STUDIO_CONFIG;
+
+  const defAngle = item.type === 'text' ? (item.arcPosition === 'bottom' ? 90 : 270) : 270;
+  const currentAngle = item.angle !== undefined ? item.angle : defAngle;
+  const currentRad = (currentAngle * Math.PI) / 180;
+  const curX = item.x !== undefined ? item.x : cx + (item.radius || rRing) * Math.cos(currentRad);
+  const curY = item.y !== undefined ? item.y : cy + (item.radius || rRing) * Math.sin(currentRad);
+
+  studio.dragStart = {
+    x: coords.x,
+    y: coords.y,
+    itemX: curX,
+    itemY: curY,
+    itemAngle: currentAngle,
+    itemRadius: item.radius || rRing,
+    itemRotation: item.rotation || 0,
+    itemScale: item.scale || 1.0,
+    itemFontSize: item.fontSize || 22,
+    initialDist: Math.max(16, Math.hypot(coords.x - curX, coords.y - curY)),
+    initialAngle: (Math.atan2(coords.y - curY, coords.x - curX) * 180) / Math.PI,
     pointerAngle: (Math.atan2(coords.y - cy, coords.x - cx) * 180) / Math.PI
   };
 
@@ -4094,40 +4376,66 @@ function startFreeItemDrag(itemId, e) {
     updateActiveTextControls(item);
   }
 
-  const isTouchEvent = Boolean(e && (e.touches || e.changedTouches || e.type === 'touchstart'));
-  if (!isTouchEvent) {
-    renderVirolaCanvas();
-  }
+  renderVirolaCanvas();
   updateActiveItemFloatingBar();
 }
+window.startFreeItemDrag = startFreeItemDrag;
 
 function initCanvasInteraction() {
   const svg = document.getElementById('virola-studio-svg');
   if (!svg) return;
 
-  // Soporte táctil directo en el lienzo SVG para celulares (permite agarrar o ubicar elementos con precisión)
+  // Soporte táctil directo en el lienzo SVG para celulares (permite agarrar o ubicar elementos con total fluidez)
   svg.addEventListener('touchstart', (e) => {
+    // 1. Detección directa de botón handle (eliminar, rotar, escalar)
+    const handleTarget = e.target && e.target.closest ? e.target.closest('.virola-handle') : null;
+    if (handleTarget) {
+      const handleType = handleTarget.getAttribute('data-handle');
+      const targetId = handleTarget.getAttribute('data-item-id') || 
+                       handleTarget.closest('[data-item-id]')?.getAttribute('data-item-id') || 
+                       studio.activeItemId;
+      if (targetId && handleType) {
+        startHandleTransform(e, handleType, targetId);
+        return;
+      }
+    }
+
+    // 2. Detección directa de elemento (texto o ícono)
     const groupTarget = e.target && e.target.closest
-      ? e.target.closest('.virola-sticker-group, .virola-text-group')
+      ? e.target.closest('.virola-sticker-group, .virola-text-group, .virola-active-handle-group, .virola-text-handles-group')
       : null;
     if (groupTarget) {
       const targetId = groupTarget.getAttribute('data-item-id');
-      if (targetId && !studio.dragMode) {
+      if (targetId) {
         startFreeItemDrag(targetId, e);
+        return;
       }
+    }
+
+    // 3. Si ya hay un item activo, cualquier toque en el lienzo (dentro de la virola, centro o bordes) lo mueve libremente
+    if (studio.activeItemId) {
+      startFreeItemDrag(studio.activeItemId, e);
       return;
     }
 
-    // Si tocó cerca de algún elemento (radio de tolerancia táctil en celular), seleccionarlo y arrastrarlo
+    // 4. Si no hay item activo, seleccionar y mover el elemento más cercano en un radio generoso
     const coords = getPointerCoords(e);
     const { cx, cy, rRing } = STUDIO_CONFIG;
     let closestItem = null;
-    let minDistance = 48;
+    let minDistance = 150;
 
     studio.items.forEach(it => {
-      const rad = ((it.angle || 0) * Math.PI) / 180;
-      const ix = it.x !== undefined ? it.x : cx + (it.radius || rRing) * Math.cos(rad);
-      const iy = it.y !== undefined ? it.y : cy + (it.radius || rRing) * Math.sin(rad);
+      let ix, iy;
+      if (studio.activeProduct === 'mate') {
+        const defAngle = it.type === 'text' ? (it.arcPosition === 'bottom' ? 90 : 270) : 270;
+        const effAngle = it.angle !== undefined ? it.angle : defAngle;
+        const rad = (effAngle * Math.PI) / 180;
+        ix = it.x !== undefined ? it.x : cx + (it.radius || rRing) * Math.cos(rad);
+        iy = it.y !== undefined ? it.y : cy + (it.radius || rRing) * Math.sin(rad);
+      } else {
+        ix = it.x !== undefined ? it.x : cx;
+        iy = it.y !== undefined ? it.y : 230;
+      }
       const d = Math.hypot(coords.x - ix, coords.y - iy);
       if (d < minDistance) {
         minDistance = d;
@@ -4140,14 +4448,49 @@ function initCanvasInteraction() {
     }
   }, { passive: false });
 
-  svg.addEventListener('click', (e) => {
-    if (!e.target.closest('.virola-sticker-group') && 
-        !e.target.closest('.virola-text-group') && 
-        !e.target.closest('.virola-handle')) {
-      studio.activeItemId = null;
-      renderVirolaCanvas();
-      updateActiveItemFloatingBar();
+  // Deseleccionar el elemento activo al hacer clic o tocar en cualquier otra parte de la web (computadora y celular)
+  document.addEventListener('pointerdown', (e) => {
+    // Si el menú de categorías está abierto y se toca fuera, cerrarlo
+    const catDropdown = document.getElementById('ribbon-category-dropdown');
+    if (catDropdown && catDropdown.style.display !== 'none' && !e.target.closest('#ribbon-category-dropdown') && !e.target.closest('#ribbon-category-folder-btn')) {
+      catDropdown.style.display = 'none';
     }
+
+    if (!studio.activeItemId || studio.dragMode) return;
+
+    // Si el toque/clic es sobre el elemento activo o sus manejadores de control
+    if (e.target.closest && (
+        e.target.closest('.virola-handle') ||
+        e.target.closest('.virola-sticker-group') ||
+        e.target.closest('.virola-text-group') ||
+        e.target.closest('.virola-active-handle-group') ||
+        e.target.closest('.virola-text-handles-group')
+    )) {
+      return;
+    }
+
+    // Si se interactúa con controles del ribbon de edición, inputs, dropdowns o modales
+    if (e.target.closest && (
+        e.target.closest('#ribbon-panel-text') ||
+        e.target.closest('#ribbon-font-dropdown') ||
+        e.target.closest('#ribbon-category-dropdown') ||
+        e.target.closest('#ribbon-category-folder-btn') ||
+        e.target.closest('#virola-active-item-controls') ||
+        e.target.closest('.active-item-floating-bar') ||
+        e.target.closest('.modal') ||
+        e.target.closest('.design-catalog-modal')
+    )) {
+      return;
+    }
+
+    // Clic en cualquier otra parte de la web o fondo: deseleccionar inmediatamente
+    studio.activeItemId = null;
+    studio.dragMode = null;
+    studio.dragItemId = null;
+    renderVirolaCanvas();
+    renderTextLayersUI();
+    updateActiveItemFloatingBar();
+    if (studio.viewMode === '360') render360Canvas();
   });
 
   window.addEventListener('mousemove', onCanvasPointerMove);
@@ -4166,7 +4509,10 @@ function onCanvasPointerMove(e) {
 
   const coords = getPointerCoords(e);
   const { cx, cy, rRing } = STUDIO_CONFIG;
-  const isTouchEvent = Boolean(e && (e.touches || e.changedTouches));
+  const moveDist = Math.hypot(coords.x - studio.dragStart.x, coords.y - studio.dragStart.y);
+  if (moveDist > 3) {
+    studio.dragMoved = true;
+  }
 
   if (studio.dragMode === 'move') {
     const deltaX = coords.x - studio.dragStart.x;
@@ -4176,22 +4522,12 @@ function onCanvasPointerMove(e) {
 
     studio.activeGuides = { v: false, h: false, ring: false, angle: null };
 
+    // Libre movimiento fluido en 2D sin topes ni saltos magnéticos bruscos
     if (studio.snappingEnabled) {
-      if (Math.abs(targetX - cx) < 8) {
-        targetX = cx;
-        studio.activeGuides.v = true;
-      }
-      if (Math.abs(targetY - cy) < 8) {
-        targetY = cy;
-        studio.activeGuides.h = true;
-      }
+      if (Math.abs(targetX - cx) < 6) studio.activeGuides.v = true;
+      if (Math.abs(targetY - cy) < 6) studio.activeGuides.h = true;
       const distFromCenter = Math.hypot(targetX - cx, targetY - cy);
-      if (Math.abs(distFromCenter - rRing) < 8) {
-        const rad = Math.atan2(targetY - cy, targetX - cx);
-        targetX = cx + rRing * Math.cos(rad);
-        targetY = cy + rRing * Math.sin(rad);
-        studio.activeGuides.ring = true;
-      }
+      if (Math.abs(distFromCenter - rRing) < 6) studio.activeGuides.ring = true;
     }
 
     item.x = parseFloat(targetX.toFixed(2));
@@ -4206,26 +4542,32 @@ function onCanvasPointerMove(e) {
 
     renderVirolaCanvas();
   } else if (studio.dragMode === 'rotate') {
-    const itemX = item.x !== undefined ? item.x : cx;
-    const itemY = item.y !== undefined ? item.y : cy;
-    const dx = coords.x - itemX;
-    const dy = coords.y - itemY;
-    let angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+    const itemX = studio.dragStart.itemX !== undefined ? studio.dragStart.itemX : (item.x !== undefined ? item.x : cx);
+    const itemY = studio.dragStart.itemY !== undefined ? studio.dragStart.itemY : (item.y !== undefined ? item.y : cy);
+    const curAngle = (Math.atan2(coords.y - itemY, coords.x - itemX) * 180) / Math.PI;
+    const deltaAngle = curAngle - (studio.dragStart.initialAngle || 0);
+    let newRot = (studio.dragStart.itemRotation || 0) + deltaAngle;
 
-    if (studio.snappingEnabled && Math.abs(angleDeg % 45) < 3) {
-      angleDeg = Math.round(angleDeg / 45) * 45;
+    if (studio.snappingEnabled && Math.abs(newRot % 45) < 3) {
+      newRot = Math.round(newRot / 45) * 45;
     }
 
-    item.rotation = Math.round(angleDeg + 90);
+    item.rotation = Math.round(newRot);
     renderVirolaCanvas();
   } else if (studio.dragMode === 'scale') {
-    const itemX = item.x !== undefined ? item.x : cx;
-    const itemY = item.y !== undefined ? item.y : cy;
-    const dist = Math.hypot(coords.x - itemX, coords.y - itemY);
-    let newScale = dist / 24;
-    newScale = Math.max(STUDIO_CONFIG.minScale, Math.min(STUDIO_CONFIG.maxScale, newScale));
+    const itemX = studio.dragStart.itemX !== undefined ? studio.dragStart.itemX : (item.x !== undefined ? item.x : cx);
+    const itemY = studio.dragStart.itemY !== undefined ? studio.dragStart.itemY : (item.y !== undefined ? item.y : cy);
+    const currentDist = Math.hypot(coords.x - itemX, coords.y - itemY);
+    const startDist = studio.dragStart.initialDist || 28;
+    const ratio = Math.max(0.15, currentDist / Math.max(12, startDist));
+    let newScale = (studio.dragStart.itemScale || 1.0) * ratio;
+    newScale = Math.max(STUDIO_CONFIG.minScale || 0.25, Math.min(STUDIO_CONFIG.maxScale || 3.5, newScale));
 
     item.scale = parseFloat(newScale.toFixed(2));
+    if (item.type === 'text') {
+      const baseFs = studio.dragStart.itemFontSize || item.fontSize || 22;
+      item.fontSize = Math.max(12, Math.min(65, Math.round(baseFs * ratio)));
+    }
     renderVirolaCanvas();
   }
 }
@@ -4915,8 +5257,26 @@ function escapeHtml(str) {
       };
     }
 
-    // Caso 2: Termo cilíndrico (Cuerpo vertical: x entre 170..330, y entre 130..380)
+    // Caso 2: Termo cilíndrico (Cuerpo vertical o vista 360° horizontal)
     if (studio.activeProduct === 'termo') {
+      if (studio.termo360Active) {
+        const termo360Slots = [
+          { x: 250, y: 250, angle: 0 },
+          { x: 170, y: 250, angle: 0 },
+          { x: 330, y: 250, angle: 0 },
+          { x: 95, y: 250, angle: 0 },
+          { x: 405, y: 250, angle: 0 },
+          { x: 250, y: 170, angle: 0 },
+          { x: 250, y: 330, angle: 0 },
+          { x: 170, y: 170, angle: 0 },
+          { x: 330, y: 170, angle: 0 }
+        ];
+        for (const slot of termo360Slots) {
+          if (!isOccupied(slot.x, slot.y)) {
+            return { x: slot.x, y: slot.y, angle: slot.angle, radius: rRing };
+          }
+        }
+      }
       const termoSlots = [
         { x: 250, y: 180, angle: 270 },
         { x: 250, y: 260, angle: 90 },
@@ -4993,21 +5353,13 @@ function escapeHtml(str) {
       btn.classList.toggle('active', btn.getAttribute('data-prod-btn') === prodKey);
     });
 
-    if (prodKey === 'caja') {
-      // En caja los textos se muestran rectos en el frente vertical para máxima legibilidad
-      studio.items.forEach(it => {
-        if (it.type === 'text') {
-          it.arcPosition = 'straight';
-        }
-      });
-    }
-
     renderModelsDropdown();
     updateStageBadge();
     updatePriceDisplay();
 
     autoCenterAndBalanceVirola();
     renderVirolaCanvas();
+    renderRibbonTemplatesForActiveProduct();
 
     showNotificationToast(`Personalizando: ${prodDef.name}`, 'fa-cube');
   };
@@ -5025,10 +5377,7 @@ function escapeHtml(str) {
     const count = textItems.length + 1;
     const defaultText = initialText || (count === 1 ? 'MATES RÍO' : (count === 2 ? 'TRADICIÓN & PASIÓN' : `TEXTO ${count}`));
 
-    let pos = preferredPos || (studio.activeProduct === 'caja' ? 'straight' : (count === 1 ? 'top' : (count === 2 ? 'bottom' : 'straight')));
-    if (studio.activeProduct === 'caja') {
-      pos = 'straight';
-    }
+    let pos = preferredPos || (studio.activeProduct === 'mate' ? (count === 1 ? 'top' : (count === 2 ? 'bottom' : 'straight')) : 'straight');
 
     const placement = findNonOverlappingPosition('text', pos);
 
@@ -5151,6 +5500,12 @@ function escapeHtml(str) {
     return _origStartFreeItemDrag(itemId, e);
   };
 
+  const _origStartHandleTransform = window.startHandleTransform;
+  window.startHandleTransform = function(e, type, itemId) {
+    saveStudioHistoryState();
+    return _origStartHandleTransform(e, type, itemId);
+  };
+
   // 6. Subida y arrastre de imagen personalizada: eliminación de bordes blancos, auto-vectorización monocrómica y colocación directa
   function handleRibbonDesignDragStart(e, itemId, catKey) {
     if (!e || !e.dataTransfer) return;
@@ -5176,7 +5531,7 @@ function escapeHtml(str) {
         if (file.type !== 'image/svg+xml') {
           const cvs = document.createElement('canvas');
           const ctx = cvs.getContext('2d');
-          const maxDim = 700;
+          const maxDim = 600;
           let w = img.width, h = img.height;
           if (w > maxDim || h > maxDim) {
             if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
@@ -5188,71 +5543,163 @@ function escapeHtml(str) {
 
           const imgData = ctx.getImageData(0, 0, w, h);
           const d = imgData.data;
-          const whiteImgData = ctx.createImageData(w, h);
-          const dw = whiteImgData.data;
+          const totalPixels = w * h;
 
-          // Muestreo de todo el borde perimetral para eliminar cualquier marco o fondo blanco/claro
-          let rSum = 0, gSum = 0, bSum = 0, sampleCount = 0;
-          const borderStep = Math.max(1, Math.floor(Math.min(w, h) / 20));
-          for (let bx = 0; bx < w; bx += borderStep) {
-            const topIdx = bx * 4;
-            const botIdx = ((h - 1) * w + bx) * 4;
-            rSum += d[topIdx] + d[botIdx];
-            gSum += d[topIdx + 1] + d[botIdx + 1];
-            bSum += d[topIdx + 2] + d[botIdx + 2];
-            sampleCount += 2;
+          // 1. Detección Inteligente y Remoción de Fondo Contiguo (Flood-Fill BFS desde Bordes)
+          const isBg = new Uint8Array(totalPixels);
+          const queue = new Int32Array(totalPixels);
+          let qHead = 0, qTail = 0;
+
+          // Muestreo perimetral para identificar color base del fondo
+          let bgR = 255, bgG = 255, bgB = 255;
+          let sampleCount = 0, rSum = 0, gSum = 0, bSum = 0;
+          const cornerIndices = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + w - 1) * 4];
+          cornerIndices.forEach(idx => {
+            if (d[idx + 3] > 30) {
+              rSum += d[idx]; gSum += d[idx + 1]; bSum += d[idx + 2];
+              sampleCount++;
+            }
+          });
+          if (sampleCount > 0) {
+            bgR = Math.round(rSum / sampleCount);
+            bgG = Math.round(gSum / sampleCount);
+            bgB = Math.round(bSum / sampleCount);
           }
-          for (let by = 0; by < h; by += borderStep) {
-            const leftIdx = (by * w) * 4;
-            const rightIdx = (by * w + (w - 1)) * 4;
-            rSum += d[leftIdx] + d[rightIdx];
-            gSum += d[leftIdx + 1] + d[rightIdx + 1];
-            bSum += d[leftIdx + 2] + d[rightIdx + 2];
-            sampleCount += 2;
+
+          // Encolar todos los píxeles perimetrales exteriores que sean fondo (transparentes, claros o similares al color de esquina)
+          function isBgSeed(px, py) {
+            const idx = (py * w + px) * 4;
+            const a = d[idx + 3];
+            if (a < 50) return true;
+            const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            const dist = Math.hypot(r - bgR, g - bgG, b - bgB);
+            return lum > 195 || dist < 55;
           }
 
-          const bgR = Math.round(rSum / sampleCount);
-          const bgG = Math.round(gSum / sampleCount);
-          const bgB = Math.round(bSum / sampleCount);
-          const colorTolerance = 62;
+          for (let x = 0; x < w; x++) {
+            if (isBgSeed(x, 0)) { const p = x; isBg[p] = 1; queue[qTail++] = p; }
+            if (isBgSeed(x, h - 1)) { const p = (h - 1) * w + x; isBg[p] = 1; queue[qTail++] = p; }
+          }
+          for (let y = 1; y < h - 1; y++) {
+            if (isBgSeed(0, y)) { const p = y * w; isBg[p] = 1; queue[qTail++] = p; }
+            if (isBgSeed(w - 1, y)) { const p = y * w + (w - 1); isBg[p] = 1; queue[qTail++] = p; }
+          }
 
-          for (let py = 0; py < h; py++) {
-            for (let px = 0; px < w; px++) {
-              const i = (py * w + px) * 4;
-              const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+          // Propagar flood-fill desde los bordes para eliminar el fondo exterior sin tocar el contenido interior
+          while (qHead < qTail) {
+            const curr = queue[qHead++];
+            const cx = curr % w;
+            const cy = Math.floor(curr / w);
 
-              // Recortar 2px del borde exterior para evitar líneas residuales blancas en el marco
-              if (px < 2 || px >= w - 2 || py < 2 || py >= h - 2 || a < 40) {
-                d[i + 3] = 0;
-                dw[i + 3] = 0;
-                continue;
-              }
+            const neighbors = [
+              cx > 0 ? curr - 1 : -1,
+              cx < w - 1 ? curr + 1 : -1,
+              cy > 0 ? curr - w : -1,
+              cy < h - 1 ? curr + w : -1
+            ];
 
-              const colorDist = Math.sqrt((r - bgR) ** 2 + (g - bgG) ** 2 + (b - bgB) ** 2);
-              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-
-              // Eliminar píxeles blancos/claros (> 195 lum) o similares al fondo
-              if (lum > 195 || colorDist < colorTolerance) {
-                d[i + 3] = 0;
-                dw[i + 3] = 0;
-              } else {
-                const contrastAlpha = Math.min(1, (205 - lum) / 85);
-                const finalAlpha = Math.round(255 * Math.max(0.25, contrastAlpha));
-                // Versión grabada en negro (para Mate y Termo)
-                d[i] = 16;
-                d[i + 1] = 16;
-                d[i + 2] = 16;
-                d[i + 3] = finalAlpha;
-                // Versión grabada en blanco puro (para Caja de presentación)
-                dw[i] = 255;
-                dw[i + 1] = 255;
-                dw[i + 2] = 255;
-                dw[i + 3] = finalAlpha;
+            for (let k = 0; k < 4; k++) {
+              const nIdx = neighbors[k];
+              if (nIdx !== -1 && isBg[nIdx] === 0) {
+                const p4 = nIdx * 4;
+                const na = d[p4 + 3];
+                if (na < 50) {
+                  isBg[nIdx] = 1;
+                  queue[qTail++] = nIdx;
+                } else {
+                  const nr = d[p4], ng = d[p4 + 1], nb = d[p4 + 2];
+                  const nLum = 0.299 * nr + 0.587 * ng + 0.114 * nb;
+                  const nDist = Math.hypot(nr - bgR, ng - bgG, nb - bgB);
+                  if (nLum > 200 || (nDist < 48 && nLum > 120)) {
+                    isBg[nIdx] = 1;
+                    queue[qTail++] = nIdx;
+                  }
+                }
               }
             }
           }
 
-          ctx.putImageData(imgData, 0, 0);
+          // 2. Vectorización y Grabado Láser CNC de Alta Definición
+          const lumArray = new Float32Array(totalPixels);
+          let minLum = 255, maxLum = 0;
+
+          for (let i = 0; i < totalPixels; i++) {
+            if (isBg[i]) continue;
+            const p4 = i * 4;
+            const r = d[p4], g = d[p4 + 1], b = d[p4 + 2];
+            const l = 0.299 * r + 0.587 * g + 0.114 * b;
+            lumArray[i] = l;
+            if (l < minLum) minLum = l;
+            if (l > maxLum) maxLum = l;
+          }
+
+          const lumRange = Math.max(1, maxLum - minLum);
+
+          // Crear lienzos separados para Negro (Mate/Termo) y Blanco (Caja)
+          const blackImgData = ctx.createImageData(w, h);
+          const bd = blackImgData.data;
+          const whiteImgData = ctx.createImageData(w, h);
+          const wd = whiteImgData.data;
+
+          // Detección de bordes Sobel para reforzar nitidez de rasgos, siluetas y tipografías
+          for (let py = 0; py < h; py++) {
+            for (let px = 0; px < w; px++) {
+              const i = py * w + px;
+              const p4 = i * 4;
+
+              // Si es fondo exterior o margen de 2px, dejar transparente
+              if (isBg[i] || px < 2 || px >= w - 2 || py < 2 || py >= h - 2) {
+                bd[p4 + 3] = 0;
+                wd[p4 + 3] = 0;
+                continue;
+              }
+
+              // Normalizar luminancia dentro del rango del motivo
+              const rawLum = lumArray[i];
+              const normLum = ((rawLum - minLum) / lumRange) * 255;
+
+              // Sobel 3x3 local para preservar nitidez de líneas finas
+              let gx = 0, gy = 0;
+              if (px > 0 && px < w - 1 && py > 0 && py < h - 1) {
+                const l_left = lumArray[i - 1];
+                const l_right = lumArray[i + 1];
+                const l_top = lumArray[i - w];
+                const l_bottom = lumArray[i + w];
+                gx = l_right - l_left;
+                gy = l_bottom - l_top;
+              }
+              const edgeMag = Math.hypot(gx, gy);
+
+              // Quemado láser de grabado: contraste profundo con realce de bordes
+              let burnIntensity;
+              if (normLum < 128 || edgeMag > 28) {
+                burnIntensity = Math.min(255, Math.round(255 * (1 - (normLum / 180)) + (edgeMag * 1.2)));
+              } else {
+                burnIntensity = Math.round(Math.max(0, (200 - normLum) * 0.7));
+              }
+
+              if (burnIntensity > 25) {
+                const finalAlpha = Math.min(255, Math.max(80, burnIntensity));
+                // Grabado Láser Negro Sólido CNC (Mate y Termo)
+                bd[p4] = 17;
+                bd[p4 + 1] = 17;
+                bd[p4 + 2] = 17;
+                bd[p4 + 3] = finalAlpha;
+
+                // Pirograbado Blanco Puro CNC (Caja de Madera/Negra)
+                wd[p4] = 255;
+                wd[p4 + 1] = 255;
+                wd[p4 + 2] = 255;
+                wd[p4 + 3] = finalAlpha;
+              } else {
+                bd[p4 + 3] = 0;
+                wd[p4 + 3] = 0;
+              }
+            }
+          }
+
+          ctx.putImageData(blackImgData, 0, 0);
           processedBlackDataUrl = cvs.toDataURL('image/png');
 
           ctx.putImageData(whiteImgData, 0, 0);
@@ -5528,11 +5975,29 @@ function escapeHtml(str) {
   }
   window.initCanvasDragDrop = initCanvasDragDrop;
 
+  function syncTermo360ButtonVisibility() {
+    const btn360 = document.getElementById('btn-termo-360-toggle');
+    if (btn360) {
+      if (studio.activeProduct === 'termo') {
+        btn360.style.setProperty('display', 'inline-flex', 'important');
+      } else {
+        btn360.style.setProperty('display', 'none', 'important');
+        studio.termo360Active = false;
+        const txt = document.getElementById('termo-360-btn-text');
+        if (txt) txt.textContent = '360°';
+        btn360.classList.remove('active');
+      }
+    }
+  }
+  window.syncTermo360ButtonVisibility = syncTermo360ButtonVisibility;
+
   function syncCurvatureControlsVisibility() {
+    document.body.setAttribute('data-active-product', studio.activeProduct || 'mate');
+    syncTermo360ButtonVisibility();
     const curveBtn = document.querySelector('.active-text-curve-btn');
     const curveGroup = curveBtn ? curveBtn.closest('.ribbon-group') : null;
     if (curveGroup) {
-      curveGroup.style.display = studio.activeProduct === 'mate' ? '' : 'none';
+      curveGroup.style.display = '';
     }
     const virolaLinesGroup = document.getElementById('virola-lines-ribbon-group');
     if (virolaLinesGroup) {
@@ -5546,6 +6011,7 @@ function escapeHtml(str) {
     const prevProduct = studio.activeProduct;
     _origSwitchActiveProduct(prodType);
     syncCurvatureControlsVisibility();
+    renderRibbonTemplatesForActiveProduct();
 
     const svg = document.getElementById('virola-studio-svg');
     if (svg) svg.setAttribute('data-product', studio.activeProduct);
@@ -5619,39 +6085,142 @@ function escapeHtml(str) {
 
   // Helper para renderizar controles interactivos (escalar, rotar, eliminar) en Termo y Caja 2D
   function build2DItemHandlesHtml(item, halfW, halfH, isWhiteTheme) {
-    if (item.id !== studio.activeItemId) return '';
+    if (!item || item.id !== studio.activeItemId) return '';
     const strokeCol = isWhiteTheme ? '#ffffff' : '#111111';
-    const scaleX = halfW + 8;
-    const scaleY = halfH + 8;
-    const rotX = -halfW - 8;
-    const rotY = -halfH - 8;
-    const delX = halfW + 8;
-    const delY = -halfH - 8;
+    const scaleX = halfW + 10;
+    const scaleY = halfH + 10;
+    const rotX = -halfW - 10;
+    const rotY = -halfH - 10;
+    const delX = halfW + 10;
+    const delY = -halfH - 10;
 
     return `
       <rect x="${(-halfW - 6).toFixed(2)}" y="${(-halfH - 6).toFixed(2)}"
             width="${(halfW * 2 + 12).toFixed(2)}" height="${(halfH * 2 + 12).toFixed(2)}"
-            fill="none" stroke="${strokeCol}" stroke-width="1.5" stroke-dasharray="4,4"
-            rx="6" ry="6" opacity="0.88" pointer-events="none" />
-      <g class="virola-handle handle-delete" data-handle="delete" transform="translate(${delX.toFixed(2)}, ${delY.toFixed(2)})">
-        <circle r="10" fill="#111111" stroke="#ffffff" stroke-width="1.5" />
-        <text x="0" y="3.5" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="900" pointer-events="none">✕</text>
-      </g>
-      <g class="virola-handle handle-rotate" data-handle="rotate" transform="translate(${rotX.toFixed(2)}, ${rotY.toFixed(2)})">
-        <circle r="10" fill="#18181b" stroke="#ffffff" stroke-width="1.5" />
-        <text x="0" y="3.5" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="900" pointer-events="none">↻</text>
-      </g>
-      <g class="virola-handle handle-scale" data-handle="scale" transform="translate(${scaleX.toFixed(2)}, ${scaleY.toFixed(2)})">
-        <circle r="10" fill="#18181b" stroke="#ffffff" stroke-width="1.5" />
-        <text x="0" y="3.5" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="900" pointer-events="none">⤡</text>
+            fill="none" stroke="${strokeCol}" stroke-width="1.8" stroke-dasharray="4,4"
+            rx="6" ry="6" opacity="0.9" pointer-events="none" />
+      ${createSvgHandle('delete', delX, delY, item.id)}
+      ${createSvgHandle('rotate', rotX, rotY, item.id)}
+      ${createSvgHandle('scale', scaleX, scaleY, item.id)}
+    `;
+  }
+
+  function buildBoxHandlesHtml(item, halfW, halfH) {
+    if (!item || item.id !== studio.activeItemId) return '';
+    const x = item.x !== undefined ? item.x : STUDIO_CONFIG.cx;
+    const y = item.y !== undefined ? item.y : 250;
+    const rot = item.rotation || 0;
+    return `
+      <g class="virola-active-handle-group" data-item-id="${item.id}" transform="translate(${x.toFixed(2)}, ${y.toFixed(2)}) rotate(${rot})">
+        ${build2DItemHandlesHtml(item, halfW, halfH, true)}
       </g>
     `;
   }
 
+  function buildTermoHandlesHtml(item, halfW, halfH) {
+    if (!item || item.id !== studio.activeItemId) return '';
+    const x = item.x !== undefined ? item.x : STUDIO_CONFIG.cx;
+    const y = item.y !== undefined ? item.y : 250;
+    const rot = item.rotation || 0;
+    return `
+      <g class="virola-active-handle-group" data-item-id="${item.id}" transform="translate(${x.toFixed(2)}, ${y.toFixed(2)}) rotate(${rot})">
+        ${build2DItemHandlesHtml(item, halfW, halfH, false)}
+      </g>
+    `;
+  }
+
+  // Helper para renderizar texto plano o con curvatura en Termo (2D y 360°) y Caja (2D)
+  function buildPlanarTextSvg(t, options = {}) {
+    const isWhite = options.isWhite || false;
+    const textColor = isWhite ? '#ffffff' : '#111111';
+    const isActive = t.id === studio.activeItemId;
+    const fSize = Math.round((t.fontSize || 22) * (t.scale || 1));
+    const rot = t.rotation || 0;
+    const x = t.x;
+    const y = t.y;
+    const textStr = t.text || '';
+    const textLen = textStr.length;
+    const isCurved = t.arcPosition === 'top' || t.arcPosition === 'bottom';
+    const isBottom = t.arcPosition === 'bottom';
+    const pathId = `planar-arc-${t.id}-${options.suffix || '2d'}`;
+
+    let innerHtml = '';
+    let defPathHtml = '';
+    let approxHalfW = Math.max(36, textLen * fSize * 0.34);
+    let approxHalfH = Math.max(14, fSize * 0.65);
+
+    if (isCurved) {
+      const hw = Math.max(40, textLen * fSize * 0.35 + 20);
+      const R = Math.max(hw * 1.35, 120);
+      const dip = R - Math.sqrt(Math.max(1, R * R - hw * hw));
+      let pathD = '';
+      if (isBottom) {
+        // Curva Abajo: arco cóncavo (sonrisa)
+        pathD = `M ${(-hw).toFixed(2)} ${(-dip).toFixed(2)} A ${R.toFixed(2)} ${R.toFixed(2)} 0 0 0 ${(hw).toFixed(2)} ${(-dip).toFixed(2)}`;
+      } else {
+        // Curva Arriba: arco convexo (arco superior)
+        pathD = `M ${(-hw).toFixed(2)} ${dip.toFixed(2)} A ${R.toFixed(2)} ${R.toFixed(2)} 0 0 1 ${(hw).toFixed(2)} ${dip.toFixed(2)}`;
+      }
+      defPathHtml = `<path id="${pathId}" d="${pathD}" fill="none" />`;
+
+      approxHalfW = hw + 10;
+      approxHalfH = Math.max(18, fSize * 0.7 + dip / 2);
+
+      innerHtml = `
+        <path d="${pathD}" fill="none" stroke="transparent" stroke-width="${fSize + 22}" pointer-events="stroke" style="cursor: grab;" />
+        <text font-family="'${t.font || 'Cinzel'}', serif" 
+              font-size="${fSize}" 
+              font-weight="800" 
+              letter-spacing="1.5px" 
+              fill="${textColor}" 
+              style="cursor: grab; fill: ${textColor} !important;" 
+              class="virola-curved-text ${isWhite ? 'box-white-text' : ''} ${isActive ? 'active-text-element' : ''}" 
+              data-item-id="${t.id}">
+          <textPath href="#${pathId}" xlink:href="#${pathId}" startOffset="50%" text-anchor="middle">
+            ${escapeHtml(textStr)}
+          </textPath>
+        </text>
+      `;
+    } else {
+      // Texto Recto tradicional
+      innerHtml = `
+        <text font-family="'${t.font || 'Cinzel'}', serif" 
+              font-size="${fSize}" 
+              font-weight="800" 
+              letter-spacing="1.5px" 
+              fill="${textColor}" 
+              text-anchor="middle" 
+              dominant-baseline="central" 
+              style="cursor: grab; fill: ${textColor} !important;" 
+              class="virola-curved-text ${isWhite ? 'box-white-text' : ''} ${isActive ? 'active-text-element' : ''}" 
+              data-item-id="${t.id}">
+          ${escapeHtml(textStr)}
+        </text>
+      `;
+    }
+
+    const textGroupHtml = `
+      <g class="virola-text-group ${isWhite ? 'box-white-text' : ''} ${isActive ? 'active-text-item' : ''}" 
+         data-item-id="${t.id}"
+         transform="translate(${x.toFixed(2)}, ${y.toFixed(2)}) rotate(${rot})"
+         onmousedown="startFreeItemDrag('${t.id}', event)"
+         ontouchstart="startFreeItemDrag('${t.id}', event)">
+        ${innerHtml}
+      </g>
+    `;
+
+    return {
+      defPathHtml,
+      textGroupHtml,
+      approxHalfW,
+      approxHalfH
+    };
+  }
+
   // 7. Sobrescribir renderVirolaCanvas:
-  //    - Mate: grabado negro en virola circular con escudos de fútbol nítidos (sin volverse silueta negra)
-  //    - Termo: cilindro real con grabado en negro y escudos de fútbol nítidos
-  //    - Caja: formato VERTICAL negro con textos, íconos, escudos e imágenes en BLANCO
+  //    - Mate: fondo blanco puro, círculo exterior negro y círculo interior negro (sin sombras ni degradados)
+  //    - Termo: rectángulo vertical proporcionado (más grande de ancho y alto, blanco con trazo negro), botón 360° funcional
+  //    - Caja: formato VERTICAL negro con textos e íconos en BLANCO (sin líneas de puntos ni sombreados grises)
   const _origRenderVirolaCanvas = window.renderVirolaCanvas;
   window.renderVirolaCanvas = function() {
     const svg = document.getElementById('virola-studio-svg');
@@ -5668,54 +6237,38 @@ function escapeHtml(str) {
     const { cx } = STUDIO_CONFIG;
 
     // -------------------------------------------------------------------------
-    // VISTA 2D DEL TERMO (RECTÁNGULO FINITO EN VERTICAL / VISTA 360° HORIZONTAL)
+    // VISTA 2D DEL TERMO (RECTÁNGULO VERTICAL AGRANDADO / VISTA 360° HORIZONTAL)
     // -------------------------------------------------------------------------
     if (studio.activeProduct === 'termo') {
       if (studio.termo360Active) {
-        // Vista Horizontal 360°: Rectángulo grande horizontal sin sombras
-        const rectW = 440;
-        const rectH = 220;
-        const rectX = cx - rectW / 2; // 30
-        const rectY = 140;
+        // Vista Horizontal 360°: Rectángulo extendido más grande y más largo
+        const rectW = 470;
+        const rectH = 300;
+        const rectX = cx - rectW / 2; // 15
+        const rectY = 100;
 
         let textsHtml = '';
+        let defsPathsHtml = '';
+        let handlesHtml = '';
         const textItems = studio.items.filter(i => i.type === 'text');
         textItems.forEach((t, idx) => {
           const isActive = t.id === studio.activeItemId;
-          if (t.x === undefined || t.y < rectY || t.y > rectY + rectH) {
+          if (t.x === undefined || t.y < rectY - 30 || t.y > rectY + rectH + 30) {
             t.x = cx;
             t.y = rectY + 60 + idx * 45;
           }
-          const x = Math.max(rectX + 24, Math.min(rectX + rectW - 24, t.x));
-          const y = Math.max(rectY + 24, Math.min(rectY + rectH - 24, t.y));
+          // Permitir movimiento libre hasta los bordes y esquinas para grabado CNC
+          const x = Math.max(rectX - 15, Math.min(rectX + rectW + 15, t.x));
+          const y = Math.max(rectY - 15, Math.min(rectY + rectH + 15, t.y));
           t.x = x;
           t.y = y;
-          const rot = t.rotation || 0;
-          const fSize = Math.round((t.fontSize || 22) * (t.scale || 1));
-          const approxHalfW = Math.max(36, ((t.text || '').length * fSize * 0.34));
-          const approxHalfH = Math.max(14, fSize * 0.65);
 
-          textsHtml += `
-            <g class="virola-text-group ${isActive ? 'active-text-item' : ''}" 
-               data-item-id="${t.id}"
-               transform="translate(${x.toFixed(2)}, ${y.toFixed(2)}) rotate(${rot})"
-               onmousedown="startFreeItemDrag('${t.id}', event)"
-               ontouchstart="startFreeItemDrag('${t.id}', event)">
-              <text font-family="'${t.font || 'Cinzel'}', serif" 
-                    font-size="${fSize}" 
-                    font-weight="800" 
-                    letter-spacing="1.5px" 
-                    fill="#111111" 
-                    text-anchor="middle" 
-                    dominant-baseline="central" 
-                    style="cursor: grab; fill: #111111 !important;" 
-                    class="virola-curved-text ${isActive ? 'active-text-element' : ''}" 
-                    data-item-id="${t.id}">
-                ${escapeHtml(t.text)}
-              </text>
-              ${build2DItemHandlesHtml(t, approxHalfW, approxHalfH, false)}
-            </g>
-          `;
+          const rendered = buildPlanarTextSvg(t, { isWhite: false, suffix: 'termo360' });
+          textsHtml += rendered.textGroupHtml;
+          if (rendered.defPathHtml) defsPathsHtml += rendered.defPathHtml;
+          if (isActive) {
+            handlesHtml = buildTermoHandlesHtml(t, rendered.approxHalfW, rendered.approxHalfH);
+          }
         });
 
         let iconsHtml = '';
@@ -5725,12 +6278,13 @@ function escapeHtml(str) {
           const scale = item.scale || 1.0;
           const rot = item.rotation || 0;
           const isActive = item.id === studio.activeItemId;
-          if (item.x === undefined || item.y < rectY || item.y > rectY + rectH) {
+          if (item.x === undefined || item.y < rectY - 30 || item.y > rectY + rectH + 30) {
             item.x = cx;
             item.y = rectY + 110 + idx * 45;
           }
-          const x = Math.max(rectX + 24, Math.min(rectX + rectW - 24, item.x));
-          const y = Math.max(rectY + 24, Math.min(rectY + rectH - 24, item.y));
+          // Permitir movimiento libre hasta los bordes y esquinas para grabado CNC
+          const x = Math.max(rectX - 15, Math.min(rectX + rectW + 15, item.x));
+          const y = Math.max(rectY - 15, Math.min(rectY + rectH + 15, item.y));
           item.x = x;
           item.y = y;
           const baseSize = 44;
@@ -5751,32 +6305,50 @@ function escapeHtml(str) {
                ontouchstart="startFreeItemDrag('${item.id}', event)"
                style="cursor: grab;">
               ${contentHtml}
-              ${build2DItemHandlesHtml(item, halfW, halfH, false)}
             </g>
           `;
+          if (isActive) {
+            handlesHtml = buildTermoHandlesHtml(item, halfW, halfH);
+          }
         });
 
         svg.innerHTML = `
-          <!-- Rectángulo Grande Horizontal 360° (Desarrollo cilíndrico completo del Termo, sin sombreados) -->
-          <rect x="${rectX}" y="${rectY}" width="${rectW}" height="${rectH}" rx="8" fill="#FAF8F5" stroke="#111111" stroke-width="2.5" />
+          <defs>
+            <clipPath id="termo-360-clip">
+              <rect x="${rectX}" y="${rectY}" width="${rectW}" height="${rectH}" rx="8" />
+            </clipPath>
+            ${defsPathsHtml}
+          </defs>
+
+          <!-- Fondo blanco puro -->
+          <rect width="500" height="500" fill="#ffffff" />
+
+          <!-- Rectángulo Grande Horizontal 360° (Desarrollo cilíndrico completo del Termo, blanco puro con borde negro) -->
+          <rect x="${rectX}" y="${rectY}" width="${rectW}" height="${rectH}" rx="8" fill="#ffffff" stroke="#111111" stroke-width="2.5" />
           <line x1="${rectX + rectW / 3}" y1="${rectY}" x2="${rectX + rectW / 3}" y2="${rectY + rectH}" stroke="rgba(0,0,0,0.12)" stroke-width="1" stroke-dasharray="4,4" />
           <line x1="${rectX + (rectW / 3) * 2}" y1="${rectY}" x2="${rectX + (rectW / 3) * 2}" y2="${rectY + rectH}" stroke="rgba(0,0,0,0.12)" stroke-width="1" stroke-dasharray="4,4" />
-          <rect x="${rectX + 16}" y="${rectY + 16}" width="${rectW - 32}" height="${rectH - 32}" rx="4" fill="none" stroke="rgba(0,0,0,0.18)" stroke-width="1" stroke-dasharray="5,5" />
 
-          <!-- Grabados en color negro sobre el lienzo 360° -->
-          <g class="virola-texts-layer">${textsHtml}</g>
-          <g class="virola-icons-layer">${iconsHtml}</g>
+          <!-- Grabados en color negro sobre el lienzo 360° (recortados estrictamente en los bordes y esquinas redondeadas del termo) -->
+          <g class="virola-engravings-container" clip-path="url(#termo-360-clip)">
+            <g class="virola-texts-layer">${textsHtml}</g>
+            <g class="virola-icons-layer">${iconsHtml}</g>
+          </g>
+
+          <!-- Controles interactivos fuera del clipPath para garantizar accesibilidad total de los manejadores -->
+          <g class="virola-active-handles-layer">${handlesHtml}</g>
         `;
         return;
       }
 
-      // Vista Estándar del Termo: Rectángulo finito en vertical (sin sombreado alguno)
-      const tWidth = 90;
-      const tHeight = 410;
-      const tX = cx - tWidth / 2; // 205
-      const tY = 45;
+      // Vista Estándar del Termo: Rectángulo vertical más grande y largo (ancho 180, alto 455, blanco puro)
+      const tWidth = 180;
+      const tHeight = 455;
+      const tX = cx - tWidth / 2; // 160
+      const tY = 22;
 
       let textsHtml = '';
+      let defsPathsHtml = '';
+      let handlesHtml = '';
       const textItems = studio.items.filter(i => i.type === 'text');
       textItems.forEach((t, idx) => {
         const isActive = t.id === studio.activeItemId;
@@ -5784,36 +6356,17 @@ function escapeHtml(str) {
           t.x = cx;
           t.y = 135 + idx * 42;
         }
-        const x = Math.max(tX + 14, Math.min(tX + tWidth - 14, t.x));
+        const x = Math.max(tX + 16, Math.min(tX + tWidth - 16, t.x));
         const y = Math.max(tY + 24, Math.min(tY + tHeight - 24, t.y));
         t.x = x;
         t.y = y;
-        const rot = t.rotation || 0;
-        const fSize = Math.round((t.fontSize || 18) * (t.scale || 1));
-        const approxHalfW = Math.max(26, ((t.text || '').length * fSize * 0.3));
-        const approxHalfH = Math.max(12, fSize * 0.6);
 
-        textsHtml += `
-          <g class="virola-text-group ${isActive ? 'active-text-item' : ''}" 
-             data-item-id="${t.id}"
-             transform="translate(${x.toFixed(2)}, ${y.toFixed(2)}) rotate(${rot})"
-             onmousedown="startFreeItemDrag('${t.id}', event)"
-             ontouchstart="startFreeItemDrag('${t.id}', event)">
-            <text font-family="'${t.font || 'Cinzel'}', serif" 
-                  font-size="${fSize}" 
-                  font-weight="800" 
-                  letter-spacing="1.2px" 
-                  fill="#111111" 
-                  text-anchor="middle" 
-                  dominant-baseline="central" 
-                  style="cursor: grab; fill: #111111 !important;" 
-                  class="virola-curved-text ${isActive ? 'active-text-element' : ''}" 
-                  data-item-id="${t.id}">
-                ${escapeHtml(t.text)}
-            </text>
-            ${build2DItemHandlesHtml(t, approxHalfW, approxHalfH, false)}
-          </g>
-        `;
+        const rendered = buildPlanarTextSvg(t, { isWhite: false, suffix: 'termo2d' });
+        textsHtml += rendered.textGroupHtml;
+        if (rendered.defPathHtml) defsPathsHtml += rendered.defPathHtml;
+        if (isActive) {
+          handlesHtml = buildTermoHandlesHtml(t, rendered.approxHalfW, rendered.approxHalfH);
+        }
       });
 
       let iconsHtml = '';
@@ -5827,11 +6380,11 @@ function escapeHtml(str) {
           item.x = cx;
           item.y = 230 + idx * 50;
         }
-        const x = Math.max(tX + 16, Math.min(tX + tWidth - 16, item.x));
+        const x = Math.max(tX + 18, Math.min(tX + tWidth - 18, item.x));
         const y = Math.max(tY + 24, Math.min(tY + tHeight - 24, item.y));
         item.x = x;
         item.y = y;
-        const baseSize = 36;
+        const baseSize = 44;
         const wRatio = item.wRatio || 1.0;
         const hRatio = item.hRatio || 1.0;
         const itemW = baseSize * scale * wRatio;
@@ -5849,34 +6402,55 @@ function escapeHtml(str) {
              ontouchstart="startFreeItemDrag('${item.id}', event)"
              style="cursor: grab;">
             ${contentHtml}
-            ${build2DItemHandlesHtml(item, halfW, halfH, false)}
           </g>
         `;
+        if (isActive) {
+          handlesHtml = buildTermoHandlesHtml(item, halfW, halfH);
+        }
       });
 
       svg.innerHTML = `
-        <!-- Termo: Rectángulo Finito en Vertical (Sin sombreado alguno) -->
-        <rect x="${tX}" y="${tY}" width="${tWidth}" height="${tHeight}" rx="6" fill="#FAF8F5" stroke="#111111" stroke-width="2.2" />
-        <line x1="${tX + 10}" y1="${tY + 22}" x2="${tX + tWidth - 10}" y2="${tY + 22}" stroke="rgba(0,0,0,0.12)" stroke-width="1" />
-        <line x1="${tX + 10}" y1="${tY + tHeight - 22}" x2="${tX + tWidth - 10}" y2="${tY + tHeight - 22}" stroke="rgba(0,0,0,0.12)" stroke-width="1" />
-        <rect x="${tX + 6}" y="${tY + 28}" width="${tWidth - 12}" height="${tHeight - 56}" rx="4" fill="none" stroke="rgba(0,0,0,0.15)" stroke-width="1" stroke-dasharray="4,4" />
+        <defs>
+          <clipPath id="termo-face-clip">
+            <rect x="${tX}" y="${tY}" width="${tWidth}" height="${tHeight}" rx="12" />
+          </clipPath>
+          ${defsPathsHtml}
+        </defs>
 
-        <!-- Grabados en color negro sobre el termo -->
-        <g class="virola-texts-layer">${textsHtml}</g>
-        <g class="virola-icons-layer">${iconsHtml}</g>
+        <!-- Fondo blanco puro -->
+        <rect width="500" height="500" fill="#ffffff" />
+
+        <!-- Tapón y pico cebador superior del termo -->
+        <rect x="${cx - 36}" y="${tY - 14}" width="72" height="14" rx="4" fill="#ffffff" stroke="#111111" stroke-width="2" />
+        <rect x="${cx - 16}" y="${tY - 20}" width="32" height="6" rx="2" fill="#ffffff" stroke="#111111" stroke-width="1.5" />
+
+        <!-- Cuerpo del Termo Cilíndrico: fondo blanco puro, trazo negro nítido -->
+        <rect x="${tX}" y="${tY}" width="${tWidth}" height="${tHeight}" rx="12" fill="#ffffff" stroke="#111111" stroke-width="2.5" />
+        <line x1="${tX + 10}" y1="${tY + 24}" x2="${tX + tWidth - 10}" y2="${tY + 24}" stroke="rgba(0,0,0,0.18)" stroke-width="1.2" />
+        <line x1="${tX + 10}" y1="${tY + tHeight - 24}" x2="${tX + tWidth - 10}" y2="${tY + tHeight - 24}" stroke="rgba(0,0,0,0.18)" stroke-width="1.2" />
+
+        <!-- Grabados en color negro sobre el termo (recortados suavemente en los bordes) -->
+        <g class="virola-engravings-container" clip-path="url(#termo-face-clip)">
+          <g class="virola-texts-layer">${textsHtml}</g>
+          <g class="virola-icons-layer">${iconsHtml}</g>
+        </g>
+
+        <!-- Controles interactivos fuera de recorte para total accesibilidad -->
+        <g class="virola-active-handles-layer">${handlesHtml}</g>
       `;
       return;
     }
 
     // -------------------------------------------------------------------------
-    // VISTA 2D DE LA CAJA DE PRESENTACIÓN VERTICAL (Grabado en BLANCO, sin sombreados)
+    // VISTA 2D DE LA CAJA DE PRESENTACIÓN VERTICAL (Grabado en BLANCO, sin líneas de puntos ni sombreados)
     // -------------------------------------------------------------------------
     const boxW = 270;
-    const boxH = 400;
+    const boxH = 410;
     const boxX = cx - boxW / 2; // 115..385
-    const boxY = 52;            // 52..452
+    const boxY = 45;            // 45..455
 
     let textsHtml = '';
+    let defsPathsHtml = '';
     let handlesHtml = '';
     const textItems = studio.items.filter(i => i.type === 'text');
     textItems.forEach((t, idx) => {
@@ -5887,33 +6461,12 @@ function escapeHtml(str) {
       }
       const x = t.x;
       const y = t.y;
-      const rot = t.rotation !== undefined ? t.rotation : 0;
-      const fSize = Math.round((t.fontSize || 22) * (t.scale || 1));
-      const approxHalfW = Math.max(38, ((t.text || '').length * fSize * 0.34));
-      const approxHalfH = Math.max(14, fSize * 0.65);
 
-      textsHtml += `
-        <g class="virola-text-group ${isActive ? 'active-text-item' : ''}" 
-           data-item-id="${t.id}"
-           transform="translate(${x.toFixed(2)}, ${y.toFixed(2)}) rotate(${rot})"
-           onmousedown="startFreeItemDrag('${t.id}', event)"
-           ontouchstart="startFreeItemDrag('${t.id}', event)">
-          <text font-family="'${t.font || 'Cinzel'}', serif" 
-                font-size="${fSize}" 
-                font-weight="800" 
-                letter-spacing="2px" 
-                fill="#ffffff" 
-                text-anchor="middle" 
-                dominant-baseline="central" 
-                style="cursor: grab; fill: #ffffff !important; color: #ffffff !important;" 
-                class="virola-curved-text box-white-text ${isActive ? 'active-text-element' : ''}" 
-                data-item-id="${t.id}">
-            ${escapeHtml(t.text)}
-          </text>
-        </g>
-      `;
+      const rendered = buildPlanarTextSvg(t, { isWhite: true, suffix: 'caja' });
+      textsHtml += rendered.textGroupHtml;
+      if (rendered.defPathHtml) defsPathsHtml += rendered.defPathHtml;
       if (isActive) {
-        handlesHtml = buildBoxHandlesHtml(t, approxHalfW, approxHalfH);
+        handlesHtml = buildBoxHandlesHtml(t, rendered.approxHalfW, rendered.approxHalfH);
       }
     });
 
@@ -5964,18 +6517,22 @@ function escapeHtml(str) {
         <clipPath id="box-face-clip">
           <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="10" />
         </clipPath>
+        ${defsPathsHtml}
       </defs>
 
-      <!-- Cuerpo Rectangular VERTICAL de la Caja de Presentación (Sin sombras exteriores ni textos) -->
-      <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="10" fill="#18181b" stroke="#333333" stroke-width="3" />
+      <!-- Fondo blanco puro del lienzo -->
+      <rect width="500" height="500" fill="#ffffff" />
 
-      <!-- Grabados invertidos en color blanco recortados con los bordes de la caja -->
+      <!-- Cuerpo Rectangular VERTICAL de la Caja de Presentación (Negra sólida, sin líneas de puntos ni sombras) -->
+      <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="10" fill="#18181b" stroke="#333333" stroke-width="2.5" />
+
+      <!-- Grabados invertidos en color blanco recortados limpiamente con los bordes de la caja -->
       <g class="virola-engravings-container" clip-path="url(#box-face-clip)">
         <g class="virola-texts-layer">${textsHtml}</g>
         <g class="virola-icons-layer">${iconsHtml}</g>
       </g>
 
-      <!-- Controles del elemento activo -->
+      <!-- Controles del elemento activo (fuera de clipPath para que nunca se corten) -->
       <g class="virola-active-handles-layer">${handlesHtml}</g>
     `;
   };
@@ -6014,9 +6571,8 @@ function escapeHtml(str) {
   const _origUpdateStageBadge = window.updateStageBadge;
   window.updateStageBadge = function() {
     if (typeof _origUpdateStageBadge === 'function') _origUpdateStageBadge();
-    const btn360 = document.getElementById('btn-termo-360-toggle');
-    if (btn360) {
-      btn360.style.display = studio.activeProduct === 'termo' ? 'inline-flex' : 'none';
+    if (typeof syncTermo360ButtonVisibility === 'function') {
+      syncTermo360ButtonVisibility();
     }
   };
 
@@ -6237,7 +6793,29 @@ function escapeHtml(str) {
             ctx.lineWidth = 0;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(item.text || '', 0, 0);
+            const str = item.text || '';
+            if (item.arcPosition === 'top' || item.arcPosition === 'bottom') {
+              const isTop = item.arcPosition === 'top';
+              const R = Math.max(str.length * fSize * 0.45, 95);
+              const angleSpan = (str.length * fSize * 0.58) / R;
+              const startAng = (isTop ? -Math.PI / 2 : Math.PI / 2) - angleSpan / 2;
+              for (let ci = 0; ci < str.length; ci++) {
+                const char = str[ci];
+                const charAng = startAng + ((ci + 0.5) / str.length) * angleSpan;
+                ctx.save();
+                if (isTop) {
+                  ctx.translate(Math.cos(charAng) * R, Math.sin(charAng) * R + R);
+                  ctx.rotate(charAng + Math.PI / 2);
+                } else {
+                  ctx.translate(Math.cos(charAng) * R, Math.sin(charAng) * R - R);
+                  ctx.rotate(charAng - Math.PI / 2);
+                }
+                ctx.fillText(char, 0, 0);
+                ctx.restore();
+              }
+            } else {
+              ctx.fillText(str, 0, 0);
+            }
           } else if (item.type === 'icon') {
             const imgEl = getCachedImage(item.fileBlack || item.file);
             if (imgEl && imgEl.complete) {
