@@ -12,8 +12,10 @@ create table if not exists public.store_state (
   updated_at bigint not null default 0
 );
 
--- Activar Row Level Security (el backend/Vercel accede con SUPABASE_SERVICE_ROLE_KEY)
+-- Activar Row Level Security y otorgar permisos al rol service_role (servidor Vercel)
 alter table public.store_state enable row level security;
+grant usage on schema public to service_role;
+grant all privileges on table public.store_state to service_role;
 
 -- Insertar registro base si no existe
 insert into public.store_state (id, data, version, updated_at)
