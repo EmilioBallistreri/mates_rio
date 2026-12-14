@@ -1978,18 +1978,42 @@
             </div>
 
             <div class="admin-form-group">
+              <label class="admin-form-label" for="cust-tpl-category">
+                Categoría de Plantilla <span style="color: var(--admin-danger);">*</span>
+              </label>
+              <select id="cust-tpl-category" class="admin-select modal-input" onchange="onCustomizerTemplateCatChange()" required>
+                <option value="deportes">Fútbol & Deportes</option>
+                <option value="criollos">Criollos & Tradición</option>
+                <option value="religion">Religión & Fe</option>
+                <option value="regalos">Regalos & Dedicatorias</option>
+                <option value="fauna">Fauna & Naturaleza</option>
+                <option value="corporativo">Empresas & Institucional</option>
+                <option value="__new__">+ Crear nueva categoría...</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-form-group" id="cust-tpl-new-cat-wrap" style="display: none; margin-bottom: 14px;">
+            <label class="admin-form-label" for="cust-tpl-new-cat-name">
+              Nombre de la Nueva Categoría <span style="color: var(--admin-danger);">*</span>
+            </label>
+            <input type="text" id="cust-tpl-new-cat-name" class="admin-input modal-input" placeholder="Ej: Día del Padre, Universidades, Mascotas..." />
+          </div>
+
+          <div class="admin-form-grid-2" style="margin-bottom: 18px;">
+            <div class="admin-form-group">
               <label class="admin-form-label" for="cust-tpl-name">
                 Nombre de la Plantilla <span style="color: var(--admin-danger);">*</span>
               </label>
               <input type="text" id="cust-tpl-name" class="admin-input modal-input" placeholder="Ej: 3 Estrellas AFA & Escarapela" required />
             </div>
-          </div>
 
-          <div class="admin-form-group" style="margin-bottom: 18px;">
-            <label class="admin-form-label" for="cust-tpl-subtitle">
-              Subtítulo / Descripción Breve <small style="color: var(--admin-text-muted);">(Visible bajo el título)</small>
-            </label>
-            <input type="text" id="cust-tpl-subtitle" class="admin-input modal-input" placeholder="Ej: Virola con arcos y texto superior personalizado" />
+            <div class="admin-form-group">
+              <label class="admin-form-label" for="cust-tpl-subtitle">
+                Subtítulo / Descripción Breve <small style="color: var(--admin-text-muted);">(Visible bajo el título)</small>
+              </label>
+              <input type="text" id="cust-tpl-subtitle" class="admin-input modal-input" placeholder="Ej: Virola con arcos y texto superior personalizado" />
+            </div>
           </div>
 
           <!-- Carga Directa desde el Dispositivo (Imagen o Archivo JPG / PNG) -->

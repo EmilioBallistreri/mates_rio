@@ -18672,3 +18672,793 @@ body.theme-inverted .prod-select-card.active .prod-card-check {
     font-size: 0.65rem !important;
   }
 }
+
+
+/* ==========================================================================
+   FLUJO GUIADO DE PERSONALIZACIÓN:
+   PRODUCTO -> MODALIDAD -> CATEGORÍAS DE PLANTILLAS -> GALERÍA -> ESTUDIO
+   ========================================================================== */
+
+/* Ocultar barra fija inferior móvil fuera del editor */
+body.page-customizer:not(.studio-in-editor) .mobile-sticky-action-bar {
+  display: none !important;
+}
+
+/* 1. Stepper superior de navegación por pasos */
+.studio-flow-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 auto 28px;
+  padding: 10px 16px;
+  background: #ffffff;
+  border: 1.5px solid #e4e4e7;
+  border-radius: 999px;
+  max-width: fit-content;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.flow-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #71717a;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.flow-step-pill:hover {
+  background: #f4f4f5;
+  color: #09090b;
+}
+
+.flow-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e4e4e7;
+  color: #52525b;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.flow-step-pill.active {
+  background: #09090b;
+  color: #ffffff;
+}
+
+.flow-step-pill.active .flow-step-num {
+  background: #ffffff;
+  color: #09090b;
+}
+
+.flow-step-pill.completed {
+  color: #09090b;
+}
+
+.flow-step-pill.completed .flow-step-num {
+  background: #09090b;
+  color: #ffffff;
+}
+
+.flow-step-sep {
+  color: #a1a1aa;
+  font-size: 0.68rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 2. Contenedor y encabezados de cada paso */
+.studio-flow-section {
+  animation: studioFlowFadeIn 0.26s ease;
+  margin-bottom: 28px;
+}
+
+@keyframes studioFlowFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.flow-section-header {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 24px;
+}
+
+.flow-section-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+  font-weight: 800;
+  color: #09090b !important;
+  margin: 0 0 8px;
+  letter-spacing: -0.01em;
+}
+
+.flow-section-desc {
+  font-size: 0.94rem;
+  color: #52525b !important;
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* Topbar de navegación atrás + píldora de contexto */
+.flow-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.flow-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #d4d4d8;
+  color: #09090b;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.flow-back-btn:hover {
+  background: #09090b;
+  border-color: #09090b;
+  color: #ffffff;
+}
+
+.flow-back-btn:hover i {
+  color: #ffffff;
+}
+
+.flow-back-btn-compact {
+  padding: 7px 13px;
+  font-size: 0.8rem;
+}
+
+.flow-selected-product-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #e4e4e7;
+  color: #18181b;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.flow-selected-product-pill i {
+  color: #09090b;
+}
+
+.flow-pill-price {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  color: #09090b;
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+/* CTA sutil en tarjetas de producto (Paso 1) */
+.prod-select-card .prod-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.prod-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #09090b !important;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  border: 1px solid #d4d4d8;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.prod-select-card:hover .prod-card-cta,
+.prod-select-card.active .prod-card-cta {
+  background: #09090b;
+  color: #ffffff !important;
+  border-color: #09090b;
+}
+
+.prod-select-card:hover .prod-card-cta i,
+.prod-select-card.active .prod-card-cta i {
+  color: #ffffff !important;
+}
+
+/* 3. Paso 2: Dos tarjetas de modalidad (Personalización Propia vs Plantillas) */
+.mode-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.mode-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 16px;
+  padding: 30px 28px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1.5px solid #d4d4d8;
+  color: #09090b;
+  cursor: pointer;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.05);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.mode-choice-card:hover {
+  transform: translateY(-4px);
+  border-color: #09090b;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.11);
+}
+
+.mode-choice-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: #09090b;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+  transition: transform 0.22s ease;
+}
+
+.mode-choice-card:hover .mode-choice-icon {
+  transform: scale(1.06);
+}
+
+.mode-choice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  width: 100%;
+}
+
+.mode-choice-tag {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  border: 1px solid #e4e4e7;
+  color: #3f3f46;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.mode-choice-title {
+  font-family: var(--font-heading);
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: #09090b !important;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.mode-choice-desc {
+  font-size: 0.9rem;
+  color: #52525b !important;
+  margin: 0 0 8px;
+  line-height: 1.55;
+  flex: 1;
+}
+
+.mode-choice-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: #09090b;
+  color: #ffffff !important;
+  font-size: 0.85rem;
+  font-weight: 700;
+  width: fit-content;
+  transition: gap 0.2s ease, opacity 0.2s ease;
+}
+
+.mode-choice-cta i {
+  color: #ffffff !important;
+}
+
+.mode-choice-card:hover .mode-choice-cta {
+  gap: 12px;
+}
+
+/* 4. Paso 3A: Grilla de Categorías de Plantillas */
+.template-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.template-category-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1.5px solid #d4d4d8;
+  color: #09090b;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.template-category-card:hover {
+  transform: translateY(-4px);
+  border-color: #09090b;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+}
+
+.tpl-cat-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.tpl-cat-icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #f4f4f5;
+  border: 1px solid #e4e4e7;
+  color: #09090b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.template-category-card:hover .tpl-cat-icon-box {
+  background: #09090b;
+  color: #ffffff;
+}
+
+.template-category-card:hover .tpl-cat-icon-box i {
+  color: #ffffff;
+}
+
+.tpl-cat-count-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  border: 1px solid #e4e4e7;
+  color: #27272a;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.tpl-cat-card-body {
+  flex: 1;
+}
+
+.tpl-cat-title {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #09090b !important;
+  margin: 0 0 6px;
+}
+
+.tpl-cat-desc {
+  font-size: 0.85rem;
+  color: #52525b !important;
+  margin: 0;
+  line-height: 1.48;
+}
+
+.tpl-cat-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f0f2;
+  width: 100%;
+}
+
+.tpl-cat-sample-names {
+  font-size: 0.74rem;
+  color: #71717a;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tpl-cat-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #09090b;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 5. Paso 3B: Pills de categorías + Galería de Plantillas */
+.flow-category-pills-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.flow-cat-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #d4d4d8;
+  color: #27272a;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.flow-cat-filter-pill small {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  color: #52525b;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.flow-cat-filter-pill:hover {
+  border-color: #09090b;
+  color: #09090b;
+}
+
+.flow-cat-filter-pill.active {
+  background: #09090b;
+  border-color: #09090b;
+  color: #ffffff;
+}
+
+.flow-cat-filter-pill.active i {
+  color: #ffffff;
+}
+
+.flow-cat-filter-pill.active small {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.template-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.template-gallery-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1.5px solid #d4d4d8;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.template-gallery-card:hover {
+  transform: translateY(-4px);
+  border-color: #09090b;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.11);
+}
+
+.tpl-gallery-preview {
+  position: relative;
+  height: 215px;
+  background: #faf8f5;
+  border-bottom: 1px solid #e4e4e7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.tpl-mini-svg {
+  width: 100%;
+  height: 100%;
+  max-width: 185px;
+  max-height: 185px;
+  display: block;
+}
+
+.tpl-gallery-editable-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #d4d4d8;
+  color: #09090b;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.tpl-gallery-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.tpl-gallery-title {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #09090b !important;
+  margin: 0 0 4px;
+}
+
+.tpl-gallery-sub {
+  font-size: 0.82rem;
+  color: #52525b !important;
+  margin: 0 0 10px;
+  line-height: 1.4;
+}
+
+.tpl-gallery-meta {
+  font-size: 0.75rem;
+  color: #71717a;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.tpl-gallery-use-btn {
+  margin-top: auto;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #09090b;
+  color: #ffffff;
+  border: 1.5px solid #09090b;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.tpl-gallery-use-btn i {
+  color: #ffffff;
+}
+
+.template-gallery-card:hover .tpl-gallery-use-btn {
+  opacity: 0.92;
+}
+
+.flow-empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 20px;
+  background: #ffffff;
+  border: 1.5px dashed #d4d4d8;
+  border-radius: 16px;
+  color: #52525b;
+}
+
+.flow-empty-state i {
+  font-size: 2.2rem;
+  color: #09090b;
+  margin-bottom: 12px;
+}
+
+/* 6. Barra de contexto superior dentro del Estudio (Paso 4) */
+.studio-editor-context-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 1.5px solid #d4d4d8;
+  border-radius: 14px;
+}
+
+.editor-context-left,
+.editor-context-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.editor-product-switcher {
+  display: inline-flex;
+  align-items: center;
+  background: #f4f4f5;
+  border: 1px solid #d4d4d8;
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.editor-prod-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #52525b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.editor-prod-pill:hover {
+  color: #09090b;
+}
+
+.editor-prod-pill.active {
+  background: #09090b;
+  color: #ffffff;
+}
+
+.editor-active-template-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  border: 1px solid #d4d4d8;
+  color: #09090b;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.editor-explore-tpl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #09090b;
+  color: #09090b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.editor-explore-tpl-btn:hover {
+  background: #09090b;
+  color: #ffffff;
+}
+
+.editor-explore-tpl-btn:hover i {
+  color: #ffffff;
+}
+
+/* 7. Responsive para tablet y celular */
+@media (max-width: 960px) {
+  .template-categories-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .studio-flow-stepper {
+    border-radius: 14px;
+    padding: 8px 10px;
+    gap: 4px;
+    max-width: 100%;
+  }
+
+  .flow-step-pill {
+    padding: 6px 9px;
+    font-size: 0.74rem;
+    gap: 5px;
+  }
+
+  .flow-step-num {
+    width: 19px;
+    height: 19px;
+    font-size: 0.66rem;
+  }
+
+  .mode-choice-grid,
+  .template-categories-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .mode-choice-card {
+    padding: 22px 20px;
+  }
+
+  .flow-topbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .flow-back-btn,
+  .flow-selected-product-pill {
+    justify-content: center;
+  }
+
+  .studio-editor-context-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .editor-context-left,
+  .editor-context-right {
+    justify-content: space-between;
+  }
+}

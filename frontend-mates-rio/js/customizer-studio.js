@@ -58,6 +58,11 @@ const studio = {
   activeProduct: 'mate', // 'mate' | 'termo' | 'caja'
   activeRibbonTab: 'text', // 'product' | 'text' | 'icons' | 'upload' | 'lines' | 'finish'
   viewMode: '2d', // '2d' | '360'
+  flowStep: 'product', // 'product' | 'mode' | 'template-categories' | 'template-gallery' | 'editor'
+  flowMode: null, // null | 'custom' | 'templates'
+  selectedTemplateCategory: null,
+  activeTemplateId: null,
+  activeTemplateName: null,
   rotation360: 0,
   isAutoRotating: false,
   autoRotateTimer: null,
@@ -307,6 +312,20 @@ function initStudioEngine() {
   renderTextLayersUI();
   updateStageBadge();
   updatePriceDisplay();
+
+  // 6. Inicializar flujo guiado (Producto -> Modalidad -> Plantillas / Estudio)
+  const modeFromUrl = urlParams.get('mode');
+  if (modeFromUrl === 'editor' || modeFromUrl === 'custom') {
+    studio.flowMode = 'custom';
+    goToStudioFlowStep('editor', { skipScroll: true });
+  } else if (modeFromUrl === 'templates') {
+    studio.flowMode = 'templates';
+    goToStudioFlowStep('template-categories', { skipScroll: true });
+  } else if (prodFromUrl || mateFromUrl) {
+    goToStudioFlowStep('mode', { skipScroll: true });
+  } else {
+    goToStudioFlowStep('product', { skipScroll: true });
+  }
 }
 
 // ==========================================================================
@@ -455,6 +474,13 @@ function renderProductSelectorCardsUI() {
     const p = card.getAttribute('data-product');
     card.classList.toggle('active', p === studio.activeProduct);
   });
+  document.querySelectorAll('.editor-prod-pill').forEach(pill => {
+    const p = pill.getAttribute('data-editor-prod');
+    pill.classList.toggle('active', p === studio.activeProduct);
+  });
+  if (typeof updateEditorContextBar === 'function') {
+    updateEditorContextBar();
+  }
 }
 
 function renderModelsDropdown() {
@@ -835,66 +861,595 @@ function renderRibbonQuickDesigns(catKey) {
 }
 
 // ==========================================================================
-// SISTEMA DE PLANTILLAS PREDISEÑADAS EXCLUSIVAS POR PRODUCTO (MATE, TERMO, CAJA)
+// CATEGORÍAS DE PLANTILLAS & SISTEMA DE PLANTILLAS EDITABLES POR PRODUCTO
 // ==========================================================================
+const DEFAULT_TEMPLATE_CATEGORIES = {
+  deportes: {
+    id: 'deportes',
+    name: 'Fútbol & Deportes',
+    icon: 'fa-futbol',
+    description: 'Escudos clásicos, campeones del mundo y pasión futbolera argentina.'
+  },
+  criollos: {
+    id: 'criollos',
+    name: 'Criollos & Tradición',
+    icon: 'fa-sun',
+    description: 'Guarda pampa, Sol de Mayo, caballos criollos y tradición matera.'
+  },
+  religion: {
+    id: 'religion',
+    name: 'Religión & Fe',
+    icon: 'fa-cross',
+    description: 'Diseños devocionales, Papa León XIV, cruces y mensajes de fe.'
+  },
+  regalos: {
+    id: 'regalos',
+    name: 'Regalos & Dedicatorias',
+    icon: 'fa-gift',
+    description: 'Frases especiales, aniversarios, familia, amistad e iniciales.'
+  },
+  fauna: {
+    id: 'fauna',
+    name: 'Fauna & Naturaleza',
+    icon: 'fa-feather',
+    description: 'Carpincho matero, cóndor andino, hornero y fauna autóctona.'
+  },
+  corporativo: {
+    id: 'corporativo',
+    name: 'Empresas & Institucional',
+    icon: 'fa-building',
+    description: 'Diseños sobrios para marcas, estudios, profesiones y regalos empresariales.'
+  }
+};
+
+const TEMPLATE_CATEGORIES = JSON.parse(JSON.stringify(DEFAULT_TEMPLATE_CATEGORIES));
+
+function buildEditableTemplateItems(prodKey, specs) {
+  const { cx, cy, rRing } = STUDIO_CONFIG;
+  const ts = Date.now();
+  return (specs || []).map((spec, idx) => {
+    const id = `tpl_${spec.type}_${ts}_${idx}_${Math.floor(Math.random() * 1000)}`;
+    if (spec.type === 'text') {
+      if (prodKey === 'mate') {
+        const arcPos = spec.arcPosition || (spec.location === 'bottom' ? 'bottom' : 'top');
+        const angle = spec.angle !== undefined ? spec.angle : (arcPos === 'bottom' ? 90 : 270);
+        const radius = spec.radius || rRing;
+        const rad = (angle * Math.PI) / 180;
+        return {
+          id,
+          type: 'text',
+          text: spec.text || 'MATES RÍO',
+          font: spec.font || 'Cinzel',
+          fontSize: spec.fontSize || 20,
+          arcPosition: arcPos,
+          angle,
+          radius,
+          rotation: spec.rotation || 0,
+          scale: spec.scale || 1.0,
+          x: cx + radius * Math.cos(rad),
+          y: cy + radius * Math.sin(rad)
+        };
+      }
+      return {
+        id,
+        type: 'text',
+        text: spec.text || 'MATES RÍO',
+        font: spec.font || 'Cinzel',
+        fontSize: spec.fontSize || 20,
+        arcPosition: 'straight',
+        angle: 0,
+        radius: rRing,
+        rotation: spec.rotation || 0,
+        scale: spec.scale || 1.0,
+        x: spec.x !== undefined ? spec.x : cx,
+        y: spec.y !== undefined ? spec.y : (165 + idx * 46)
+      };
+    } else {
+      // Icon / graphic
+      const file = spec.file || 'assets/images/designs/soldemayo.svg';
+      if (prodKey === 'mate') {
+        const angle = spec.angle !== undefined ? spec.angle : 90;
+        const radius = spec.radius !== undefined ? spec.radius : rRing;
+        const rad = (angle * Math.PI) / 180;
+        return {
+          id,
+          type: 'icon',
+          graphicId: spec.graphicId || 'icon_tpl',
+          name: spec.name || 'Grabado',
+          file,
+          fileBlack: spec.fileBlack || file,
+          fileWhite: spec.fileWhite || file,
+          angle,
+          radius,
+          rotation: spec.rotation || 0,
+          scale: spec.scale || 1.1,
+          x: spec.x !== undefined ? spec.x : (cx + radius * Math.cos(rad)),
+          y: spec.y !== undefined ? spec.y : (cy + radius * Math.sin(rad))
+        };
+      }
+      return {
+        id,
+        type: 'icon',
+        graphicId: spec.graphicId || 'icon_tpl',
+        name: spec.name || 'Grabado',
+        file,
+        fileBlack: spec.fileBlack || file,
+        fileWhite: spec.fileWhite || file,
+        angle: 0,
+        radius: rRing,
+        rotation: spec.rotation || 0,
+        scale: spec.scale || 1.25,
+        x: spec.x !== undefined ? spec.x : cx,
+        y: spec.y !== undefined ? spec.y : 250
+      };
+    }
+  });
+}
+
+function applyStructuredTemplate(prodKey, tpl) {
+  if (!tpl) return;
+  const targetProduct = prodKey || tpl.product || 'mate';
+  if (studio.activeProduct !== targetProduct) {
+    studio.activeProduct = targetProduct;
+    const prodDef = PRODUCTS_CATALOG[targetProduct];
+    if (prodDef) studio.selectedMateId = prodDef.defaultModel;
+    renderProductSelectorCardsUI();
+    renderModelsDropdown();
+    updateStageBadge();
+    updatePriceDisplay();
+    if (typeof syncCurvatureControlsVisibility === 'function') syncCurvatureControlsVisibility();
+  }
+
+  if (typeof saveStudioHistoryState === 'function') {
+    saveStudioHistoryState();
+  }
+
+  if (targetProduct === 'mate') {
+    studio.circularLines = tpl.circularLines || 'no';
+    document.querySelectorAll('.lines-pill-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-lines') === studio.circularLines);
+    });
+  }
+
+  studio.items = buildEditableTemplateItems(targetProduct, tpl.items || []);
+  studio.activeItemId = studio.items.length > 0 ? studio.items[0].id : null;
+  studio.activeTemplateId = tpl.id;
+  studio.activeTemplateName = tpl.name;
+
+  renderVirolaCanvas();
+  if (typeof renderTextLayersUI === 'function') renderTextLayersUI();
+  if (typeof updateActiveItemFloatingBar === 'function') updateActiveItemFloatingBar();
+  if (typeof updatePriceDisplay === 'function') updatePriceDisplay();
+  if (typeof updateEditorContextBar === 'function') updateEditorContextBar();
+  if (studio.viewMode === '360' && typeof render360Canvas === 'function') render360Canvas();
+
+  showNotificationToast(`Plantilla "${tpl.name}" cargada. Podés editar textos, íconos y posiciones libremente.`, 'fa-check');
+}
+
 const PRODUCT_TEMPLATES = {
   mate: [
+    // --- RELIGIÓN & FE ---
     {
       id: 'tpl_papa_leon_xiv',
       templateId: 'tpl_papa_leon_xiv',
+      category: 'religion',
       name: 'Papa León XIV',
-      subtitle: 'Virola con Arcos & Cruz',
+      subtitle: 'Virola con Arcos, Cruz & Símbolos',
       file: 'assets/images/designs/papa_leon/thumb_papa_leon.png',
+      useImagePreview: true,
+      itemsCountHint: 'Diseño completo editable',
       apply: () => applyVirolaPresetTemplate('tpl_papa_leon_xiv')
     },
     {
-      id: 'tpl_guarda_pampa',
-      name: 'Guarda Pampa Tradicional',
-      subtitle: 'Guarda Criolla Perimetral',
-      file: 'assets/images/designs/criollos/sol_mayo.svg',
-      apply: () => applyVirolaGuardaPampaTemplate()
+      id: 'tpl_mate_fe_cruz',
+      category: 'religion',
+      name: 'Fe & Bendición',
+      subtitle: 'Cruz Criolla & Dedicatoria',
+      file: 'assets/images/designs/cruz.svg',
+      circularLines: 'simple',
+      items: [
+        { type: 'text', text: 'DIOS TE BENDIGA', font: 'Cinzel', fontSize: 19, arcPosition: 'top', angle: 270 },
+        { type: 'text', text: 'FE & ESPERANZA', font: 'Cormorant Garamond', fontSize: 16, arcPosition: 'bottom', angle: 90 },
+        { type: 'icon', graphicId: 'cruz', name: 'Cruz Criolla', file: 'assets/images/designs/cruz.svg', angle: 0, scale: 0.95 },
+        { type: 'icon', graphicId: 'cruz', name: 'Cruz Criolla', file: 'assets/images/designs/cruz.svg', angle: 180, scale: 0.95 }
+      ]
     },
+    // --- FÚTBOL & DEPORTES ---
     {
       id: 'tpl_campeones_mundo',
+      category: 'deportes',
       name: '3 Estrellas AFA',
       subtitle: 'Campeones del Mundo',
-      file: 'assets/images/designs/deportes/escudo_afa.svg',
-      apply: () => applyVirolaCampeonesTemplate()
-    }
-  ],
-  caja: [
-    {
-      id: 'tpl_caja_mates_rio',
-      name: 'Tapa Mates Río',
-      subtitle: 'Plantilla de Caja Vertical',
-      file: 'assets/images/designs/criollos/guarda_lineal.svg',
-      apply: () => applyCajaMatesRioTemplate()
+      file: 'assets/images/designs/afa.svg',
+      circularLines: 'doble',
+      items: [
+        { type: 'text', text: 'CAMPEONES DEL MUNDO', font: 'Cinzel', fontSize: 19, arcPosition: 'top', angle: 270 },
+        { type: 'icon', graphicId: 'afa', name: 'AFA 3 Estrellas', file: 'assets/images/designs/afa.svg', angle: 90, scale: 1.15 }
+      ]
     },
     {
-      id: 'tpl_caja_dedicatoria',
-      name: 'Dedicatoria & Escudo',
-      subtitle: 'Grabado Láser en Madera',
-      file: 'assets/images/designs/criollos/escudo_nacional.svg',
-      apply: () => applyCajaDedicatoriaTemplate()
+      id: 'tpl_mate_boca',
+      category: 'deportes',
+      name: 'Pasión Xeneize',
+      subtitle: 'Escudo Boca Juniors + Nombre',
+      file: 'assets/images/designs/boca.svg',
+      circularLines: 'simple',
+      items: [
+        { type: 'text', text: 'TU NOMBRE AQUÍ', font: 'Oswald', fontSize: 20, arcPosition: 'top', angle: 270 },
+        { type: 'icon', graphicId: 'boca', name: 'Boca Juniors', file: 'assets/images/designs/boca.svg', angle: 90, scale: 1.15 }
+      ]
+    },
+    {
+      id: 'tpl_mate_river',
+      category: 'deportes',
+      name: 'El Más Grande',
+      subtitle: 'Escudo River Plate + Nombre',
+      file: 'assets/images/designs/river.svg',
+      circularLines: 'simple',
+      items: [
+        { type: 'text', text: 'TU NOMBRE AQUÍ', font: 'Cinzel', fontSize: 20, arcPosition: 'top', angle: 270 },
+        { type: 'icon', graphicId: 'river', name: 'River Plate', file: 'assets/images/designs/river.svg', angle: 90, scale: 1.15 }
+      ]
+    },
+    {
+      id: 'tpl_mate_cordoba_talleres',
+      category: 'deportes',
+      name: 'Talleres de Córdoba',
+      subtitle: 'Escudo Albiazul + Dedicatoria',
+      file: 'assets/images/designs/talleres.svg',
+      circularLines: 'simple',
+      items: [
+        { type: 'text', text: 'TALLERES DE CÓRDOBA', font: 'Oswald', fontSize: 19, arcPosition: 'top', angle: 270 },
+        { type: 'icon', graphicId: 'talleres', name: 'Talleres de Córdoba', file: 'assets/images/designs/talleres.svg', angle: 90, scale: 1.15 }
+      ]
+    },
+    {
+      id: 'tpl_mate_cordoba_belgrano',
+      category: 'deportes',
+      name: 'Belgrano Pirata',
+      subtitle: 'Escudo Belgrano + Nombre',
+      file: 'assets/images/designs/belgrano.svg',
+      circularLines: 'simple',
+      items: [
+        { type: 'text', text: 'BELGRANO DE CÓRDOBA', font: 'Oswald', fontSize: 19, arcPosition: 'top', angle: 270 },
+        { type: 'icon', graphicId: 'belgrano', name: 'Belgrano de Córdoba', file: 'assets/images/designs/belgrano.svg', angle: 90, scale: 1.15 }
+      ]
+    },
+    // --- CRIOLLOS & TRADICIÓN ---
+    {
+      id: 'tpl_guarda_pampa',
+      category: 'criollos',
+      name: 'Guarda Pampa Tradicional',
+      subtitle: 'Tradición & Sol de Mayo',
+      file: 'assets/images/designs/soldemayo.svg',
+      circularLines: 'doble',
+      items: [
+        { type: 'text', text: 'TRADICIÓN & COSTUMBRES', font: 'Cinzel', fontSize: 18, arcPosition: 'top', angle: 270 },
+        { type: 'icon', graphicId: 'soldemayo', name: 'Sol de Mayo', file: 'assets/images/designs/soldemayo.svg', angle: 90, scale: 1.1 }
+      ]
+    },
+    {
+      id: 'tpl_mate_caballo_criollo',
+      category: 'criollos',
+      name: 'Estirpe Criolla',
+      subtitle: 'Caballo Criollo & Nombre',
+      file: 'assets/images/designs/caballo.svg',
+      circularLines: 'simple',
+      items: [
+        { type: 'text', text: 'ESTIRPE CRIOLLA', font: 'Playfair Display', fontSize: 19, arcPosition: 'top', angle: 270 },
+        { type: 'icon', graphicId: 'caballo', name: 'Caballo Criollo', file: 'assets/images/designs/caballo.svg', angle: 90, scale: 1.15 },
+        { type: 'icon', graphicId: 'guardapampa', name: 'Guarda Pampa', file: 'assets/images/designs/guardapampa.svg', angle: 0, scale: 0.85 },
+        { type: 'icon', graphicId: 'guardapampa', name: 'Guarda Pampa', file: 'assets/images/designs/guardapampa.svg', angle: 180, scale: 0.85 }
+      ]
+    },
+    {
+      id: 'tpl_mate_malvinas',
+      category: 'criollos',
+      name: 'Malvinas Argentinas',
+      subtitle: 'Silueta Malvinas & Escarapela',
+      file: 'assets/images/designs/malvinas.svg',
+      circularLines: 'doble',
+      items: [
+        { type: 'text', text: 'MALVINAS ARGENTINAS', font: 'Cinzel', fontSize: 18, arcPosition: 'top', angle: 270 },
+        { type: 'icon', graphicId: 'malvinas', name: 'Islas Malvinas', file: 'assets/images/designs/malvinas.svg', angle: 90, scale: 1.15 }
+      ]
+    },
+    // --- REGALOS & DEDICATORIAS ---
+    {
+      id: 'tpl_mate_pareja_infinito',
+      category: 'regalos',
+      name: 'Nombres & Fecha Especial',
+      subtitle: 'Ideal Aniversario o Parejas',
+      file: 'assets/images/designs/infinito.svg',
+      circularLines: 'simple',
+      items: [
+        { type: 'text', text: 'SOFÍA & MARTÍN', font: 'Great Vibes', fontSize: 25, arcPosition: 'top', angle: 270 },
+        { type: 'text', text: '14 • 02 • 2026', font: 'Montserrat', fontSize: 15, arcPosition: 'bottom', angle: 90 },
+        { type: 'icon', graphicId: 'infinito', name: 'Infinito Eterno', file: 'assets/images/designs/infinito.svg', angle: 0, scale: 0.85 },
+        { type: 'icon', graphicId: 'corazon', name: 'Corazón', file: 'assets/images/designs/corazon.svg', angle: 180, scale: 0.85 }
+      ]
+    },
+    {
+      id: 'tpl_mate_familia_laurel',
+      category: 'regalos',
+      name: 'Regalo con Laureles',
+      subtitle: 'Nombre + Corona de Laureles',
+      file: 'assets/images/designs/laurel.svg',
+      circularLines: 'doble',
+      items: [
+        { type: 'text', text: 'PARA EL MEJOR PAPÁ', font: 'Cinzel', fontSize: 18, arcPosition: 'top', angle: 270 },
+        { type: 'icon', graphicId: 'laurel', name: 'Corona de Laureles', file: 'assets/images/designs/laurel.svg', angle: 90, scale: 1.15 }
+      ]
+    },
+    // --- FAUNA & NATURALEZA ---
+    {
+      id: 'tpl_mate_carpincho',
+      category: 'fauna',
+      name: 'Carpincho Matero',
+      subtitle: 'Fauna del Litoral & Frase',
+      file: 'assets/images/designs/carpincho.svg',
+      circularLines: 'simple',
+      items: [
+        { type: 'text', text: 'SIEMPRE UN BUEN MATE', font: 'Outfit', fontSize: 18, arcPosition: 'top', angle: 270 },
+        { type: 'icon', graphicId: 'carpincho', name: 'Carpincho', file: 'assets/images/designs/carpincho.svg', angle: 90, scale: 1.2 }
+      ]
+    },
+    {
+      id: 'tpl_mate_condor',
+      category: 'fauna',
+      name: 'Cóndor de las Sierras',
+      subtitle: 'Cóndor Andino & Libertad',
+      file: 'assets/images/designs/condor.svg',
+      circularLines: 'simple',
+      items: [
+        { type: 'text', text: 'SIERRAS DE CÓRDOBA', font: 'Cinzel', fontSize: 19, arcPosition: 'top', angle: 270 },
+        { type: 'icon', graphicId: 'condor', name: 'Cóndor Andino', file: 'assets/images/designs/condor.svg', angle: 90, scale: 1.2 }
+      ]
+    },
+    // --- EMPRESAS & INSTITUCIONAL ---
+    {
+      id: 'tpl_mate_corporativo_corona',
+      category: 'corporativo',
+      name: 'Estudio & Profesión',
+      subtitle: 'Sobrio con Corona Imperial',
+      file: 'assets/images/designs/corona.svg',
+      circularLines: 'doble',
+      items: [
+        { type: 'text', text: 'TU EMPRESA / ESTUDIO', font: 'Montserrat', fontSize: 17, arcPosition: 'top', angle: 270 },
+        { type: 'text', text: 'EDICIÓN EXCLUSIVA', font: 'Cinzel', fontSize: 14, arcPosition: 'bottom', angle: 90 },
+        { type: 'icon', graphicId: 'corona', name: 'Corona Imperial', file: 'assets/images/designs/corona.svg', angle: 0, scale: 0.85 },
+        { type: 'icon', graphicId: 'corona', name: 'Corona Imperial', file: 'assets/images/designs/corona.svg', angle: 180, scale: 0.85 }
+      ]
     }
   ],
+
   termo: [
+    // --- FÚTBOL & DEPORTES ---
+    {
+      id: 'tpl_termo_afa',
+      category: 'deportes',
+      name: 'Campeones 3 Estrellas',
+      subtitle: 'Escudo AFA + Nombre en Acero',
+      file: 'assets/images/designs/afa.svg',
+      items: [
+        { type: 'icon', graphicId: 'afa', name: 'AFA 3 Estrellas', file: 'assets/images/designs/afa.svg', x: 250, y: 195, scale: 1.35 },
+        { type: 'text', text: 'CAMPEONES DEL MUNDO', font: 'Cinzel', fontSize: 14, x: 250, y: 280 },
+        { type: 'text', text: 'TU NOMBRE', font: 'Montserrat', fontSize: 13, x: 250, y: 315 }
+      ]
+    },
+    {
+      id: 'tpl_termo_boca',
+      category: 'deportes',
+      name: 'Termo Boca Juniors',
+      subtitle: 'Escudo + Nombre Vertical',
+      file: 'assets/images/designs/boca.svg',
+      items: [
+        { type: 'icon', graphicId: 'boca', name: 'Boca Juniors', file: 'assets/images/designs/boca.svg', x: 250, y: 205, scale: 1.35 },
+        { type: 'text', text: 'TU NOMBRE', font: 'Oswald', fontSize: 18, x: 250, y: 295 }
+      ]
+    },
+    {
+      id: 'tpl_termo_river',
+      category: 'deportes',
+      name: 'Termo River Plate',
+      subtitle: 'Escudo + Nombre Vertical',
+      file: 'assets/images/designs/river.svg',
+      items: [
+        { type: 'icon', graphicId: 'river', name: 'River Plate', file: 'assets/images/designs/river.svg', x: 250, y: 205, scale: 1.35 },
+        { type: 'text', text: 'TU NOMBRE', font: 'Cinzel', fontSize: 17, x: 250, y: 295 }
+      ]
+    },
+    // --- CRIOLLOS & TRADICIÓN ---
     {
       id: 'tpl_termo_franja',
+      category: 'criollos',
       name: 'Franja Gaucha 360°',
-      subtitle: 'Plantilla de Termo 1L',
-      file: 'assets/images/designs/criollos/guarda_pampa.svg',
-      apply: () => applyTermoFranjaTemplate()
+      subtitle: 'Sol de Mayo & Guarda Criolla',
+      file: 'assets/images/designs/guardapampa.svg',
+      items: [
+        { type: 'text', text: 'RÍO CEBALLOS', font: 'Cinzel', fontSize: 17, x: 250, y: 165 },
+        { type: 'icon', graphicId: 'soldemayo', name: 'Sol de Mayo', file: 'assets/images/designs/soldemayo.svg', x: 250, y: 245, scale: 1.3 },
+        { type: 'icon', graphicId: 'guardapampa', name: 'Guarda Pampa', file: 'assets/images/designs/guardapampa.svg', x: 250, y: 330, scale: 1.15 }
+      ]
     },
     {
       id: 'tpl_termo_escudo',
-      name: 'Escudo Nacional Argentino',
-      subtitle: 'Grabado sobre Acero Inox',
-      file: 'assets/images/designs/criollos/escudo_nacional.svg',
-      apply: () => applyTermoEscudoTemplate()
+      category: 'criollos',
+      name: 'Argentina & Malvinas',
+      subtitle: 'Grabado Patrio sobre Acero',
+      file: 'assets/images/designs/malvinas.svg',
+      items: [
+        { type: 'icon', graphicId: 'malvinas', name: 'Islas Malvinas', file: 'assets/images/designs/malvinas.svg', x: 250, y: 210, scale: 1.35 },
+        { type: 'text', text: 'ARGENTINA', font: 'Cinzel', fontSize: 16, x: 250, y: 295 }
+      ]
+    },
+    // --- RELIGIÓN & FE ---
+    {
+      id: 'tpl_termo_fe',
+      category: 'religion',
+      name: 'Cruz & Fe',
+      subtitle: 'Minimalista con Cruz Criolla',
+      file: 'assets/images/designs/cruz.svg',
+      items: [
+        { type: 'icon', graphicId: 'cruz', name: 'Cruz Criolla', file: 'assets/images/designs/cruz.svg', x: 250, y: 195, scale: 1.3 },
+        { type: 'text', text: 'FE & GRATITUD', font: 'Cinzel', fontSize: 15, x: 250, y: 285 },
+        { type: 'text', text: 'TU NOMBRE', font: 'Cormorant Garamond', fontSize: 16, x: 250, y: 320 }
+      ]
+    },
+    // --- REGALOS & DEDICATORIAS ---
+    {
+      id: 'tpl_termo_dedicatoria',
+      category: 'regalos',
+      name: 'Iniciales & Corazón',
+      subtitle: 'Regalo Personalizado',
+      file: 'assets/images/designs/corazon.svg',
+      items: [
+        { type: 'text', text: 'SOFÍA & MARTÍN', font: 'Dancing Script', fontSize: 20, x: 250, y: 185 },
+        { type: 'icon', graphicId: 'corazon', name: 'Corazón', file: 'assets/images/designs/corazon.svg', x: 250, y: 255, scale: 1.15 },
+        { type: 'text', text: '2026', font: 'Cinzel', fontSize: 15, x: 250, y: 320 }
+      ]
+    },
+    // --- FAUNA & NATURALEZA ---
+    {
+      id: 'tpl_termo_carpincho',
+      category: 'fauna',
+      name: 'Carpincho & Mate',
+      subtitle: 'Diseño Autóctono Argentino',
+      file: 'assets/images/designs/carpincho.svg',
+      items: [
+        { type: 'icon', graphicId: 'carpincho', name: 'Carpincho', file: 'assets/images/designs/carpincho.svg', x: 250, y: 210, scale: 1.4 },
+        { type: 'text', text: 'MODO MATE', font: 'Outfit', fontSize: 16, x: 250, y: 300 }
+      ]
+    },
+    // --- EMPRESAS & INSTITUCIONAL ---
+    {
+      id: 'tpl_termo_corporativo',
+      category: 'corporativo',
+      name: 'Corporativo Minimalista',
+      subtitle: 'Ideal Regalo Empresarial',
+      file: 'assets/images/designs/corona.svg',
+      items: [
+        { type: 'icon', graphicId: 'corona', name: 'Corona Imperial', file: 'assets/images/designs/corona.svg', x: 250, y: 185, scale: 1.2 },
+        { type: 'text', text: 'TU MARCA', font: 'Montserrat', fontSize: 16, x: 250, y: 265 },
+        { type: 'text', text: 'EST. 2026', font: 'Cinzel', fontSize: 12, x: 250, y: 298 }
+      ]
+    }
+  ],
+
+  caja: [
+    // --- CRIOLLOS & TRADICIÓN ---
+    {
+      id: 'tpl_caja_mates_rio',
+      category: 'criollos',
+      name: 'Tapa Clásica Tradición',
+      subtitle: 'Grabado Blanco en Madera',
+      file: 'assets/images/designs/cruz.svg',
+      items: [
+        { type: 'text', text: 'MATES RÍO', font: 'Cinzel', fontSize: 25, x: 250, y: 145 },
+        { type: 'icon', graphicId: 'cruz', name: 'Cruz Criolla', file: 'assets/images/designs/cruz.svg', x: 250, y: 250, scale: 1.45 },
+        { type: 'text', text: 'INDUSTRIA ARGENTINA', font: 'Montserrat', fontSize: 13, x: 250, y: 350 }
+      ]
+    },
+    {
+      id: 'tpl_caja_sol_pampa',
+      category: 'criollos',
+      name: 'Sol de Mayo & Guarda',
+      subtitle: 'Estilo Gauchesco Premium',
+      file: 'assets/images/designs/soldemayo.svg',
+      items: [
+        { type: 'text', text: 'TRADICIÓN ARGENTINA', font: 'Cinzel', fontSize: 17, x: 250, y: 145 },
+        { type: 'icon', graphicId: 'soldemayo', name: 'Sol de Mayo', file: 'assets/images/designs/soldemayo.svg', x: 250, y: 250, scale: 1.5 },
+        { type: 'icon', graphicId: 'guardapampa', name: 'Guarda Pampa', file: 'assets/images/designs/guardapampa.svg', x: 250, y: 350, scale: 1.25 }
+      ]
+    },
+    // --- REGALOS & DEDICATORIAS ---
+    {
+      id: 'tpl_caja_dedicatoria',
+      category: 'regalos',
+      name: 'Dedicatoria & Laureles',
+      subtitle: 'Regalo Especial en Madera',
+      file: 'assets/images/designs/laurel.svg',
+      items: [
+        { type: 'text', text: 'CON TODO NUESTRO AFECTO', font: 'Cinzel', fontSize: 15, x: 250, y: 145 },
+        { type: 'icon', graphicId: 'laurel', name: 'Corona de Laureles', file: 'assets/images/designs/laurel.svg', x: 250, y: 248, scale: 1.45 },
+        { type: 'text', text: 'FAMILIA & AMIGOS • 2026', font: 'Montserrat', fontSize: 13, x: 250, y: 348 }
+      ]
+    },
+    {
+      id: 'tpl_caja_aniversario',
+      category: 'regalos',
+      name: 'Caja Aniversario / Bodas',
+      subtitle: 'Nombres Caligráficos & Infinito',
+      file: 'assets/images/designs/infinito.svg',
+      items: [
+        { type: 'text', text: 'Sofía & Martín', font: 'Great Vibes', fontSize: 30, x: 250, y: 165 },
+        { type: 'icon', graphicId: 'infinito', name: 'Infinito', file: 'assets/images/designs/infinito.svg', x: 250, y: 255, scale: 1.3 },
+        { type: 'text', text: 'PARA TODA LA VIDA', font: 'Cinzel', fontSize: 14, x: 250, y: 340 }
+      ]
+    },
+    // --- FÚTBOL & DEPORTES ---
+    {
+      id: 'tpl_caja_afa',
+      category: 'deportes',
+      name: 'Caja Campeones AFA',
+      subtitle: 'Escudo 3 Estrellas en Tapa',
+      file: 'assets/images/designs/afa.svg',
+      items: [
+        { type: 'text', text: 'CAMPEONES DEL MUNDO', font: 'Cinzel', fontSize: 16, x: 250, y: 145 },
+        { type: 'icon', graphicId: 'afa', name: 'AFA 3 Estrellas', file: 'assets/images/designs/afa.svg', x: 250, y: 255, scale: 1.55 },
+        { type: 'text', text: 'EDICIÓN ESPECIAL', font: 'Montserrat', fontSize: 13, x: 250, y: 355 }
+      ]
+    },
+    // --- RELIGIÓN & FE ---
+    {
+      id: 'tpl_caja_bendicion',
+      category: 'religion',
+      name: 'Caja Bendición & Cruz',
+      subtitle: 'Recuerdo de Fe / Comunión',
+      file: 'assets/images/designs/cruz.svg',
+      items: [
+        { type: 'text', text: 'CON FE Y GRATITUD', font: 'Cinzel', fontSize: 17, x: 250, y: 150 },
+        { type: 'icon', graphicId: 'cruz', name: 'Cruz', file: 'assets/images/designs/cruz.svg', x: 250, y: 250, scale: 1.45 },
+        { type: 'text', text: 'TU NOMBRE • 2026', font: 'Cormorant Garamond', fontSize: 18, x: 250, y: 348 }
+      ]
+    },
+    // --- FAUNA & NATURALEZA ---
+    {
+      id: 'tpl_caja_condor',
+      category: 'fauna',
+      name: 'Cóndor Andino',
+      subtitle: 'Naturaleza & Sierras',
+      file: 'assets/images/designs/condor.svg',
+      items: [
+        { type: 'icon', graphicId: 'condor', name: 'Cóndor Andino', file: 'assets/images/designs/condor.svg', x: 250, y: 215, scale: 1.6 },
+        { type: 'text', text: 'SIERRAS DE CÓRDOBA', font: 'Cinzel', fontSize: 16, x: 250, y: 335 }
+      ]
+    },
+    // --- EMPRESAS & INSTITUCIONAL ---
+    {
+      id: 'tpl_caja_corporativo',
+      category: 'corporativo',
+      name: 'Presentación Empresarial',
+      subtitle: 'Para Clientes y Ejecutivos',
+      file: 'assets/images/designs/corona.svg',
+      items: [
+        { type: 'icon', graphicId: 'corona', name: 'Corona Imperial', file: 'assets/images/designs/corona.svg', x: 250, y: 165, scale: 1.35 },
+        { type: 'text', text: 'NOMBRE DE TU EMPRESA', font: 'Cinzel', fontSize: 16, x: 250, y: 255 },
+        { type: 'text', text: 'GRACIAS POR CONFIAR', font: 'Montserrat', fontSize: 13, x: 250, y: 310 }
+      ]
     }
   ]
 };
+
+// Vincular automáticamente el método apply() a cada plantilla estructurada
+['mate', 'termo', 'caja'].forEach(prodKey => {
+  PRODUCT_TEMPLATES[prodKey].forEach(tpl => {
+    tpl.product = prodKey;
+    if (typeof tpl.apply !== 'function') {
+      tpl.apply = () => applyStructuredTemplate(prodKey, tpl);
+    }
+  });
+});
 
 // ==========================================================================
 // INTEGRACIÓN DINÁMICA DE ÍCONOS Y PLANTILLAS DEL PANEL DE ADMINISTRACIÓN
@@ -910,11 +1465,14 @@ function applyGenericCustomTemplate(tpl) {
   if (!tpl) return;
   const targetProduct = tpl.product || 'mate';
   if (studio.activeProduct !== targetProduct) {
-    if (typeof switchActiveProduct === 'function') {
-      switchActiveProduct(targetProduct);
-    } else {
-      studio.activeProduct = targetProduct;
-    }
+    studio.activeProduct = targetProduct;
+    const prodDef = PRODUCTS_CATALOG[targetProduct];
+    if (prodDef) studio.selectedMateId = prodDef.defaultModel;
+    renderProductSelectorCardsUI();
+    renderModelsDropdown();
+    updateStageBadge();
+    updatePriceDisplay();
+    if (typeof syncCurvatureControlsVisibility === 'function') syncCurvatureControlsVisibility();
   }
 
   if (typeof saveStudioHistoryState === 'function') {
@@ -929,8 +1487,9 @@ function applyGenericCustomTemplate(tpl) {
     const loc = elem.location || (idx === 0 ? 'top' : (idx === 1 ? 'bottom' : 'center'));
 
     if (elem.type === 'text') {
-      const isTop = loc === 'top' || elem.angle === 90;
-      const angle = isTop ? 90 : (loc === 'bottom' ? 270 : (elem.angle || 90));
+      const isTop = loc === 'top';
+      const angle = isTop ? 270 : (loc === 'bottom' ? 90 : (elem.angle || 270));
+      const rad = (angle * Math.PI) / 180;
       return {
         id: itemId,
         type: 'text',
@@ -940,23 +1499,23 @@ function applyGenericCustomTemplate(tpl) {
         scale: elem.scale || 1.0,
         rotation: elem.rotation || 0,
         location: loc,
-        arcPosition: isTop ? 'top' : 'bottom',
-        angle: angle,
+        arcPosition: targetProduct === 'mate' ? (isTop ? 'top' : 'bottom') : 'straight',
+        angle: targetProduct === 'mate' ? angle : 0,
         radius: elem.radius || rRing,
-        x: targetProduct === 'mate' ? cx : (elem.x || cx),
-        y: targetProduct === 'mate' ? cy : (elem.y || (isTop ? 150 : (loc === 'bottom' ? 350 : 250)))
+        x: targetProduct === 'mate' ? (cx + rRing * Math.cos(rad)) : (elem.x || cx),
+        y: targetProduct === 'mate' ? (cy + rRing * Math.sin(rad)) : (elem.y || (isTop ? 150 : (loc === 'bottom' ? 350 : 250)))
       };
     } else {
-      // Icon
-      const isTop = loc === 'top' || elem.angle === 90;
-      const isBottom = loc === 'bottom' || elem.angle === 270;
-      const angle = isTop ? 90 : (isBottom ? 270 : (elem.angle || 0));
-      const iconRadius = (loc === 'center') ? 0 : (elem.radius || rRing);
+      // Icon / Image uploaded from Admin
+      const isTop = loc === 'top';
+      const isBottom = loc === 'bottom';
+      const angle = isTop ? 270 : (isBottom ? 90 : (elem.angle !== undefined ? elem.angle : 90));
+      const iconRadius = (elem.type === 'image' && targetProduct === 'mate') ? 0 : ((loc === 'center') ? 0 : (elem.radius || rRing));
 
       let calcX = cx;
       let calcY = cy;
       if (targetProduct === 'mate') {
-        const rad = (angle - 90) * (Math.PI / 180);
+        const rad = (angle * Math.PI) / 180;
         calcX = cx + iconRadius * Math.cos(rad);
         calcY = cy + iconRadius * Math.sin(rad);
       } else {
@@ -964,16 +1523,17 @@ function applyGenericCustomTemplate(tpl) {
         calcY = elem.y || (isTop ? 180 : (isBottom ? 320 : 250));
       }
 
+      const defaultScale = elem.type === 'image' ? (targetProduct === 'mate' ? 4.2 : 2.8) : 1.15;
       return {
         id: itemId,
         type: 'icon',
         graphicId: elem.graphicId || elem.id || 'custom_icon',
-        name: elem.name || 'Grabado',
+        name: elem.name || tpl.name || 'Grabado',
         file: elem.file,
         fileBlack: elem.fileBlack || elem.file,
         fileWhite: elem.fileWhite || elem.file,
-        scale: elem.scale || 1.1,
-        angle: angle,
+        scale: elem.scale || defaultScale,
+        angle: targetProduct === 'mate' ? angle : 0,
         radius: iconRadius,
         rotation: elem.rotation || 0,
         x: calcX,
@@ -984,6 +1544,8 @@ function applyGenericCustomTemplate(tpl) {
 
   studio.items = newItems;
   studio.activeItemId = studio.items.length > 0 ? studio.items[0].id : null;
+  studio.activeTemplateId = tpl.id;
+  studio.activeTemplateName = tpl.name;
 
   renderVirolaCanvas();
   if (typeof renderTextLayersUI === 'function') renderTextLayersUI();
@@ -991,9 +1553,10 @@ function applyGenericCustomTemplate(tpl) {
   if (typeof updatePriceDisplay === 'function') updatePriceDisplay();
   if (typeof updateFloatingBarValues === 'function') updateFloatingBarValues();
   if (typeof renderRibbonHistoryControls === 'function') renderRibbonHistoryControls();
+  if (typeof updateEditorContextBar === 'function') updateEditorContextBar();
   if (studio.viewMode === '360' && typeof render360Canvas === 'function') render360Canvas();
 
-  showNotificationToast(`Plantilla "${tpl.name}" aplicada con éxito`, 'fa-check');
+  showNotificationToast(`Plantilla "${tpl.name}" aplicada. Podés editarla a tu gusto.`, 'fa-check');
 }
 
 function renderDynamicRibbonCategoryButtons() {
@@ -1076,7 +1639,14 @@ function loadDynamicCustomizerAssets() {
     }
   });
 
-  // 2. Cargar plantillas guardadas y eliminadas
+  // 2. Restaurar categorías de plantillas base + cargar plantillas guardadas y eliminadas
+  for (const k of Object.keys(TEMPLATE_CATEGORIES)) {
+    delete TEMPLATE_CATEGORIES[k];
+  }
+  for (const k of Object.keys(DEFAULT_TEMPLATE_CATEGORIES)) {
+    TEMPLATE_CATEGORIES[k] = { ...DEFAULT_TEMPLATE_CATEGORIES[k] };
+  }
+
   const deletedTemplates = (() => {
     try {
       const raw = localStorage.getItem('mates_rio_deleted_customizer_templates');
@@ -1100,12 +1670,26 @@ function loadDynamicCustomizerAssets() {
     const prod = tpl.product || 'mate';
     if (!PRODUCT_TEMPLATES[prod]) PRODUCT_TEMPLATES[prod] = [];
 
+    const catKey = (tpl.category || 'destacadas').toLowerCase().trim();
+    if (!TEMPLATE_CATEGORIES[catKey]) {
+      const displayName = tpl.categoryName || (catKey === 'destacadas' ? 'Diseños Destacados' : (catKey.charAt(0).toUpperCase() + catKey.slice(1).replace(/_/g, ' ')));
+      TEMPLATE_CATEGORIES[catKey] = {
+        id: catKey,
+        name: displayName,
+        icon: 'fa-sparkles',
+        description: 'Plantillas exclusivas agregadas desde el taller de Mates Río.'
+      };
+    }
+
     const existingIdx = PRODUCT_TEMPLATES[prod].findIndex(t => t.id === tpl.id);
     const tplObj = {
       id: tpl.id,
       name: tpl.name,
       subtitle: tpl.subtitle || 'Plantilla de Grabado',
-      file: tpl.file || 'assets/images/designs/papa_leon/thumb_papa_leon.png',
+      category: catKey,
+      categoryName: TEMPLATE_CATEGORIES[catKey].name,
+      file: tpl.file || 'assets/images/designs/soldemayo.svg',
+      useImagePreview: true,
       product: prod,
       items: tpl.items || [],
       isCustom: true,
@@ -1121,7 +1705,7 @@ function loadDynamicCustomizerAssets() {
   // 3. Renderizar botones de categorías si se crearon nuevas
   renderDynamicRibbonCategoryButtons();
 
-  // 4. Actualizar carruseles de ribbon y catálogo modal
+  // 4. Actualizar carruseles de ribbon, catálogo modal y vistas del flujo guiado
   if (typeof renderRibbonQuickDesigns === 'function') {
     renderRibbonQuickDesigns(studio.activeCategory || 'deportes');
   }
@@ -1130,6 +1714,12 @@ function loadDynamicCustomizerAssets() {
   }
   if (typeof renderModalCatalogGrid === 'function') {
     renderModalCatalogGrid('all');
+  }
+  if (typeof renderTemplateCategoriesGrid === 'function') {
+    renderTemplateCategoriesGrid();
+  }
+  if (typeof renderTemplateCategoryGallery === 'function' && studio.selectedTemplateCategory) {
+    renderTemplateCategoryGallery(studio.selectedTemplateCategory);
   }
 }
 
@@ -1184,6 +1774,9 @@ function applyProductTemplate(prodKey, tplId) {
   const tpl = list.find(t => t.id === tplId);
   if (tpl && typeof tpl.apply === 'function') {
     tpl.apply();
+    studio.activeTemplateId = tpl.id;
+    studio.activeTemplateName = tpl.name;
+    if (typeof updateEditorContextBar === 'function') updateEditorContextBar();
   }
 }
 
@@ -1192,243 +1785,502 @@ function scrollRibbonTemplates(delta) {
   if (track) track.scrollBy({ left: delta, behavior: 'smooth' });
 }
 
-function applyVirolaGuardaPampaTemplate() {
-  saveStudioHistoryState();
-  studio.items = [
-    {
-      id: `tpl_txt_top_${Date.now()}`,
-      type: 'text',
-      text: 'TRADICIÓN & COSTUMBRES',
-      font: 'Cinzel',
-      fontSize: 20,
-      scale: 1.0,
-      location: 'top',
-      angle: 90,
-      radius: STUDIO_CONFIG.rRing,
-      rotation: 0
-    },
-    {
-      id: `tpl_sol_${Date.now()}`,
-      type: 'icon',
-      graphicId: 'sol_mayo',
-      name: 'Sol Criollo',
-      file: 'assets/images/designs/criollos/sol_mayo.svg',
-      fileBlack: 'assets/images/designs/criollos/sol_mayo.svg',
-      fileWhite: 'assets/images/designs/criollos/sol_mayo.svg',
-      scale: 1.05,
-      angle: 270,
-      radius: STUDIO_CONFIG.rRing,
-      rotation: 0,
-      x: STUDIO_CONFIG.cx,
-      y: STUDIO_CONFIG.cy + STUDIO_CONFIG.rRing
-    }
-  ];
-  studio.activeItemId = studio.items[0].id;
-  renderVirolaCanvas();
-  showNotificationToast('Plantilla Guarda Pampa aplicada con éxito', 'fa-check');
+// ==========================================================================
+// MOTOR DEL FLUJO GUIADO: PRODUCTO -> MODALIDAD -> CATEGORÍAS -> PLANTILLAS -> ESTUDIO
+// ==========================================================================
+function getShortProductName(prodKey) {
+  if (prodKey === 'termo') return 'Termo';
+  if (prodKey === 'caja') return 'Caja de presentación';
+  return 'Mate';
 }
 
-function applyVirolaCampeonesTemplate() {
-  saveStudioHistoryState();
-  studio.items = [
-    {
-      id: `tpl_txt_camp_${Date.now()}`,
-      type: 'text',
-      text: 'CAMPEONES DEL MUNDO',
-      font: 'Cinzel',
-      fontSize: 19,
-      scale: 1.0,
-      location: 'top',
-      angle: 90,
-      radius: STUDIO_CONFIG.rRing,
-      rotation: 0
-    },
-    {
-      id: `tpl_afa_${Date.now()}`,
-      type: 'icon',
-      graphicId: 'escudo_afa',
-      name: 'Escudo AFA 3 Estrellas',
-      file: 'assets/images/designs/deportes/escudo_afa.svg',
-      fileBlack: 'assets/images/designs/deportes/escudo_afa.svg',
-      fileWhite: 'assets/images/designs/deportes/escudo_afa.svg',
-      scale: 1.15,
-      angle: 270,
-      radius: STUDIO_CONFIG.rRing,
-      rotation: 0,
-      x: STUDIO_CONFIG.cx,
-      y: STUDIO_CONFIG.cy + STUDIO_CONFIG.rRing
-    }
-  ];
-  studio.activeItemId = studio.items[0].id;
-  renderVirolaCanvas();
-  showNotificationToast('Plantilla 3 Estrellas AFA aplicada con éxito', 'fa-check');
-}
-
-function applyCajaMatesRioTemplate() {
-  if (studio.activeProduct !== 'caja') {
-    switchActiveProduct('caja');
+function getProductDisplayPrice(prodKey) {
+  const cardEl = document.getElementById(`card-price-${prodKey}`);
+  if (cardEl && cardEl.textContent.trim()) return cardEl.textContent.trim();
+  const prod = PRODUCTS_CATALOG[prodKey];
+  if (prod && prod.models && prod.models[0]) {
+    return `$ ${prod.models[0].price.toLocaleString('es-AR')}`;
   }
-  saveStudioHistoryState();
-  const { cx } = STUDIO_CONFIG;
-  studio.items = [
-    {
-      id: `tpl_caja_txt1_${Date.now()}`,
-      type: 'text',
-      text: 'MATES RÍO',
-      font: 'Cinzel',
-      fontSize: 26,
-      scale: 1.1,
-      x: cx,
-      y: 140,
-      rotation: 0
-    },
-    {
-      id: `tpl_caja_ic1_${Date.now()}`,
-      type: 'icon',
-      graphicId: 'cruz_pampa',
-      name: 'Cruz Pampa',
-      file: 'assets/images/designs/simbolos/cruz_pampa.svg',
-      fileWhite: 'assets/images/designs/simbolos/cruz_pampa.svg',
-      scale: 1.4,
-      x: cx,
-      y: 250,
-      rotation: 0
-    },
-    {
-      id: `tpl_caja_txt2_${Date.now()}`,
-      type: 'text',
-      text: 'INDUSTRIA ARGENTINA',
-      font: 'Montserrat',
-      fontSize: 13,
-      scale: 1.0,
-      x: cx,
-      y: 350,
-      rotation: 0
-    }
-  ];
-  studio.activeItemId = studio.items[0].id;
-  renderVirolaCanvas();
-  showNotificationToast('Plantilla Tapa Mates Río aplicada a la Caja', 'fa-box');
+  return '';
 }
 
-function applyCajaDedicatoriaTemplate() {
-  if (studio.activeProduct !== 'caja') {
-    switchActiveProduct('caja');
-  }
-  saveStudioHistoryState();
-  const { cx } = STUDIO_CONFIG;
-  studio.items = [
-    {
-      id: `tpl_caja_dedic_${Date.now()}`,
-      type: 'text',
-      text: 'CON TODO NUESTRO AFECTO',
-      font: 'Cinzel',
-      fontSize: 17,
-      scale: 1.0,
-      x: cx,
-      y: 150,
-      rotation: 0
-    },
-    {
-      id: `tpl_caja_esc_${Date.now()}`,
-      type: 'icon',
-      graphicId: 'escudo_nacional',
-      name: 'Escudo Nacional',
-      file: 'assets/images/designs/criollos/escudo_nacional.svg',
-      fileWhite: 'assets/images/designs/criollos/escudo_nacional.svg',
-      scale: 1.35,
-      x: cx,
-      y: 255,
-      rotation: 0
-    },
-    {
-      id: `tpl_caja_fecha_${Date.now()}`,
-      type: 'text',
-      text: 'FAMILIA & AMIGOS • 2026',
-      font: 'Montserrat',
-      fontSize: 14,
-      scale: 1.0,
-      x: cx,
-      y: 345,
-      rotation: 0
-    }
+function getTemplateCategoriesForProduct(prodKey) {
+  const list = PRODUCT_TEMPLATES[prodKey] || [];
+  const catIds = [];
+  list.forEach(tpl => {
+    const cid = tpl.category || 'criollos';
+    if (!catIds.includes(cid)) catIds.push(cid);
+  });
+
+  // Respetar el orden curado de DEFAULT_TEMPLATE_CATEGORIES primero, luego nuevas categorías personalizadas
+  const orderedIds = [
+    ...Object.keys(DEFAULT_TEMPLATE_CATEGORIES).filter(id => catIds.includes(id)),
+    ...catIds.filter(id => !DEFAULT_TEMPLATE_CATEGORIES[id])
   ];
-  studio.activeItemId = studio.items[0].id;
-  renderVirolaCanvas();
-  showNotificationToast('Plantilla Dedicatoria aplicada a la Caja', 'fa-box');
+
+  return orderedIds.map(catId => {
+    const meta = TEMPLATE_CATEGORIES[catId] || {
+      id: catId,
+      name: catId.charAt(0).toUpperCase() + catId.slice(1),
+      icon: 'fa-layer-group',
+      description: 'Plantillas prediseñadas 100% editables.'
+    };
+    const templates = list.filter(t => (t.category || 'criollos') === catId);
+    return {
+      ...meta,
+      count: templates.length,
+      templates
+    };
+  });
 }
 
-function applyTermoFranjaTemplate() {
-  if (studio.activeProduct !== 'termo') {
-    switchActiveProduct('termo');
-  }
-  saveStudioHistoryState();
-  const { cx } = STUDIO_CONFIG;
-  studio.items = [
-    {
-      id: `tpl_termo_nom_${Date.now()}`,
-      type: 'text',
-      text: 'RÍO CEBALLOS',
-      font: 'Cinzel',
-      fontSize: 22,
-      scale: 1.0,
-      x: cx,
-      y: 170,
-      rotation: 0
-    },
-    {
-      id: `tpl_termo_ic_${Date.now()}`,
-      type: 'icon',
-      graphicId: 'sol_mayo',
-      name: 'Sol Criollo',
-      file: 'assets/images/designs/criollos/sol_mayo.svg',
-      fileBlack: 'assets/images/designs/criollos/sol_mayo.svg',
-      scale: 1.3,
-      x: cx,
-      y: 260,
-      rotation: 0
+function renderTemplateMiniPreviewSvg(tpl, prodKey) {
+  // Si la plantilla usa miniatura de imagen dedicada (ej: Papa León XIV o subida desde Admin)
+  if (tpl.useImagePreview && tpl.file) {
+    if (prodKey === 'mate') {
+      return `
+        <svg viewBox="0 0 220 220" class="tpl-mini-svg" aria-hidden="true">
+          <circle cx="110" cy="110" r="98" fill="#18181b" />
+          <circle cx="110" cy="110" r="92" fill="#faf8f5" stroke="#09090b" stroke-width="2" />
+          <circle cx="110" cy="110" r="56" fill="#18181b" />
+          <image href="${tpl.file}" x="24" y="24" width="172" height="172" preserveAspectRatio="xMidYMid meet" />
+        </svg>
+      `;
     }
-  ];
-  studio.activeItemId = studio.items[0].id;
-  renderVirolaCanvas();
-  showNotificationToast('Plantilla Franja Gaucha aplicada al Termo', 'fa-mug-hot');
+    if (prodKey === 'termo') {
+      return `
+        <svg viewBox="0 0 180 220" class="tpl-mini-svg" aria-hidden="true">
+          <rect x="64" y="10" width="52" height="14" rx="4" fill="#18181b" />
+          <rect x="52" y="24" width="76" height="186" rx="10" fill="#faf8f5" stroke="#09090b" stroke-width="2.2" />
+          <image href="${tpl.file}" x="60" y="48" width="60" height="136" preserveAspectRatio="xMidYMid meet" style="filter: grayscale(100%) contrast(125%);" />
+        </svg>
+      `;
+    }
+    return `
+      <svg viewBox="0 0 180 220" class="tpl-mini-svg" aria-hidden="true">
+        <rect x="38" y="14" width="104" height="192" rx="8" fill="#141416" stroke="#27272a" stroke-width="2.2" />
+        <rect x="46" y="22" width="88" height="176" rx="5" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1" stroke-dasharray="3,3" />
+        <image href="${tpl.file}" x="52" y="42" width="76" height="136" preserveAspectRatio="xMidYMid meet" style="filter: grayscale(100%) invert(1) contrast(130%);" />
+      </svg>
+    `;
+  }
+
+  const items = tpl.items || [];
+  const texts = items.filter(i => i.type === 'text');
+  const icons = items.filter(i => i.type === 'icon');
+  const topText = texts[0] ? escapeHtml(texts[0].text.substring(0, 22)) : '';
+  const botText = texts[1] ? escapeHtml(texts[1].text.substring(0, 22)) : '';
+  const mainIcon = icons[0]?.file || tpl.file || 'assets/images/designs/soldemayo.svg';
+  const uid = `mini_${tpl.id.replace(/[^a-zA-Z0-9]/g, '')}_${prodKey}`;
+
+  if (prodKey === 'mate') {
+    const r = 74;
+    return `
+      <svg viewBox="0 0 220 220" class="tpl-mini-svg" aria-hidden="true">
+        <defs>
+          <path id="${uid}_top" d="M ${110 - r} 110 A ${r} ${r} 0 1 1 ${110 + r} 110" fill="none" />
+          <path id="${uid}_bot" d="M ${110 + r} 110 A ${r} ${r} 0 1 1 ${110 - r} 110" fill="none" />
+        </defs>
+        <circle cx="110" cy="110" r="98" fill="#18181b" />
+        <circle cx="110" cy="110" r="92" fill="#faf8f5" stroke="#09090b" stroke-width="1.8" />
+        ${tpl.circularLines === 'doble' ? '<circle cx="110" cy="110" r="88" fill="none" stroke="#18181b" stroke-width="0.9" /><circle cx="110" cy="110" r="61" fill="none" stroke="#18181b" stroke-width="0.9" />' : ''}
+        ${tpl.circularLines === 'simple' ? '<circle cx="110" cy="110" r="88" fill="none" stroke="#18181b" stroke-width="0.9" />' : ''}
+        <circle cx="110" cy="110" r="56" fill="#18181b" />
+        ${topText ? `
+          <text font-family="'${texts[0]?.font || 'Cinzel'}', serif" font-size="10.5" font-weight="800" fill="#111111" letter-spacing="0.8">
+            <textPath href="#${uid}_top" startOffset="50%" text-anchor="middle">${topText}</textPath>
+          </text>
+        ` : ''}
+        ${botText ? `
+          <text font-family="'${texts[1]?.font || 'Montserrat'}', sans-serif" font-size="9" font-weight="700" fill="#111111" letter-spacing="0.5">
+            <textPath href="#${uid}_bot" startOffset="50%" text-anchor="middle">${botText}</textPath>
+          </text>
+          <image href="${mainIcon}" x="168" y="96" width="26" height="26" preserveAspectRatio="xMidYMid meet" style="filter: grayscale(100%) contrast(125%);" />
+          <image href="${icons[1]?.file || mainIcon}" x="26" y="96" width="26" height="26" preserveAspectRatio="xMidYMid meet" style="filter: grayscale(100%) contrast(125%);" />
+        ` : `
+          <image href="${mainIcon}" x="92" y="164" width="36" height="36" preserveAspectRatio="xMidYMid meet" style="filter: grayscale(100%) contrast(125%);" />
+        `}
+      </svg>
+    `;
+  }
+
+  if (prodKey === 'termo') {
+    return `
+      <svg viewBox="0 0 180 220" class="tpl-mini-svg" aria-hidden="true">
+        <rect x="64" y="10" width="52" height="14" rx="4" fill="#18181b" />
+        <rect x="52" y="24" width="76" height="186" rx="10" fill="#faf8f5" stroke="#09090b" stroke-width="2" />
+        <line x1="60" y1="42" x2="120" y2="42" stroke="rgba(0,0,0,0.12)" stroke-width="1" />
+        <line x1="60" y1="194" x2="120" y2="194" stroke="rgba(0,0,0,0.12)" stroke-width="1" />
+        <image href="${mainIcon}" x="66" y="66" width="48" height="48" preserveAspectRatio="xMidYMid meet" style="filter: grayscale(100%) contrast(125%);" />
+        ${topText ? `<text x="90" y="136" font-family="'${texts[0]?.font || 'Cinzel'}', serif" font-size="8.2" font-weight="800" fill="#111111" text-anchor="middle">${topText.substring(0, 14)}</text>` : ''}
+        ${botText ? `<text x="90" y="152" font-family="'${texts[1]?.font || 'Montserrat'}', sans-serif" font-size="7" font-weight="700" fill="#3f3f46" text-anchor="middle">${botText.substring(0, 14)}</text>` : ''}
+      </svg>
+    `;
+  }
+
+  // Caja de presentación (madera negra con grabado blanco)
+  return `
+    <svg viewBox="0 0 180 220" class="tpl-mini-svg" aria-hidden="true">
+      <rect x="38" y="14" width="104" height="192" rx="8" fill="#141416" stroke="#27272a" stroke-width="2" />
+      <rect x="46" y="22" width="88" height="176" rx="5" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1" stroke-dasharray="3,3" />
+      ${topText ? `<text x="90" y="62" font-family="'${texts[0]?.font || 'Cinzel'}', serif" font-size="8.5" font-weight="800" fill="#ffffff" text-anchor="middle">${topText.substring(0, 16)}</text>` : ''}
+      <image href="${mainIcon}" x="63" y="80" width="54" height="54" preserveAspectRatio="xMidYMid meet" style="filter: grayscale(100%) invert(1) contrast(130%);" />
+      ${botText ? `<text x="90" y="160" font-family="'${texts[1]?.font || 'Montserrat'}', sans-serif" font-size="7.2" font-weight="700" fill="#e4e4e7" text-anchor="middle">${botText.substring(0, 18)}</text>` : ''}
+    </svg>
+  `;
 }
 
-function applyTermoEscudoTemplate() {
-  if (studio.activeProduct !== 'termo') {
-    switchActiveProduct('termo');
-  }
-  saveStudioHistoryState();
-  const { cx } = STUDIO_CONFIG;
-  studio.items = [
-    {
-      id: `tpl_termo_esc_${Date.now()}`,
-      type: 'icon',
-      graphicId: 'escudo_nacional',
-      name: 'Escudo Nacional',
-      file: 'assets/images/designs/criollos/escudo_nacional.svg',
-      fileBlack: 'assets/images/designs/criollos/escudo_nacional.svg',
-      scale: 1.45,
-      x: cx,
-      y: 220,
-      rotation: 0
-    },
-    {
-      id: `tpl_termo_sub_${Date.now()}`,
-      type: 'text',
-      text: 'REPÚBLICA ARGENTINA',
-      font: 'Cinzel',
-      fontSize: 16,
-      scale: 1.0,
-      x: cx,
-      y: 310,
-      rotation: 0
-    }
-  ];
-  studio.activeItemId = studio.items[0].id;
-  renderVirolaCanvas();
-  showNotificationToast('Plantilla Escudo Nacional aplicada al Termo', 'fa-mug-hot');
+function selectProductInFlow(prodKey) {
+  if (!PRODUCTS_CATALOG[prodKey]) return;
+  studio.activeProduct = prodKey;
+  const prodDef = PRODUCTS_CATALOG[prodKey];
+  studio.selectedMateId = prodDef.defaultModel;
+  studio.activeTemplateId = null;
+  studio.activeTemplateName = null;
+  studio.selectedTemplateCategory = null;
+
+  renderProductSelectorCardsUI();
+  renderModelsDropdown();
+  updateStageBadge();
+  updatePriceDisplay();
+  renderRibbonTemplatesForActiveProduct();
+  if (typeof syncCurvatureControlsVisibility === 'function') syncCurvatureControlsVisibility();
+
+  goToStudioFlowStep('mode');
 }
+
+function selectCustomizationMode(mode) {
+  studio.flowMode = mode;
+  if (mode === 'custom') {
+    studio.activeTemplateId = null;
+    studio.activeTemplateName = null;
+    applyDefaultProductTemplate();
+    renderVirolaCanvas();
+    renderTextLayersUI();
+    updatePriceDisplay();
+    goToStudioFlowStep('editor');
+    showNotificationToast(`Estudio libre listo para personalizar tu ${getShortProductName(studio.activeProduct)}`, 'fa-pen-nib');
+  } else if (mode === 'templates') {
+    goToStudioFlowStep('template-categories');
+  }
+}
+
+function selectTemplateCategory(catId) {
+  studio.selectedTemplateCategory = catId;
+  studio.flowMode = 'templates';
+  goToStudioFlowStep('template-gallery');
+}
+
+function selectTemplateAndOpenEditor(prodKey, tplId) {
+  studio.flowMode = 'templates';
+  applyProductTemplate(prodKey, tplId);
+  goToStudioFlowStep('editor');
+}
+
+function goBackFromEditor() {
+  if (studio.flowMode === 'templates' && studio.selectedTemplateCategory) {
+    goToStudioFlowStep('template-gallery');
+  } else if (studio.flowMode === 'templates') {
+    goToStudioFlowStep('template-categories');
+  } else {
+    goToStudioFlowStep('mode');
+  }
+}
+
+function renderTemplateCategoriesGrid() {
+  const grid = document.getElementById('flow-template-categories-grid');
+  if (!grid) return;
+
+  const prodKey = studio.activeProduct || 'mate';
+  const prodName = getShortProductName(prodKey);
+  const categories = getTemplateCategoriesForProduct(prodKey);
+
+  const prodNameEl = document.getElementById('tpl-cats-product-name');
+  const headingEl = document.getElementById('tpl-cats-heading');
+  if (prodNameEl) prodNameEl.textContent = prodName;
+  if (headingEl) headingEl.textContent = `Categorías de Plantillas para ${prodName}`;
+
+  if (categories.length === 0) {
+    grid.innerHTML = `
+      <div class="flow-empty-state">
+        <i class="fas fa-layer-group"></i>
+        <h3>Todavía no hay plantillas para ${prodName}</h3>
+        <p>Podés iniciar tu propia personalización libre desde cero.</p>
+        <button type="button" class="btn btn-primary" onclick="selectCustomizationMode('custom')">
+          <i class="fas fa-pen-nib"></i> Iniciar Personalización Propia
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = categories.map(cat => {
+    const sampleTpl = cat.templates[0];
+    const countLabel = `${cat.count} ${cat.count === 1 ? 'plantilla' : 'plantillas'}`;
+    return `
+      <button type="button" class="template-category-card" onclick="selectTemplateCategory('${cat.id}')">
+        <div class="tpl-cat-card-top">
+          <div class="tpl-cat-icon-box">
+            <i class="fas ${cat.icon || 'fa-layer-group'}"></i>
+          </div>
+          <span class="tpl-cat-count-badge">${countLabel}</span>
+        </div>
+        <div class="tpl-cat-card-body">
+          <h3 class="tpl-cat-title">${escapeHtml(cat.name)}</h3>
+          <p class="tpl-cat-desc">${escapeHtml(cat.description || '')}</p>
+        </div>
+        <div class="tpl-cat-card-footer">
+          <span class="tpl-cat-sample-names">
+            ${cat.templates.slice(0, 2).map(t => escapeHtml(t.name)).join(' • ')}${cat.count > 2 ? '…' : ''}
+          </span>
+          <span class="tpl-cat-cta">Ver plantillas <i class="fas fa-arrow-right"></i></span>
+        </div>
+      </button>
+    `;
+  }).join('');
+}
+
+function renderTemplateCategoryGallery(catId) {
+  const grid = document.getElementById('flow-template-gallery-grid');
+  const pillsBar = document.getElementById('flow-template-category-pills');
+  if (!grid) return;
+
+  const prodKey = studio.activeProduct || 'mate';
+  const prodName = getShortProductName(prodKey);
+  const categories = getTemplateCategoriesForProduct(prodKey);
+  const activeCat = categories.find(c => c.id === catId) || categories[0];
+
+  if (!activeCat) {
+    goToStudioFlowStep('template-categories');
+    return;
+  }
+
+  studio.selectedTemplateCategory = activeCat.id;
+
+  const ctxLabel = document.getElementById('tpl-gallery-context-label');
+  const headingEl = document.getElementById('tpl-gallery-heading');
+  const descEl = document.getElementById('tpl-gallery-desc');
+  if (ctxLabel) ctxLabel.textContent = `${prodName} • ${activeCat.name}`;
+  if (headingEl) headingEl.textContent = `${activeCat.name}`;
+  if (descEl) {
+    descEl.textContent = `Elegí una plantilla para tu ${prodName.toLowerCase()}. Al hacer clic se abrirá en el estudio de personalización para que puedas cambiar textos, tipografías, tamaños o sumar tus propios diseños.`;
+  }
+
+  if (pillsBar) {
+    pillsBar.innerHTML = categories.map(cat => `
+      <button type="button"
+        class="flow-cat-filter-pill ${cat.id === activeCat.id ? 'active' : ''}"
+        onclick="selectTemplateCategory('${cat.id}')">
+        <i class="fas ${cat.icon || 'fa-layer-group'}"></i>
+        <span>${escapeHtml(cat.name)}</span>
+        <small>${cat.count}</small>
+      </button>
+    `).join('');
+  }
+
+  grid.innerHTML = activeCat.templates.map(tpl => {
+    const textCount = (tpl.items || []).filter(i => i.type === 'text').length;
+    const iconCount = (tpl.items || []).filter(i => i.type === 'icon' || i.type === 'image').length;
+    const hintText = tpl.itemsCountHint || (
+      textCount || iconCount
+        ? `${textCount > 0 ? `${textCount} ${textCount === 1 ? 'texto' : 'textos'}` : ''}${textCount > 0 && iconCount > 0 ? ' • ' : ''}${iconCount > 0 ? `${iconCount} ${iconCount === 1 ? 'grabado' : 'grabados'}` : ''}`
+        : '100% Editable'
+    );
+
+    return `
+      <article class="template-gallery-card" onclick="selectTemplateAndOpenEditor('${prodKey}', '${tpl.id}')">
+        <div class="tpl-gallery-preview">
+          ${renderTemplateMiniPreviewSvg(tpl, prodKey)}
+          <span class="tpl-gallery-editable-pill"><i class="fas fa-sliders"></i> 100% Editable</span>
+        </div>
+        <div class="tpl-gallery-body">
+          <h3 class="tpl-gallery-title">${escapeHtml(tpl.name)}</h3>
+          <p class="tpl-gallery-sub">${escapeHtml(tpl.subtitle || 'Plantilla prediseñada')}</p>
+          <div class="tpl-gallery-meta">
+            <span><i class="fas fa-pen"></i> ${hintText}</span>
+          </div>
+          <button type="button" class="tpl-gallery-use-btn" onclick="event.stopPropagation(); selectTemplateAndOpenEditor('${prodKey}', '${tpl.id}')">
+            Usar y editar plantilla <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function updateEditorContextBar() {
+  const prodKey = studio.activeProduct || 'mate';
+  document.querySelectorAll('.editor-prod-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-editor-prod') === prodKey);
+  });
+
+  const tplBadge = document.getElementById('editor-active-template-badge');
+  const tplName = document.getElementById('editor-active-template-name');
+  if (tplBadge && tplName) {
+    if (studio.activeTemplateName) {
+      tplBadge.style.display = 'inline-flex';
+      tplName.textContent = `Plantilla: ${studio.activeTemplateName}`;
+    } else {
+      tplBadge.style.display = 'none';
+    }
+  }
+
+  const backText = document.getElementById('editor-back-btn-text');
+  if (backText) {
+    if (studio.flowMode === 'templates' && studio.selectedTemplateCategory) {
+      backText.textContent = 'Volver a plantillas';
+    } else if (studio.flowMode === 'templates') {
+      backText.textContent = 'Volver a categorías';
+    } else {
+      backText.textContent = 'Cambiar modalidad';
+    }
+  }
+}
+
+function updateModeStepCopy() {
+  const prodKey = studio.activeProduct || 'mate';
+  const prodName = getShortProductName(prodKey);
+  const priceStr = getProductDisplayPrice(prodKey);
+  const categories = getTemplateCategoriesForProduct(prodKey);
+  const totalTpls = (PRODUCT_TEMPLATES[prodKey] || []).length;
+
+  const nameEl = document.getElementById('mode-selected-product-name');
+  const priceEl = document.getElementById('mode-selected-product-price');
+  const headingEl = document.getElementById('mode-step-heading');
+  const customTitleEl = document.getElementById('mode-custom-title');
+  const countBadgeEl = document.getElementById('mode-templates-count-badge');
+  const tplDescEl = document.getElementById('mode-templates-desc');
+
+  if (nameEl) nameEl.textContent = prodName;
+  if (priceEl) priceEl.textContent = priceStr;
+  if (headingEl) {
+    const art = prodKey === 'caja' ? 'tu' : 'tu';
+    headingEl.textContent = `¿Cómo querés personalizar ${art} ${prodName}?`;
+  }
+  if (customTitleEl) {
+    customTitleEl.textContent = prodKey === 'mate'
+      ? 'Personalizar mi propio Mate'
+      : (prodKey === 'termo' ? 'Personalizar mi propio Termo' : 'Personalizar mi propia Caja');
+  }
+  if (countBadgeEl) {
+    countBadgeEl.textContent = `${categories.length} categorías • ${totalTpls} plantillas`;
+  }
+  if (tplDescEl) {
+    tplDescEl.textContent = `Explorá ${categories.length} categorías de plantillas diseñadas para ${prodName.toLowerCase()}, elegí una y editala a tu gusto en el estudio.`;
+  }
+}
+
+function updateStudioFlowUI() {
+  const step = studio.flowStep || 'product';
+  const sections = {
+    product: document.getElementById('flow-step-product'),
+    mode: document.getElementById('flow-step-mode'),
+    'template-categories': document.getElementById('flow-step-template-categories'),
+    'template-gallery': document.getElementById('flow-step-template-gallery'),
+    editor: document.getElementById('flow-step-editor')
+  };
+
+  Object.keys(sections).forEach(key => {
+    const el = sections[key];
+    if (!el) return;
+    const isActive = key === step;
+    el.style.display = isActive ? 'block' : 'none';
+    el.classList.toggle('active', isActive);
+  });
+
+  // Controlar barra inferior fija en mobile (solo dentro del editor)
+  document.body.classList.toggle('studio-in-editor', step === 'editor');
+
+  // Actualizar subtítulo principal según el paso
+  const subtitleEl = document.getElementById('studio-flow-subtitle');
+  if (subtitleEl) {
+    const prodName = getShortProductName(studio.activeProduct || 'mate').toLowerCase();
+    if (step === 'product') {
+      subtitleEl.textContent = 'Elegí qué producto querés personalizar para crear tu diseño propio o elegir una plantilla editable por categoría.';
+    } else if (step === 'mode') {
+      subtitleEl.textContent = `Elegí si querés empezar desde cero con tu ${prodName} o inspirarte con nuestras categorías de plantillas.`;
+    } else if (step === 'template-categories' || step === 'template-gallery') {
+      subtitleEl.textContent = `Todas nuestras plantillas para ${prodName} son 100% editables: podés cambiar textos, tamaños, tipografías e íconos.`;
+    } else {
+      subtitleEl.textContent = 'Editá libremente textos, tipografías, escudos, emojis o subí tu propio logo en nuestro lienzo interactivo.';
+    }
+  }
+
+  // Actualizar indicador de pasos (Stepper)
+  const stepper = document.getElementById('studio-flow-stepper');
+  if (stepper) {
+    const showTemplatesStep = studio.flowMode !== 'custom' || step === 'template-categories' || step === 'template-gallery';
+    stepper.querySelectorAll('.flow-step-templates-only').forEach(el => {
+      el.style.display = showTemplatesStep ? '' : 'none';
+    });
+    const editorNum = document.getElementById('flow-step-editor-num');
+    if (editorNum) editorNum.textContent = showTemplatesStep ? '4' : '3';
+
+    const order = showTemplatesStep
+      ? ['product', 'mode', 'templates', 'editor']
+      : ['product', 'mode', 'editor'];
+    const normalizedStep = (step === 'template-categories' || step === 'template-gallery') ? 'templates' : step;
+    const activeIdx = order.indexOf(normalizedStep);
+
+    stepper.querySelectorAll('.flow-step-pill').forEach(pill => {
+      const pStep = pill.getAttribute('data-flow-step');
+      const idx = order.indexOf(pStep);
+      pill.classList.toggle('active', pStep === normalizedStep);
+      pill.classList.toggle('completed', idx !== -1 && idx < activeIdx);
+    });
+  }
+
+  if (step === 'mode') {
+    updateModeStepCopy();
+  } else if (step === 'template-categories') {
+    renderTemplateCategoriesGrid();
+  } else if (step === 'template-gallery') {
+    renderTemplateCategoryGallery(studio.selectedTemplateCategory);
+  } else if (step === 'editor') {
+    updateEditorContextBar();
+    renderRibbonTemplatesForActiveProduct();
+    renderVirolaCanvas();
+    renderTextLayersUI();
+    updateStageBadge();
+    updatePriceDisplay();
+  }
+}
+
+function goToStudioFlowStep(step, opts = {}) {
+  const validSteps = ['product', 'mode', 'template-categories', 'template-gallery', 'editor'];
+  if (!validSteps.includes(step)) return;
+
+  if (step === 'template-categories' || step === 'template-gallery') {
+    studio.flowMode = 'templates';
+  }
+  studio.flowStep = step;
+  updateStudioFlowUI();
+
+  if (!opts.skipScroll) {
+    const stepper = document.getElementById('studio-flow-stepper');
+    if (stepper) {
+      const top = stepper.getBoundingClientRect().top + window.scrollY - 96;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+  }
+}
+
+window.selectProductInFlow = selectProductInFlow;
+window.selectCustomizationMode = selectCustomizationMode;
+window.selectTemplateCategory = selectTemplateCategory;
+window.selectTemplateAndOpenEditor = selectTemplateAndOpenEditor;
+window.goToStudioFlowStep = goToStudioFlowStep;
+window.goBackFromEditor = goBackFromEditor;
+window.applyProductTemplate = applyProductTemplate;
+window.scrollRibbonTemplates = scrollRibbonTemplates;
+
+// Compatibilidad con llamadas legacy
+function applyVirolaGuardaPampaTemplate() { applyProductTemplate('mate', 'tpl_guarda_pampa'); }
+function applyVirolaCampeonesTemplate() { applyProductTemplate('mate', 'tpl_campeones_mundo'); }
+function applyCajaMatesRioTemplate() { applyProductTemplate('caja', 'tpl_caja_mates_rio'); }
+function applyCajaDedicatoriaTemplate() { applyProductTemplate('caja', 'tpl_caja_dedicatoria'); }
+function applyTermoFranjaTemplate() { applyProductTemplate('termo', 'tpl_termo_franja'); }
+function applyTermoEscudoTemplate() { applyProductTemplate('termo', 'tpl_termo_escudo'); }
 
 // ==========================================================================
 // SISTEMA DE PLANTILLAS PREDISEÑADAS COMPLETAS Y 100% EDITABLES
@@ -1720,12 +2572,15 @@ function applyVirolaPresetTemplate(templateId) {
     const topTextItem = studio.items.find(i => i.type === 'text');
     studio.activeItemId = topTextItem ? topTextItem.id : null;
     studio.selectedFont = 'Libre Baskerville';
+    studio.activeTemplateId = 'tpl_papa_leon_xiv';
+    studio.activeTemplateName = 'Papa León XIV';
   }
 
   renderVirolaCanvas();
   renderTextLayersUI();
   updateActiveItemFloatingBar();
   updatePriceDisplay();
+  if (typeof updateEditorContextBar === 'function') updateEditorContextBar();
   if (studio.viewMode === '360') render360Canvas();
 
   showNotificationToast('¡Plantilla "Papa León XIV" aplicada! Podés mover, editar o eliminar cualquier parte.', 'fa-Wand-magic-sparkles');
@@ -3592,38 +4447,106 @@ function resetVirolaStudio() {
   showNotificationToast('Lienzo limpio. Podés comenzar tu diseño de cero.', 'fa-trash-can');
 }
 
-// Plantilla inicial
+// Plantilla inicial (adaptada al producto activo)
 function applyDefaultProductTemplate() {
   const { cx, cy, rRing } = STUDIO_CONFIG;
-  studio.items = [
-    {
-      id: 'text_default_1',
-      type: 'text',
-      text: 'MATES RÍO',
-      font: 'Cinzel',
-      fontSize: 22,
-      arcPosition: 'top',
-      angle: 270,
-      radius: rRing,
-      rotation: 0,
-      scale: 1.0,
-      x: cx,
-      y: cy - rRing
-    },
-    {
-      id: 'icon_default_1',
-      type: 'icon',
-      graphicId: 'soldemayo',
-      name: 'Sol de Mayo',
-      file: 'assets/images/designs/soldemayo.svg',
-      angle: 90,
-      radius: rRing,
-      rotation: 0,
-      scale: 1.15,
-      x: cx,
-      y: cy + rRing
-    }
-  ];
+  if (studio.activeProduct === 'termo') {
+    studio.items = [
+      {
+        id: 'text_default_1',
+        type: 'text',
+        text: 'MATES RÍO',
+        font: 'Cinzel',
+        fontSize: 19,
+        arcPosition: 'straight',
+        angle: 0,
+        radius: rRing,
+        rotation: 0,
+        scale: 1.0,
+        x: cx,
+        y: 180
+      },
+      {
+        id: 'icon_default_1',
+        type: 'icon',
+        graphicId: 'soldemayo',
+        name: 'Sol de Mayo',
+        file: 'assets/images/designs/soldemayo.svg',
+        fileBlack: 'assets/images/designs/soldemayo.svg',
+        fileWhite: 'assets/images/designs/soldemayo.svg',
+        angle: 0,
+        radius: rRing,
+        rotation: 0,
+        scale: 1.2,
+        x: cx,
+        y: 270
+      }
+    ];
+  } else if (studio.activeProduct === 'caja') {
+    studio.items = [
+      {
+        id: 'text_default_1',
+        type: 'text',
+        text: 'MATES RÍO',
+        font: 'Cinzel',
+        fontSize: 24,
+        arcPosition: 'straight',
+        angle: 0,
+        radius: rRing,
+        rotation: 0,
+        scale: 1.0,
+        x: cx,
+        y: 165
+      },
+      {
+        id: 'icon_default_1',
+        type: 'icon',
+        graphicId: 'soldemayo',
+        name: 'Sol de Mayo',
+        file: 'assets/images/designs/soldemayo.svg',
+        fileBlack: 'assets/images/designs/soldemayo.svg',
+        fileWhite: 'assets/images/designs/soldemayo.svg',
+        angle: 0,
+        radius: rRing,
+        rotation: 0,
+        scale: 1.35,
+        x: cx,
+        y: 275
+      }
+    ];
+  } else {
+    studio.items = [
+      {
+        id: 'text_default_1',
+        type: 'text',
+        text: 'MATES RÍO',
+        font: 'Cinzel',
+        fontSize: 22,
+        arcPosition: 'top',
+        angle: 270,
+        radius: rRing,
+        rotation: 0,
+        scale: 1.0,
+        x: cx,
+        y: cy - rRing
+      },
+      {
+        id: 'icon_default_1',
+        type: 'icon',
+        graphicId: 'soldemayo',
+        name: 'Sol de Mayo',
+        file: 'assets/images/designs/soldemayo.svg',
+        fileBlack: 'assets/images/designs/soldemayo.svg',
+        fileWhite: 'assets/images/designs/soldemayo.svg',
+        angle: 90,
+        radius: rRing,
+        rotation: 0,
+        scale: 1.15,
+        x: cx,
+        y: cy + rRing
+      }
+    ];
+  }
   studio.activeItemId = 'text_default_1';
 }
 
@@ -5525,6 +6448,7 @@ function escapeHtml(str) {
     renderModelsDropdown();
     updatePriceDisplay();
     renderRibbonTemplatesForActiveProduct();
+    if (typeof updateModeStepCopy === 'function') updateModeStepCopy();
     renderVirolaCanvas();
   });
 })();

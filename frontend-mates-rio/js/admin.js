@@ -4568,6 +4568,15 @@ const BUILTIN_CUSTOMIZER_ICONS = [
   { id: 'corazon', name: 'Corazón de Gaucho', category: 'simbolos', categoryName: '✨ Símbolos & Formas', file: 'assets/images/designs/corazon.svg' }
 ];
 
+const ADMIN_TEMPLATE_CATEGORY_LABELS = {
+  deportes: 'Fútbol & Deportes',
+  criollos: 'Criollos & Tradición',
+  religion: 'Religión & Fe',
+  regalos: 'Regalos & Dedicatorias',
+  fauna: 'Fauna & Naturaleza',
+  corporativo: 'Empresas & Institucional'
+};
+
 const BUILTIN_CUSTOMIZER_TEMPLATES = [
   {
     id: 'tpl_papa_leon_xiv',
@@ -5272,6 +5281,9 @@ function renderCustomizerTemplatesGrid() {
 
         <div style="display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap;">
           <span style="font-size: 0.7rem; background: var(--admin-bg-darker); padding: 2px 8px; border-radius: 4px; color: var(--admin-text-muted);">
+            <i class="fas fa-folder"></i> ${item.categoryName || ADMIN_TEMPLATE_CATEGORY_LABELS[item.category] || (item.category ? item.category.toUpperCase() : 'General')}
+          </span>
+          <span style="font-size: 0.7rem; background: var(--admin-bg-darker); padding: 2px 8px; border-radius: 4px; color: var(--admin-text-muted);">
             <i class="fas fa-font"></i> ${textCount} ${textCount === 1 ? 'texto' : 'textos'}
           </span>
           <span style="font-size: 0.7rem; background: var(--admin-bg-darker); padding: 2px 8px; border-radius: 4px; color: var(--admin-text-muted);">
@@ -5358,17 +5370,30 @@ function clearTemplateUploadedFile() {
   renderTemplateLivePreview();
 }
 
+function onCustomizerTemplateCatChange() {
+  const sel = document.getElementById('cust-tpl-category');
+  const wrap = document.getElementById('cust-tpl-new-cat-wrap');
+  if (!sel || !wrap) return;
+  wrap.style.display = (sel.value === '__new__') ? 'block' : 'none';
+}
+
 function openCreateCustomizerTemplateModal() {
   const modal = document.getElementById('modal-customizer-template');
   const title = document.getElementById('cust-template-modal-title');
   const idEl = document.getElementById('cust-template-edit-id');
   const prodSel = document.getElementById('cust-tpl-product');
+  const catSel = document.getElementById('cust-tpl-category');
+  const newCatWrap = document.getElementById('cust-tpl-new-cat-wrap');
+  const newCatName = document.getElementById('cust-tpl-new-cat-name');
   const nameEl = document.getElementById('cust-tpl-name');
   const subEl = document.getElementById('cust-tpl-subtitle');
 
   if (title) title.innerHTML = '<i class="fas fa-layer-group" style="color: var(--admin-gold);"></i> Cargar Nueva Plantilla Prediseñada';
   if (idEl) idEl.value = '';
   if (prodSel) prodSel.value = 'mate';
+  if (catSel) catSel.value = 'criollos';
+  if (newCatWrap) newCatWrap.style.display = 'none';
+  if (newCatName) newCatName.value = '';
   if (nameEl) nameEl.value = '';
   if (subEl) subEl.value = '';
 
@@ -5387,12 +5412,28 @@ function openEditCustomizerTemplateModal(templateId) {
   const title = document.getElementById('cust-template-modal-title');
   const idEl = document.getElementById('cust-template-edit-id');
   const prodSel = document.getElementById('cust-tpl-product');
+  const catSel = document.getElementById('cust-tpl-category');
+  const newCatWrap = document.getElementById('cust-tpl-new-cat-wrap');
+  const newCatName = document.getElementById('cust-tpl-new-cat-name');
   const nameEl = document.getElementById('cust-tpl-name');
   const subEl = document.getElementById('cust-tpl-subtitle');
 
   if (title) title.innerHTML = `<i class="fas fa-pen" style="color: var(--admin-gold);"></i> Editar Plantilla: "${tpl.name}"`;
   if (idEl) idEl.value = tpl.id;
   if (prodSel) prodSel.value = tpl.product || 'mate';
+  if (catSel) {
+    const catKey = tpl.category || 'criollos';
+    const exists = Array.from(catSel.options).some(o => o.value === catKey);
+    if (!exists && catKey !== '__new__') {
+      const opt = document.createElement('option');
+      opt.value = catKey;
+      opt.textContent = tpl.categoryName || catKey;
+      catSel.insertBefore(opt, catSel.lastElementChild);
+    }
+    catSel.value = catKey;
+  }
+  if (newCatWrap) newCatWrap.style.display = 'none';
+  if (newCatName) newCatName.value = '';
   if (nameEl) nameEl.value = tpl.name;
   if (subEl) subEl.value = tpl.subtitle || '';
 
@@ -5505,9 +5546,25 @@ function handleSaveCustomizerTemplate(e) {
   e.preventDefault();
   const editId = document.getElementById('cust-template-edit-id')?.value;
   const prod = document.getElementById('cust-tpl-product')?.value || 'mate';
+  let category = document.getElementById('cust-tpl-category')?.value || 'criollos';
+  const newCatName = (document.getElementById('cust-tpl-new-cat-name')?.value || '').trim();
   const name = (document.getElementById('cust-tpl-name')?.value || '').trim();
   const subtitle = (document.getElementById('cust-tpl-subtitle')?.value || '').trim();
   const uploadedImg = currentTemplateUploadedImage?.file || document.getElementById('cust-tpl-uploaded-data')?.value || '';
+
+  let categoryName = (typeof ADMIN_TEMPLATE_CATEGORY_LABELS !== 'undefined' && ADMIN_TEMPLATE_CATEGORY_LABELS[category]) || category;
+  if (category === '__new__') {
+    if (!newCatName) {
+      alert('Por favor escribí el nombre de la nueva categoría de plantillas.');
+      return;
+    }
+    category = newCatName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('cat_' + Date.now());
+    categoryName = newCatName;
+  } else {
+    const catSel = document.getElementById('cust-tpl-category');
+    const selectedOpt = catSel && catSel.options[catSel.selectedIndex];
+    if (selectedOpt) categoryName = selectedOpt.textContent.trim();
+  }
 
   if (!name) {
     alert('Por favor completá el nombre de la plantilla.');
@@ -5526,6 +5583,8 @@ function handleSaveCustomizerTemplate(e) {
     const updated = {
       id: editId,
       product: prod,
+      category,
+      categoryName,
       name: name,
       subtitle: subtitle || 'Plantilla de Grabado',
       file: uploadedImg,
@@ -5540,13 +5599,15 @@ function handleSaveCustomizerTemplate(e) {
       templates.push(updated);
     }
     saveCustomizerTemplates(templates);
-    logAuditAction('Edición de Plantilla', `Plantilla "${name}" (${prod}) actualizada`);
+    logAuditAction('Edición de Plantilla', `Plantilla "${name}" (${prod} • ${categoryName}) actualizada`);
     showAdminToast(`¡Plantilla "${name}" actualizada y sincronizada con el servidor!`, 'fa-circle-check');
   } else {
     const newId = 'tpl_custom_' + Date.now();
     const newTpl = {
       id: newId,
       product: prod,
+      category,
+      categoryName,
       name: name,
       subtitle: subtitle || 'Plantilla de Grabado',
       file: uploadedImg,
@@ -5556,7 +5617,7 @@ function handleSaveCustomizerTemplate(e) {
     };
     templates.push(newTpl);
     saveCustomizerTemplates(templates);
-    logAuditAction('Alta de Plantilla', `Nueva plantilla "${name}" (${prod}) publicada`);
+    logAuditAction('Alta de Plantilla', `Nueva plantilla "${name}" (${prod} • ${categoryName}) publicada`);
     showAdminToast(`¡Plantilla "${name}" publicada y sincronizada con el servidor!`, 'fa-circle-check');
   }
 
