@@ -31,7 +31,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css?v=20261214-flow3" />
+  <link rel="stylesheet" href="css/styles.css?v=20261215-tech" />
 
   <!-- Immediate Theme Initializer (Modo Claro Exclusivo) -->
   <script>
@@ -1087,68 +1087,6 @@
   </button>
 
   <!-- ==========================================================================
-       MODAL: FINALIZAR PERSONALIZACIÓN (COMPRA ONLINE O WHATSAPP O CONTINUAR)
-       ========================================================================== -->
-  <div class="modal-overlay" id="completion-modal">
-    <div class="modal-box modal-completion-box">
-      <button class="modal-close-icon" onclick="closeCompletionModal()" aria-label="Cerrar ventana">
-        <i class="fas fa-times"></i>
-      </button>
-
-      <div class="completion-modal-inner">
-        <div class="completion-icon-circle">
-          <i class="fas fa-check"></i>
-        </div>
-        <h3 class="completion-title">¡Tu mate quedó personalizado!</h3>
-        <p class="completion-subtitle">
-          El diseño exclusivo para la virola ya está configurado y guardado. ¿Cómo deseás continuar?
-        </p>
-
-        <!-- Summary Preview Box -->
-        <div class="completion-summary-preview" id="completion-summary-preview">
-          <!-- Populated via JS -->
-        </div>
-
-        <!-- 3 Clear Action Paths -->
-        <div class="completion-actions-grid">
-          <!-- Option 1: Seguir comprando / Ver carrito -->
-          <button type="button" class="btn-completion-choice btn-choice-continue"
-            onclick="handleFinishAndContinueShopping()">
-            <div class="choice-icon"><i class="fas fa-shopping-bag"></i></div>
-            <div class="choice-text">
-              <strong>Guardar en Carrito y Seguir Comprando</strong>
-              <span>Agrega el mate con su grabado y volvé al catálogo</span>
-            </div>
-            <i class="fas fa-chevron-right choice-arrow"></i>
-          </button>
-
-          <!-- Option 2: Finalizar Compra Online Directa -->
-          <button type="button" class="btn-completion-choice btn-choice-checkout"
-            onclick="handleFinishAndOpenCheckout()">
-            <div class="choice-icon"><i class="fas fa-credit-card"></i></div>
-            <div class="choice-text">
-              <strong>Iniciar Compra Online Ahora</strong>
-              <span>Pagar por Transferencia (10% OFF) o Tarjeta en la Web</span>
-            </div>
-            <i class="fas fa-chevron-right choice-arrow"></i>
-          </button>
-
-          <!-- Option 3: Finalizar y Pedir por WhatsApp -->
-          <button type="button" class="btn-completion-choice btn-choice-whatsapp"
-            onclick="handleFinishAndOrderWhatsApp()">
-            <div class="choice-icon"><i class="fab fa-whatsapp"></i></div>
-            <div class="choice-text">
-              <strong>Pedir y Coordinar por WhatsApp</strong>
-              <span>Enviar el pedido con el diseño listo a nuestro equipo</span>
-            </div>
-            <i class="fas fa-chevron-right choice-arrow"></i>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==========================================================================
        CART DRAWER
        ========================================================================== -->
   <div class="cart-drawer-overlay" id="cart-drawer-overlay" onclick="closeCartDrawer()"></div>
@@ -1731,7 +1669,7 @@
           </div>
 
           <button id="qv-btn-personalize" class="btn btn-outline-dark"
-            onclick="if (currentQuickViewProduct) { selectStudioMate(currentQuickViewProduct.id); closeQuickView(); }"
+            onclick="if (currentQuickViewProduct) { selectCatalogModelInFlow(currentQuickViewProduct.id); closeQuickView(); }"
             style="margin-top: 8px; width: 100%; display: none;">
             <i class="fas fa-magic"></i> Seleccionar este Mate en el Taller
           </button>
@@ -1797,11 +1735,11 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts -->
-  <script src="js/products.js"></script>
+  <script src="js/products.js?v=20261215-tech"></script>
   <script src="https://sdk.mercadopago.com/js/v2"></script>
-  <script src="js/mercadopago-checkout.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/customizer-studio.js?v=20261214-flow3"></script>
+  <script src="js/mercadopago-checkout.js?v=20261215-tech"></script>
+  <script src="js/app.js?v=20261215-tech"></script>
+  <script src="js/customizer-studio.js?v=20261215-tech"></script>
 </body>
 
 </html>

@@ -37,7 +37,7 @@ const PRODUCTS_CATALOG = {
     models: [
       { id: 'termo-1', name: 'Termo Media Manija Cuero Acero Inox 1L', price: 42900, image: 'assets/images/cat_termos.jpg' },
       { id: 'termo-2', name: 'Termo Acero Negro Matte Black 1L', price: 44500, image: 'assets/images/banner_2.jpg' },
-      { id: 'termo-3', name: 'Termo Stanley Clásico 1L Doble Capa', price: 48900, image: 'assets/images/prod_termo_stanley.jpg' }
+      { id: 'termo-3', name: 'Termo Stanley Clásico 1L Doble Capa', price: 48900, image: 'assets/images/cat_termos.jpg' }
     ]
   },
   caja: {
@@ -3041,10 +3041,6 @@ function addVectorToVirola(itemId, catKey) {
   updatePriceDisplay();
   if (studio.viewMode === '360') render360Canvas();
   showNotificationToast(`Diseño "${itemDef.name}" agregado a la pieza`, 'fa-shield-halved');
-}
-
-function applyPhraseToVirola(phraseText) {
-  addNewTextBlock(phraseText, 'bottom');
 }
 
 // Modal de Catálogo Completo

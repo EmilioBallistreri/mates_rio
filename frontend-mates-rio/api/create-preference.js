@@ -1,11 +1,58 @@
 // ==========================================================================
 // VERCEL / SERVERLESS ENDPOINT: CREAR PREFERENCIA MERCADO PAGO - MATES RÍO
+// - Lee MERCADOPAGO_ACCESS_TOKEN solo desde variables de entorno (sin hardcodear)
+// - Valida precios reales contra el catálogo / Supabase para evitar manipulación
+// - Adjunta notification_url al Webhook oficial para confirmar pagos en servidor
 // ==========================================================================
+const fs = require('fs');
+const path = require('path');
+const { readFromSupabase } = require('./store-state');
 
-const MP_ACCESS_TOKEN = process.env.MERCADOPAGO_ACCESS_TOKEN || 'APP_USR-353036032959418-112414-2c054aee001c6185e3dd573c1a14a7e5-2091268509';
+function loadInitialProductsMap() {
+  const map = new Map();
+  try {
+    const filePath = path.join(__dirname, '../../backend-mates-rio/src/data/initialProducts.json');
+    if (fs.existsSync(filePath)) {
+      const list = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      if (Array.isArray(list)) {
+        list.forEach((p) => {
+          if (p && p.id) map.set(p.id, p);
+        });
+      }
+    }
+  } catch (e) {}
+  return map;
+}
+
+async function buildAuthoritativePriceMap() {
+  const map = loadInitialProductsMap();
+  try {
+    const state = await readFromSupabase();
+    if (state && !state._error) {
+      if (Array.isArray(state.customProducts)) {
+        state.customProducts.forEach((p) => {
+          if (p && p.id) map.set(p.id, { ...(map.get(p.id) || {}), ...p });
+        });
+      }
+      if (state.editedProducts && typeof state.editedProducts === 'object') {
+        Object.keys(state.editedProducts).forEach((id) => {
+          map.set(id, { ...(map.get(id) || {}), ...state.editedProducts[id] });
+        });
+      }
+      if (state.inventory && typeof state.inventory === 'object') {
+        Object.keys(state.inventory).forEach((id) => {
+          const inv = state.inventory[id];
+          if (inv && typeof inv === 'object') {
+            map.set(id, { ...(map.get(id) || {}), ...inv });
+          }
+        });
+      }
+    }
+  } catch (e) {}
+  return map;
+}
 
 module.exports = async function handler(req, res) {
-  // Configuración de CORS
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
@@ -16,6 +63,14 @@ module.exports = async function handler(req, res) {
 
   if (req.method !== 'POST') {
     return res.status(405).json({ success: false, message: 'Método no permitido. Utilizar POST.' });
+  }
+
+  const mpAccessToken = (process.env.MERCADOPAGO_ACCESS_TOKEN || '').trim();
+  if (!mpAccessToken) {
+    return res.status(503).json({
+      success: false,
+      message: 'Pasarela de Mercado Pago no configurada en servidor. Cargá MERCADOPAGO_ACCESS_TOKEN en Vercel Environment Variables.'
+    });
   }
 
   try {
@@ -46,18 +101,38 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // Normalizar items para la API de Mercado Pago
-    const mpItems = items.map((item, idx) => ({
-      id: String(item.id || `item_${idx + 1}`),
-      title: String(item.title || item.name || 'Producto Mates Río').substring(0, 255),
-      description: item.description ? String(item.description).substring(0, 255) : undefined,
-      picture_url: item.picture_url || item.image || undefined,
-      quantity: Math.max(1, parseInt(item.quantity, 10) || 1),
-      currency_id: 'ARS',
-      unit_price: Math.max(1, Math.round(Number(item.unit_price || item.price || 0)))
-    }));
+    const priceMap = await buildAuthoritativePriceMap();
+    const isWholesale = Boolean(metadata && (metadata.channel === 'mayorista' || metadata.isWholesale));
 
-    // Agregar costo de envío si corresponde
+    // Normalizar items verificando precios reales contra catálogo/Supabase
+    const mpItems = items.map((item, idx) => {
+      const rawId = String(item.productId || item.id || `item_${idx + 1}`);
+      const baseId = rawId.replace(/_custom_\d+$/, '');
+      const catalogProd = priceMap.get(rawId) || priceMap.get(baseId);
+      const clientPrice = Math.round(Number(item.unit_price || item.price || 0));
+
+      let verifiedPrice = clientPrice;
+      if (catalogProd) {
+        const officialPrice = isWholesale && Number(catalogProd.wholesalePrice) > 0
+          ? Math.round(Number(catalogProd.wholesalePrice))
+          : Math.round(Number(catalogProd.price || 0));
+        // Nunca permitir cobrar por debajo del precio oficial del catálogo
+        if (officialPrice > 0 && clientPrice < officialPrice) {
+          verifiedPrice = officialPrice;
+        }
+      }
+
+      return {
+        id: rawId,
+        title: String(item.title || item.name || (catalogProd && catalogProd.name) || 'Producto Mates Río').substring(0, 255),
+        description: item.description ? String(item.description).substring(0, 255) : undefined,
+        picture_url: (item.picture_url || item.image || '').startsWith('http') ? (item.picture_url || item.image) : undefined,
+        quantity: Math.max(1, parseInt(item.quantity, 10) || 1),
+        currency_id: 'ARS',
+        unit_price: Math.max(1, verifiedPrice)
+      };
+    });
+
     const numShipping = Math.max(0, Math.round(Number(shipping_cost || 0)));
     if (numShipping > 0) {
       mpItems.push({
@@ -69,7 +144,7 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const origin = req.headers.origin || req.headers.referer || 'https://matesrio.com.ar';
+    const origin = req.headers.origin || (req.headers.host ? `https://${req.headers.host}` : 'https://mates-rio.vercel.app');
     const cleanOrigin = origin.replace(/\/$/, '');
     const isLocalhost = cleanOrigin.includes('localhost') || cleanOrigin.includes('127.0.0.1');
     const autoReturnVal = isLocalhost ? undefined : (auto_return || 'approved');
@@ -101,6 +176,7 @@ module.exports = async function handler(req, res) {
       },
       back_urls: finalBackUrls,
       ...(autoReturnVal ? { auto_return: autoReturnVal } : {}),
+      ...(!isLocalhost ? { notification_url: `${cleanOrigin}/api/mercadopago-webhook` } : {}),
       external_reference: String(external_reference || `RIO-${Date.now()}`),
       statement_descriptor: 'MATES RIO',
       binary_mode: false,
@@ -114,7 +190,7 @@ module.exports = async function handler(req, res) {
     const mpResponse = await fetch('https://api.mercadopago.com/checkout/preferences', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${MP_ACCESS_TOKEN}`,
+        Authorization: `Bearer ${mpAccessToken}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(preferencePayload)

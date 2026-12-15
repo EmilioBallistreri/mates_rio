@@ -65,7 +65,7 @@ const PRODUCTS_DATA = [
     "originalPrice": 56000,
     "badge": "16% OFF",
     "badgeType": "promo",
-    "image": "assets/images/prod_mate_torpedo.jpg",
+    "image": "assets/images/cat_mates.jpg",
     "description": "Kit listo para regalar o empezar a matear. Mate Torpedo uruguayo forrado en cuero, Bombilla Pico de Loro y Yerba Mate Seleccionada 500g.",
     "specs": [
       "Mate Torpedo cuero vacuno",
@@ -141,7 +141,7 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/prod_mate_camionero.jpg",
+    "image": "assets/images/banner_1.jpg",
     "description": "Mate Camionero de boca ancha que facilita el armado de la montañita. Virola de acero inoxidable pulido espejo y cuerpo de cuero vacuno.",
     "specs": [
       "Calabaza gruesa de boca ancha",
@@ -165,7 +165,7 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/prod_mate_torpedo.jpg",
+    "image": "assets/images/cat_mates.jpg",
     "description": "Diseño ergonómico que calza cómodo en la mano. Calabaza seleccionada, forrado en cuero marrón suela y virola cincelada.",
     "specs": [
       "Formato Torpedo ergonómico",
@@ -241,7 +241,7 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/prod_termo_acero.jpg",
+    "image": "assets/images/cat_termos.jpg",
     "description": "Termo clásico uruguayo con media manija rebatible y pico cebador de precisión. Doble capa de acero inoxidable con aislamiento al vacío.",
     "specs": [
       "Capacidad 1 Litro • Acero Inoxidable 304",
@@ -317,7 +317,7 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/prod_bombilla_alpaca.jpg",
+    "image": "assets/images/cat_accesorios.jpg",
     "description": "Bombilla artesanal de alpaca maciza con curvatura Pico de Loro, caño grueso cincelado y filtro tipo cuchara.",
     "specs": [
       "Alpaca maciza 100% artesanal",
@@ -393,7 +393,7 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/prod_yerba_organica.jpg",
+    "image": "assets/images/cat_yerbas.jpg",
     "description": "Molienda fina tipo uruguaya (PU1) con estacionamiento natural de 24 meses. Cebadas rendidoras y espumosas.",
     "specs": [
       "Peso neto 500 gramos",
@@ -445,7 +445,7 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/prod_canasta_cuero.jpg",
+    "image": "assets/images/prod_canasta_matera.jpg",
     "description": "Canasta matera artesanal confeccionada en cuero vacuno grueso con separador interno para cuatro piezas.",
     "specs": [
       "100% Cuero vacuno legítimo",
@@ -1215,31 +1215,57 @@ window.syncProductsFromStorage = syncProductsFromStorage;
     return anyChanged;
   }
 
-  async function fetchWithFallback(options = {}) {
+  function getAdminAuthToken() {
+    try {
+      return sessionStorage.getItem('mates_rio_admin_token') || localStorage.getItem('mates_rio_admin_token') || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function getAuthHeaders(extra = {}) {
+    const headers = { ...extra };
+    const token = getAdminAuthToken();
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+    return headers;
+  }
+
+  async function fetchWithFallback(options = {}, querySuffix = '') {
     const isGet = !options.method || options.method.toUpperCase() === 'GET';
     const cacheBuster = `?t=${Date.now()}`;
     const baseCandidates = activeApiUrl ? [activeApiUrl, ...getCandidateApiUrls()] : getCandidateApiUrls();
 
     for (const url of [...new Set(baseCandidates)]) {
       try {
-        const targetUrl = isGet ? `${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}` : url;
+        const sep = url.includes('?') ? '&' : '?';
+        const targetUrl = isGet
+          ? `${url}${sep}${querySuffix ? querySuffix + '&' : ''}t=${Date.now()}`
+          : url;
         const res = await fetch(targetUrl, options);
         let json = null;
         try {
           json = await res.json();
         } catch (parseErr) {}
 
-        if (res.ok && json && json.success && json.data) {
+        if (res.ok && json && json.success && (json.data || json.metaOnly)) {
           activeApiUrl = url;
           updateCloudMetaFromResponse(json);
           connectRealtimeStream(url);
           return json;
         }
 
+        if (!isGet && res.status === 401) {
+          lastSyncError = (json && json.message) || 'Sesión administrativa expirada. Volvé a iniciar sesión en el Panel Admin.';
+          notifySyncStatusChanged();
+          return { success: false, status: 401, message: lastSyncError };
+        }
+
         if (!isGet && res.status === 413) {
           lastSyncError = 'El tamaño de los datos supera el límite del servidor (4.5 MB). Comprimí las imágenes o conectá Supabase Storage.';
           notifySyncStatusChanged();
-          return { success: false, message: lastSyncError };
+          return { success: false, status: 413, message: lastSyncError };
         }
 
         if (json && json.meta && json.meta.cloudError) {
@@ -1252,8 +1278,8 @@ window.syncProductsFromStorage = syncProductsFromStorage;
       }
     }
 
-    // Fallback de lectura estática en el mismo origen/puerto (para celulares conectados por Live Server o túnel de un solo puerto)
-    if (isGet && typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http')) {
+    // Fallback de lectura estática en el mismo origen/puerto (solo para GET completo)
+    if (isGet && !querySuffix && typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http')) {
       try {
         const staticMirrorUrl = `assets/store-state.json${cacheBuster}`;
         const res = await fetch(staticMirrorUrl, { method: 'GET', cache: 'no-store' });
@@ -1270,7 +1296,8 @@ window.syncProductsFromStorage = syncProductsFromStorage;
   }
 
   function connectRealtimeStream(baseApiUrl) {
-    if (sseSource || typeof EventSource === 'undefined' || !baseApiUrl) return;
+    // SSE (/stream) solo está disponible en el servidor Express local (:5000), nunca en Vercel Serverless (evita 404 constantes)
+    if (sseSource || typeof EventSource === 'undefined' || !baseApiUrl || !baseApiUrl.includes(':5000')) return;
     try {
       const streamUrl = baseApiUrl.replace(/\/$/, '') + '/stream';
       sseSource = new EventSource(streamUrl);
@@ -1316,7 +1343,7 @@ window.syncProductsFromStorage = syncProductsFromStorage;
       const endpoint = getUploadEndpointUrl();
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           dataUrl,
           folder: opts.folder || 'uploads',
@@ -1342,7 +1369,7 @@ window.syncProductsFromStorage = syncProductsFromStorage;
 
     const json = await fetchWithFallback({
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(bodyObj)
     });
 
@@ -1350,7 +1377,9 @@ window.syncProductsFromStorage = syncProductsFromStorage;
       if (json.data.updatedAt) {
         lastKnownServerTimestamp = Number(json.data.updatedAt);
         window._isApplyingCloudSync = true;
-        localStorage.setItem('mates_rio_state_updated_at', String(lastKnownServerTimestamp));
+        try {
+          localStorage.setItem('mates_rio_state_updated_at', String(lastKnownServerTimestamp));
+        } catch (e) {}
         window._isApplyingCloudSync = false;
       }
       if (json.data.version) {
@@ -1459,11 +1488,16 @@ window.syncProductsFromStorage = syncProductsFromStorage;
     }
   }
 
-  // Interceptar localStorage.setItem para sincronizar automáticamente al instante cualquier cambio hecho en el Admin
+  // Interceptar localStorage.setItem con protección ante QuotaExceededError (iOS/Safari)
   const _origSetItem = Storage.prototype.setItem;
   Storage.prototype.setItem = function(key, value) {
     const prevValue = this === window.localStorage ? this.getItem(key) : null;
-    _origSetItem.call(this, key, value);
+    try {
+      _origSetItem.call(this, key, value);
+    } catch (quotaErr) {
+      console.warn(`Almacenamiento local lleno al guardar "${key}":`, quotaErr && quotaErr.name);
+      return;
+    }
 
     // Ignorar si estamos aplicando datos del servidor, haciendo seeding inicial por defecto, o si el valor no cambió
     if (
@@ -1516,31 +1550,49 @@ window.syncProductsFromStorage = syncProductsFromStorage;
   window.addEventListener('hashchange', checkUrlSyncHash);
   checkUrlSyncHash();
 
-  // Sincronizar inmediatamente al cargar, al enfocar o cambiar visibilidad, y cada 2.5 segundos
+  // Consulta liviana (~120 bytes): solo descarga el catálogo completo cuando la versión en la nube cambió
+  async function checkRemoteMetaAndPullIfChanged() {
+    if (Object.keys(pendingPatch).length > 0) {
+      await flushPendingPatchesNow();
+      return;
+    }
+    if (!hasCompletedInitialPull) {
+      await pullStoreStateFromServer();
+      return;
+    }
+    const metaRes = await fetchWithFallback({ method: 'GET', cache: 'no-store' }, 'metaOnly=1');
+    if (!metaRes || !metaRes.meta) return;
+    const remoteTs = Number(metaRes.meta.updatedAt || 0);
+    const remoteVer = Number(metaRes.meta.version || 0);
+    if (remoteTs > 0 && (remoteTs !== lastKnownServerTimestamp || remoteVer !== lastKnownServerVersion)) {
+      await pullStoreStateFromServer();
+    }
+  }
+
+  // Sincronización inicial única + verificación liviana por versión (ahorra ~99% de tráfico móvil y cuota Supabase)
   pullStoreStateFromServer();
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       checkUrlSyncHash();
-      pullStoreStateFromServer();
     });
   }
 
   window.addEventListener('focus', () => {
-    pullStoreStateFromServer();
+    checkRemoteMetaAndPullIfChanged();
   });
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
-      pullStoreStateFromServer();
+      checkRemoteMetaAndPullIfChanged();
     }
   });
 
   setInterval(() => {
     if (!document.hidden) {
-      pullStoreStateFromServer();
+      checkRemoteMetaAndPullIfChanged();
     }
-  }, 2500);
+  }, 30000);
 
   // Gestor unificado de sincronización y respaldo
   window.MatesRioSyncManager = {
@@ -1652,9 +1704,11 @@ window.syncProductsFromStorage = syncProductsFromStorage;
 
   window.MatesRioCloudSync = {
     pull: pullStoreStateFromServer,
+    checkUpdates: checkRemoteMetaAndPullIfChanged,
     push: pushStoreStateToServer,
     pushNow: flushPendingPatchesNow,
     refresh: refreshAllPageViews,
-    uploadImage: uploadImageToCloud
+    uploadImage: uploadImageToCloud,
+    migrateBase64Media: () => pushStoreStateToServer({ migrateMedia: true, forceTimestamp: true })
   };
 })();

@@ -8,7 +8,6 @@
 
   const MP_CONFIG = {
     publicKey: 'APP_USR-617f12c2-bb8d-4a01-9c1e-95929d12de50',
-    accessToken: 'APP_USR-353036032959418-112414-2c054aee001c6185e3dd573c1a14a7e5-2091268509',
     locale: 'es-AR',
     storeName: 'Mates Río'
   };
@@ -110,64 +109,9 @@
       }
     }
 
-    // 2. Fallback de alta resiliencia directo a la API de Mercado Pago
-    try {
-      const mpDirectItems = payload.items.map(i => ({
-        id: i.id,
-        title: i.title,
-        quantity: i.quantity,
-        currency_id: 'ARS',
-        unit_price: i.unit_price
-      }));
-
-      if (payload.shipping_cost > 0) {
-        mpDirectItems.push({
-          id: 'shipping',
-          title: 'Costo de Envío Oficial',
-          quantity: 1,
-          currency_id: 'ARS',
-          unit_price: payload.shipping_cost
-        });
-      }
-
-      const directRes = await fetch('https://api.mercadopago.com/checkout/preferences', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${MP_CONFIG.accessToken}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          items: mpDirectItems,
-          payer: {
-            name: payload.payer.name,
-            email: payload.payer.email,
-            phone: payload.payer.phone ? { number: String(payload.payer.phone).replace(/\D/g, '') } : undefined,
-            identification: payload.payer.dni ? { type: 'DNI', number: String(payload.payer.dni).replace(/\D/g, '') } : undefined,
-            address: payload.payer.address ? { street_name: String(payload.payer.address).substring(0, 200) } : undefined
-          },
-          back_urls: payload.back_urls,
-          ...(autoReturnVal ? { auto_return: autoReturnVal } : {}),
-          external_reference: payload.external_reference,
-          statement_descriptor: 'MATES RIO'
-        })
-      });
-
-      if (directRes.ok) {
-        const directData = await directRes.json();
-        if (directData && directData.init_point) {
-          return {
-            success: true,
-            preferenceId: directData.id,
-            initPoint: directData.init_point,
-            sandboxInitPoint: directData.sandbox_init_point
-          };
-        }
-      }
-    } catch (directErr) {
-      console.error('Error en fallback directo Mercado Pago:', directErr);
-    }
-
-    throw new Error('No se pudo generar la preferencia de Mercado Pago');
+    // Todas las preferencias se crean exclusivamente desde el servidor (/api/create-preference)
+    // para no exponer el Access Token privado de Mercado Pago en el navegador.
+    throw new Error('No se pudo conectar con la pasarela segura de Mercado Pago. Intentá nuevamente o finalizá por WhatsApp.');
   }
 
   /**

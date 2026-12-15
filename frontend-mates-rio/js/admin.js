@@ -6,14 +6,7 @@
 // ==========================================================================
 // 1. CONFIG & CREDENTIALS
 // ==========================================================================
-const ADMIN_CREDENTIALS = [
-  {
-    email: "mates.rio6@gmail.com",
-    password: "matesriomanavella6",
-    name: "Administrador General Mates Río",
-    role: "Super Administrador"
-  }
-];
+const ADMIN_CREDENTIALS = [];
 
 // Current Admin Session State
 let currentAdminUser = null;
@@ -64,9 +57,11 @@ document.addEventListener('DOMContentLoaded', () => {
   checkAdminSession();
 });
 
-// Check if an admin session already exists
+// Check if an admin session already exists (requiere token firmado del servidor en producción HTTPS)
 function checkAdminSession() {
   const session = sessionStorage.getItem('mates_rio_admin_session') || localStorage.getItem('mates_rio_admin_session');
+  const token = sessionStorage.getItem('mates_rio_admin_token') || localStorage.getItem('mates_rio_admin_token');
+  const requiresServerToken = typeof window !== 'undefined' && window.location && window.location.protocol === 'https:';
   let hasValidAdmin = false;
 
   const isAdminRole = (u) => {
@@ -76,7 +71,7 @@ function checkAdminSession() {
     return r.includes('admin') || e === 'mates.rio6@gmail.com';
   };
 
-  if (session) {
+  if (session && (!requiresServerToken || token)) {
     try {
       const user = JSON.parse(session);
       if (isAdminRole(user)) {
@@ -89,7 +84,7 @@ function checkAdminSession() {
   }
 
   // Also check if user is already logged in as admin in main store session
-  if (!hasValidAdmin) {
+  if (!hasValidAdmin && (!requiresServerToken || token)) {
     try {
       const storeUserStr = localStorage.getItem('mates_rio_user');
       if (storeUserStr) {
@@ -196,48 +191,70 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Handle login attempt
-function handleAdminLogin(e) {
+// Handle login attempt via server-side /api/admin-auth (sin contraseñas en el navegador)
+async function handleAdminLogin(e) {
   e.preventDefault();
 
   const email = document.getElementById('admin-email')?.value.trim().toLowerCase();
   const password = document.getElementById('admin-password')?.value;
   const errorBox = document.getElementById('admin-error-box');
-  const errorText = document.getElementById('admin-error-text');
+  const submitBtn = document.getElementById('btn-admin-submit');
 
   if (!email || !password) return;
 
-  // 1. Check in hardcoded admin list
-  let found = ADMIN_CREDENTIALS.find(u => u.email.toLowerCase() === email && u.password === password);
-
-  // 2. Check in registered users database (localStorage)
-  if (!found) {
-    const usersDb = JSON.parse(localStorage.getItem('mates_rio_users_db')) || [];
-    const dbUser = usersDb.find(u => u.email.toLowerCase() === email);
-
-    if (dbUser) {
-      if (dbUser.password === password) {
-        if (dbUser.role === 'admin' || dbUser.role === 'Super Administrador') {
-          found = {
-            email: dbUser.email,
-            name: dbUser.name,
-            role: "Super Administrador"
-          };
-        } else {
-          // Security violation: customer tried to access admin panel!
-          showGateError('Acceso Denegado: Tu cuenta no posee permisos de administrador. Esta sección es exclusiva para el personal autorizado de Mates Río.');
-          logAuditAction('Intento de Acceso No Autorizado', `Cliente ${dbUser.name} (${dbUser.email}) intentó entrar al panel.`);
-          return;
-        }
-      }
-    }
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
   }
 
-  if (found) {
-    if (errorBox) errorBox.style.display = 'none';
-    loginAdminSuccess(found, true);
-  } else {
-    showGateError('Credenciales incorrectas. Verificá tu correo y contraseña de administrador.');
+  try {
+    let found = null;
+    let authToken = null;
+
+    // 1. Autenticación segura en servidor (/api/admin-auth)
+    try {
+      const res = await fetch('/api/admin-auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && json && json.success && json.token && json.user) {
+        found = json.user;
+        authToken = json.token;
+      } else if (res.status === 401) {
+        showGateError((json && json.message) || 'Credenciales incorrectas. Verificá tu correo y contraseña de administrador.');
+        return;
+      }
+    } catch (netErr) {
+      // Fallback solo para entornos offline sin /api/admin-auth
+      const usersDb = JSON.parse(localStorage.getItem('mates_rio_users_db')) || [];
+      const dbUser = usersDb.find(u => u.email && u.email.toLowerCase() === email && u.password === password);
+      if (dbUser && (dbUser.role === 'admin' || dbUser.role === 'Super Administrador')) {
+        found = { email: dbUser.email, name: dbUser.name, role: 'Super Administrador' };
+      }
+    }
+
+    if (found) {
+      if (authToken) {
+        try {
+          sessionStorage.setItem('mates_rio_admin_token', authToken);
+          localStorage.setItem('mates_rio_admin_token', authToken);
+        } catch (err) {}
+      }
+      if (errorBox) errorBox.style.display = 'none';
+      loginAdminSuccess(found, true);
+      if (window.MatesRioCloudSync && typeof window.MatesRioCloudSync.pull === 'function') {
+        window.MatesRioCloudSync.pull();
+      }
+    } else {
+      showGateError('Credenciales incorrectas. Verificá tu correo y contraseña de administrador.');
+    }
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<i class="fas fa-key"></i> Iniciar Sesión en el Panel';
+    }
   }
 }
 
@@ -286,6 +303,8 @@ function handleAdminLogout() {
     logAuditAction('Cierre de Sesión', `Usuario ${currentAdminUser?.name || 'Admin'} cerró su sesión.`);
     sessionStorage.removeItem('mates_rio_admin_session');
     localStorage.removeItem('mates_rio_admin_session');
+    sessionStorage.removeItem('mates_rio_admin_token');
+    localStorage.removeItem('mates_rio_admin_token');
     currentAdminUser = null;
     showSecurityGate();
     showAdminToast('Sesión administrativa finalizada correctamente', 'fa-arrow-right-from-bracket');
@@ -1026,11 +1045,6 @@ function openEditProductModal(productId) {
 function closeEditProductModal() {
   const modal = document.getElementById('edit-product-modal');
   if (modal) modal.classList.remove('active');
-}
-
-function deleteProductFromModal() {
-  const id = document.getElementById('edit-product-id')?.value;
-  if (id) deleteProduct(id);
 }
 
 function saveProductEdits() {
@@ -2014,7 +2028,6 @@ function initUsersDB() {
         name: "Administrador General Mates Río",
         email: "mates.rio6@gmail.com",
         phone: "3513830111",
-        password: "matesriomanavella6",
         role: "admin"
       },
       {

@@ -1,10 +1,13 @@
 const fs = require('fs');
 const path = require('path');
+const { verifyAdminRequest } = require('./_admin-auth-helper');
+const { uploadDataUrlToSupabaseStorage } = require('./upload-image');
 
 const TMP_STATE_FILE = path.join('/tmp', 'mates_rio_store_state.json');
 const STATIC_STATE_FILE = path.join(__dirname, '../assets/store-state.json');
 
-const ALLOWED_KEYS = [
+// Claves que requieren sesión administrativa autenticada para modificarse
+const ADMIN_ONLY_KEYS = [
   'customProducts',
   'editedProducts',
   'deletedProducts',
@@ -19,13 +22,15 @@ const ALLOWED_KEYS = [
   'deletedCustomizerTemplates',
   'themeMode',
   'supplierPurchases',
-  'orders',
-  'wholesaleOrders',
   'wholesaleClients',
   'wholesaleAccounts',
-  'usersDb',
   'auditLog'
 ];
+
+// Claves donde los clientes de la tienda pueden anexar pedidos/registros
+const CUSTOMER_APPEND_KEYS = ['orders', 'wholesaleOrders', 'usersDb'];
+
+const ALLOWED_KEYS = [...ADMIN_ONLY_KEYS, ...CUSTOMER_APPEND_KEYS];
 
 let memoryState = {
   customProducts: null,
@@ -73,7 +78,6 @@ function getSupabaseConfig() {
 
 function buildSupabaseHeaders(key, extra = {}) {
   const headers = { apikey: key, ...extra };
-  // Las nuevas claves sb_secret_ NO son JWT y deben ir solo en apikey (sin Authorization: Bearer)
   if (!key.startsWith('sb_secret_') && !key.startsWith('sb_publishable_')) {
     headers.Authorization = `Bearer ${key}`;
   }
@@ -129,6 +133,36 @@ function sanitizeStateForStorage(stateObj) {
     }
   });
   return clean;
+}
+
+// Consulta ultra liviana (~100 bytes) para polling sin descargar el JSON completo
+async function readSupabaseMetaOnly() {
+  const sb = getSupabaseConfig();
+  if (!sb || typeof fetch === 'undefined') return null;
+
+  try {
+    const endpoint = `${sb.url}/rest/v1/${encodeURIComponent(sb.table)}?id=eq.main&select=version,updated_at`;
+    const res = await fetch(endpoint, {
+      method: 'GET',
+      headers: buildSupabaseHeaders(sb.key, { Accept: 'application/json' }),
+      cache: 'no-store'
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      return { _error: `Supabase META ${res.status}: ${errText.slice(0, 180)}`, _storageMode: 'supabase-error' };
+    }
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows.length > 0) {
+      return {
+        version: Number(rows[0].version || 1),
+        updatedAt: Number(rows[0].updated_at || 0),
+        _storageMode: 'supabase'
+      };
+    }
+    return { version: 1, updatedAt: 0, _storageMode: 'supabase' };
+  } catch (e) {
+    return { _error: `Supabase META exception: ${e.message}`, _storageMode: 'supabase-error' };
+  }
 }
 
 async function readFromSupabase() {
@@ -202,14 +236,128 @@ async function writeToSupabase(stateObj) {
   }
 }
 
-async function readFromCloudStore() {
-  // 1. Prioridad principal: Supabase PostgreSQL
-  const sb = getSupabaseConfig();
-  if (sb) {
-    return await readFromSupabase();
+// Migra automáticamente imágenes Base64 pesadas (> 15 KB) dentro del estado a Supabase Storage
+async function migrateHeavyBase64Media(stateObj) {
+  if (!getSupabaseConfig()) return 0;
+  let migrated = 0;
+
+  async function maybeUpload(val, folder, nameHint) {
+    if (typeof val !== 'string' || !val.startsWith('data:image/') || val.length < 15000) {
+      return val;
+    }
+    try {
+      const res = await uploadDataUrlToSupabaseStorage(val, { folder, filename: nameHint || 'media' });
+      if (res && res.success && res.url) {
+        migrated++;
+        return res.url;
+      }
+    } catch (e) {}
+    return val;
   }
 
-  // 2. Fallback: Upstash Redis / Vercel KV
+  // 1. Productos personalizados
+  if (Array.isArray(stateObj.customProducts)) {
+    for (const p of stateObj.customProducts) {
+      if (!p || typeof p !== 'object') continue;
+      p.image = await maybeUpload(p.image, 'products', p.id || p.name);
+      if (Array.isArray(p.images)) {
+        for (let i = 0; i < p.images.length; i++) {
+          p.images[i] = await maybeUpload(p.images[i], 'products', `${p.id || 'prod'}_${i}`);
+        }
+      }
+    }
+  }
+
+  // 2. Inventario
+  if (stateObj.inventory && typeof stateObj.inventory === 'object') {
+    for (const k of Object.keys(stateObj.inventory)) {
+      const item = stateObj.inventory[k];
+      if (!item || typeof item !== 'object') continue;
+      item.image = await maybeUpload(item.image, 'products', k);
+      if (Array.isArray(item.images)) {
+        for (let i = 0; i < item.images.length; i++) {
+          item.images[i] = await maybeUpload(item.images[i], 'products', `${k}_${i}`);
+        }
+      }
+    }
+  }
+
+  // 3. Productos editados
+  if (stateObj.editedProducts && typeof stateObj.editedProducts === 'object') {
+    for (const k of Object.keys(stateObj.editedProducts)) {
+      const item = stateObj.editedProducts[k];
+      if (!item || typeof item !== 'object') continue;
+      item.image = await maybeUpload(item.image, 'products', k);
+      if (Array.isArray(item.images)) {
+        for (let i = 0; i < item.images.length; i++) {
+          item.images[i] = await maybeUpload(item.images[i], 'products', `${k}_${i}`);
+        }
+      }
+    }
+  }
+
+  // 4. Slides / Banners y Categorías
+  if (Array.isArray(stateObj.homeSlides)) {
+    for (const s of stateObj.homeSlides) {
+      if (s && typeof s === 'object') {
+        s.image = await maybeUpload(s.image, 'slides', s.id || s.title);
+      }
+    }
+  }
+  if (Array.isArray(stateObj.categories)) {
+    for (const c of stateObj.categories) {
+      if (c && typeof c === 'object') {
+        c.image = await maybeUpload(c.image, 'categories', c.id || c.name);
+      }
+    }
+  }
+
+  // 5. Plantillas e Íconos pesados del personalizador
+  if (Array.isArray(stateObj.customizerTemplates)) {
+    for (const t of stateObj.customizerTemplates) {
+      if (!t || typeof t !== 'object') continue;
+      t.file = await maybeUpload(t.file, 'templates', t.id || t.name);
+      if (Array.isArray(t.items)) {
+        for (const it of t.items) {
+          if (it && typeof it === 'object' && it.file) {
+            it.file = await maybeUpload(it.file, 'templates', t.id || 'tpl');
+          }
+        }
+      }
+    }
+  }
+  if (Array.isArray(stateObj.customizerIcons)) {
+    for (const ic of stateObj.customizerIcons) {
+      if (!ic || typeof ic !== 'object') continue;
+      ic.file = await maybeUpload(ic.file, 'icons', ic.id || ic.name);
+      if (ic.fileBlack) ic.fileBlack = await maybeUpload(ic.fileBlack, 'icons', `${ic.id || 'ic'}_b`);
+      if (ic.fileWhite) ic.fileWhite = await maybeUpload(ic.fileWhite, 'icons', `${ic.id || 'ic'}_w`);
+    }
+  }
+
+  return migrated;
+}
+
+// Fusión segura para claves públicas de clientes (solo agrega entradas nuevas por id/email, nunca borra pedidos previos)
+function safeMergeCustomerArray(existingArr, incomingArr, idField) {
+  const base = Array.isArray(existingArr) ? [...existingArr] : [];
+  if (!Array.isArray(incomingArr)) return base;
+  const existingKeys = new Set(base.map((x) => x && x[idField]).filter(Boolean));
+  incomingArr.forEach((item) => {
+    if (!item || typeof item !== 'object') return;
+    const key = item[idField];
+    if (key && !existingKeys.has(key)) {
+      base.unshift(item);
+      existingKeys.add(key);
+    }
+  });
+  return base;
+}
+
+async function readFromCloudStore() {
+  const sb = getSupabaseConfig();
+  if (sb) return await readFromSupabase();
+
   const kvUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
   const kvToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
   if (kvUrl && kvToken && typeof fetch !== 'undefined') {
@@ -230,42 +378,13 @@ async function readFromCloudStore() {
     } catch (e) {}
   }
 
-  // 3. Fallback opcional: GitHub
-  const ghToken = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-  const ghRepo = process.env.GITHUB_REPOSITORY || 'EmilioBallistreri/mates_rio';
-  if (ghToken && typeof fetch !== 'undefined') {
-    try {
-      const res = await fetch(`https://api.github.com/repos/${ghRepo}/contents/frontend-mates-rio/assets/store-state.json`, {
-        headers: {
-          Authorization: `Bearer ${ghToken}`,
-          Accept: 'application/vnd.github.v3+json',
-          'User-Agent': 'mates-rio-sync'
-        },
-        cache: 'no-store'
-      });
-      if (res.ok) {
-        const fileInfo = await res.json();
-        if (fileInfo && fileInfo.content) {
-          const contentStr = Buffer.from(fileInfo.content, 'base64').toString('utf8');
-          const parsed = JSON.parse(contentStr);
-          const dataObj = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
-          return { ...dataObj, _storageMode: 'github' };
-        }
-      }
-    } catch (e) {}
-  }
-
   return null;
 }
 
 async function writeToCloudStore(stateObj) {
-  // 1. Prioridad principal: Supabase PostgreSQL
   const sb = getSupabaseConfig();
-  if (sb) {
-    return await writeToSupabase(stateObj);
-  }
+  if (sb) return await writeToSupabase(stateObj);
 
-  // 2. Fallback: Upstash Redis / Vercel KV
   const kvUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
   const kvToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
   if (kvUrl && kvToken && typeof fetch !== 'undefined') {
@@ -285,52 +404,13 @@ async function writeToCloudStore(stateObj) {
     }
   }
 
-  // 3. Fallback opcional: GitHub
-  const ghToken = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-  const ghRepo = process.env.GITHUB_REPOSITORY || 'EmilioBallistreri/mates_rio';
-  if (ghToken && typeof fetch !== 'undefined') {
-    try {
-      let sha = null;
-      const getRes = await fetch(`https://api.github.com/repos/${ghRepo}/contents/frontend-mates-rio/assets/store-state.json`, {
-        headers: {
-          Authorization: `Bearer ${ghToken}`,
-          Accept: 'application/vnd.github.v3+json',
-          'User-Agent': 'mates-rio-sync'
-        }
-      });
-      if (getRes.ok) {
-        const curFile = await getRes.json();
-        sha = curFile.sha;
-      }
-      const newContent = Buffer.from(JSON.stringify({ success: true, data: sanitizeStateForStorage(stateObj) }, null, 2)).toString('base64');
-      const putRes = await fetch(`https://api.github.com/repos/${ghRepo}/contents/frontend-mates-rio/assets/store-state.json`, {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${ghToken}`,
-          Accept: 'application/vnd.github.v3+json',
-          'Content-Type': 'application/json',
-          'User-Agent': 'mates-rio-sync'
-        },
-        body: JSON.stringify({
-          message: 'chore(sync): sincronizacion automatica de cambios admin en la nube',
-          content: newContent,
-          sha: sha || undefined
-        })
-      });
-      if (putRes.ok) return { mode: 'github', error: null };
-      return { mode: 'github-error', error: `GitHub HTTP ${putRes.status}` };
-    } catch (e) {
-      return { mode: 'github-error', error: e.message };
-    }
-  }
-
   return { mode: 'local-tmp', error: null };
 }
 
-module.exports = async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Token');
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('CDN-Cache-Control', 'no-store');
   res.setHeader('Vercel-CDN-Cache-Control', 'no-store');
@@ -342,6 +422,64 @@ module.exports = async function handler(req, res) {
   }
 
   const sbConfigured = Boolean(getSupabaseConfig());
+
+  // Modo liviano GET ?metaOnly=1 (ahorra ~99.9% de ancho de banda en polling)
+  const isMetaOnly = req.method === 'GET' && (
+    (req.query && (req.query.metaOnly === '1' || req.query.metaOnly === 'true')) ||
+    (typeof req.url === 'string' && req.url.includes('metaOnly=1'))
+  );
+
+  if (isMetaOnly) {
+    if (sbConfigured) {
+      const metaRow = await readSupabaseMetaOnly();
+      if (metaRow && !metaRow._error) {
+        return res.status(200).json({
+          success: true,
+          metaOnly: true,
+          meta: {
+            serverTime: Date.now(),
+            updatedAt: metaRow.updatedAt || 0,
+            version: metaRow.version || 1,
+            storageMode: 'supabase',
+            cloudPersistent: true,
+            supabaseConfigured: true,
+            cloudError: null
+          }
+        });
+      }
+      if (metaRow && metaRow._error) {
+        return res.status(200).json({
+          success: true,
+          metaOnly: true,
+          meta: {
+            serverTime: Date.now(),
+            updatedAt: 0,
+            version: 1,
+            storageMode: 'supabase-error',
+            cloudPersistent: false,
+            supabaseConfigured: true,
+            cloudError: metaRow._error
+          }
+        });
+      }
+    }
+
+    const tmp = readTmpState();
+    return res.status(200).json({
+      success: true,
+      metaOnly: true,
+      meta: {
+        serverTime: Date.now(),
+        updatedAt: tmp.updatedAt || 0,
+        version: tmp.version || 1,
+        storageMode: 'local-tmp',
+        cloudPersistent: false,
+        supabaseConfigured: sbConfigured,
+        cloudError: null
+      }
+    });
+  }
+
   let current = readTmpState();
   let detectedStorageMode = sbConfigured ? 'supabase' : 'local-tmp';
   let cloudError = null;
@@ -356,7 +494,6 @@ module.exports = async function handler(req, res) {
     } else {
       const cloudTs = Number(cloudState.updatedAt || 0);
       const curTs = Number(current.updatedAt || 0);
-      // Cuando hay base persistente (Supabase/KV), la nube es siempre la fuente de verdad
       if (detectedStorageMode === 'supabase' || detectedStorageMode === 'kv' || cloudTs >= curTs) {
         const cleanCloud = sanitizeStateForStorage(cloudState);
         current = { ...memoryState, ...cleanCloud };
@@ -366,7 +503,7 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  const isPersistent = ['supabase', 'kv', 'github'].includes(detectedStorageMode);
+  const isPersistent = ['supabase', 'kv'].includes(detectedStorageMode);
 
   if (req.method === 'GET') {
     return res.status(200).json({
@@ -392,14 +529,47 @@ module.exports = async function handler(req, res) {
       patch = {};
     }
 
+    const adminUser = verifyAdminRequest(req);
+    const touchesAdminKeys = ADMIN_ONLY_KEYS.some((k) => patch[k] !== undefined) || Boolean(patch.migrateMedia);
+
+    if (touchesAdminKeys && !adminUser) {
+      return res.status(401).json({
+        success: false,
+        message: 'Se requiere sesión administrativa válida para modificar el catálogo o configuración.'
+      });
+    }
+
     let changed = false;
 
-    ALLOWED_KEYS.forEach((key) => {
-      if (patch[key] !== undefined) {
-        current[key] = patch[key];
+    if (adminUser) {
+      ALLOWED_KEYS.forEach((key) => {
+        if (patch[key] !== undefined) {
+          current[key] = patch[key];
+          changed = true;
+        }
+      });
+    } else {
+      // Visitante/cliente sin sesión admin: solo se permite anexar nuevos pedidos o usuarios (nunca borrar ni editar catálogo)
+      if (Array.isArray(patch.orders)) {
+        current.orders = safeMergeCustomerArray(current.orders, patch.orders, 'id');
         changed = true;
       }
-    });
+      if (Array.isArray(patch.wholesaleOrders)) {
+        current.wholesaleOrders = safeMergeCustomerArray(current.wholesaleOrders, patch.wholesaleOrders, 'id');
+        changed = true;
+      }
+      if (Array.isArray(patch.usersDb)) {
+        current.usersDb = safeMergeCustomerArray(current.usersDb, patch.usersDb, 'email');
+        changed = true;
+      }
+    }
+
+    // Migrar automáticamente imágenes Base64 pesadas a Supabase Storage
+    let migratedMediaCount = 0;
+    if (adminUser && sbConfigured && (changed || patch.migrateMedia)) {
+      migratedMediaCount = await migrateHeavyBase64Media(current);
+      if (migratedMediaCount > 0) changed = true;
+    }
 
     let writeResult = { mode: detectedStorageMode, error: cloudError };
     if (changed || patch.forceTimestamp) {
@@ -412,7 +582,7 @@ module.exports = async function handler(req, res) {
 
     const finalMode = writeResult.mode || detectedStorageMode;
     const writeOk = !writeResult.error;
-    const finalPersistent = writeOk && ['supabase', 'kv', 'github'].includes(finalMode);
+    const finalPersistent = writeOk && ['supabase', 'kv'].includes(finalMode);
 
     return res.status(writeOk ? 200 : 502).json({
       success: writeOk,
@@ -429,10 +599,16 @@ module.exports = async function handler(req, res) {
         storageMode: finalMode,
         cloudPersistent: finalPersistent,
         supabaseConfigured: sbConfigured,
+        migratedMediaCount,
         cloudError: writeResult.error || null
       }
     });
   }
 
   return res.status(405).json({ success: false, message: 'Method not allowed' });
-};
+}
+
+handler.readFromSupabase = readFromSupabase;
+handler.writeToSupabase = writeToSupabase;
+handler.sanitizeStateForStorage = sanitizeStateForStorage;
+module.exports = handler;

@@ -25,7 +25,6 @@ const state = {
       name: "Administrador General Mates Río",
       email: "mates.rio6@gmail.com",
       phone: "3513830111",
-      password: "matesriomanavella6",
       role: "admin"
     }
   ],
@@ -553,22 +552,7 @@ function cleanStr(s) {
 
 let promoCurrentSubfilter = 'all';
 
-function filterPromosLive() {
-  const input = document.getElementById('promos-search-input');
-  if (!input) return;
-  state.searchQuery = input.value;
-  renderProducts();
-}
 
-function setPromoSubfilter(subfilter, btnEl) {
-  promoCurrentSubfilter = subfilter;
-  state.promoSubfilter = subfilter;
-  if (btnEl) {
-    document.querySelectorAll('.promos-filter-chips .filter-pill').forEach(btn => btn.classList.remove('active'));
-    btnEl.classList.add('active');
-  }
-  renderProducts();
-}
 
 function getAllProducts() {
   if (typeof PRODUCTS_DATA === 'undefined') return [];
@@ -958,12 +942,6 @@ function removeFromCart(productId) {
   showToast(`"${name}" eliminado del carrito`, 'fa-trash-alt');
 }
 
-function confirmClearCart() {
-  if (state.cart.length === 0) return;
-  if (confirm('¿Estás seguro de que querés vaciar todos los productos de tu carrito?')) {
-    clearCart();
-  }
-}
 
 function clearCart() {
   if (state.cart.length === 0) return;
@@ -1134,42 +1112,6 @@ function updateCartUI() {
 }
 
 // Collapsible Drawer Tools (Cupón & Envío)
-function toggleCartTool(tool) {
-  const couponBox = document.getElementById('collapse-coupon');
-  const shippingBox = document.getElementById('collapse-shipping');
-  const arrowCoupon = document.getElementById('arrow-coupon');
-  const arrowShipping = document.getElementById('arrow-shipping');
-  const btnCoupon = document.getElementById('btn-toggle-coupon');
-  const btnShipping = document.getElementById('btn-toggle-shipping');
-
-  if (tool === 'coupon') {
-    const isOpen = couponBox?.classList.contains('active');
-    couponBox?.classList.toggle('active', !isOpen);
-    arrowCoupon?.classList.toggle('open', !isOpen);
-    btnCoupon?.classList.toggle('active', !isOpen);
-    if (shippingBox) {
-      shippingBox.classList.remove('active');
-      arrowShipping?.classList.remove('open');
-      btnShipping?.classList.remove('active');
-    }
-    if (!isOpen) {
-      setTimeout(() => document.getElementById('cart-coupon-input')?.focus(), 150);
-    }
-  } else if (tool === 'shipping') {
-    const isOpen = shippingBox?.classList.contains('active');
-    shippingBox?.classList.toggle('active', !isOpen);
-    arrowShipping?.classList.toggle('open', !isOpen);
-    btnShipping?.classList.toggle('active', !isOpen);
-    if (couponBox) {
-      couponBox.classList.remove('active');
-      arrowCoupon?.classList.remove('open');
-      btnCoupon?.classList.remove('active');
-    }
-    if (!isOpen) {
-      setTimeout(() => document.getElementById('cart-cp-input')?.focus(), 150);
-    }
-  }
-}
 
 function openCartDrawer() {
   document.getElementById('cart-drawer')?.classList.add('active');
@@ -1454,7 +1396,11 @@ function openWebCheckout(bypassUpsell = false) {
 
   closeCartDrawer();
   const modal = document.getElementById('checkout-modal');
-  if (!modal) return;
+  if (!modal) {
+    // En páginas informativas sin modal de checkout (ej: contacto / corporativo), redirigir al checkout en index.html
+    window.location.href = 'index.html?openCheckout=1';
+    return;
+  }
 
   // Pre-fill user data if logged in
   if (state.currentUser) {
@@ -2009,21 +1955,40 @@ function handleLogin(e) {
   }
 
   const emailLower = email.toLowerCase();
-  const isSuperAdminCred = emailLower === 'mates.rio6@gmail.com' && password === 'matesriomanavella6';
-
   let user = null;
 
-  if (isSuperAdminCred) {
-    user = {
-      name: "Administrador General Mates Río",
-      email: "mates.rio6@gmail.com",
-      phone: "3513830111",
-      password: password,
-      role: "Super Administrador"
-    };
-  } else {
-    user = state.usersDb.find(u => u.email.toLowerCase() === emailLower && u.password === password);
+  // Intentar validación segura de administrador en servidor (/api/admin-auth)
+  if (emailLower === 'mates.rio6@gmail.com') {
+    fetch('/api/admin-auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: emailLower, password })
+    })
+      .then(r => r.json().then(j => ({ ok: r.ok, j })))
+      .then(({ ok, j }) => {
+        if (ok && j && j.success && j.token && j.user) {
+          try {
+            sessionStorage.setItem('mates_rio_admin_token', j.token);
+            localStorage.setItem('mates_rio_admin_token', j.token);
+            localStorage.setItem('mates_rio_admin_session', JSON.stringify(j.user));
+            sessionStorage.setItem('mates_rio_admin_session', JSON.stringify(j.user));
+            localStorage.setItem('mates_rio_user', JSON.stringify(j.user));
+          } catch (err) {}
+          state.currentUser = j.user;
+          updateAuthUI();
+          closeAuthModal();
+          playAuthLoginEffect(j.user, false);
+        } else {
+          showToast((j && j.message) || 'Contraseña de administrador incorrecta', 'fa-exclamation-triangle');
+        }
+      })
+      .catch(() => {
+        showToast('No se pudo validar el acceso de administrador', 'fa-exclamation-triangle');
+      });
+    return;
   }
+
+  user = state.usersDb.find(u => u.email.toLowerCase() === emailLower && u.password === password);
 
   if (user) {
     if (isUserAdmin(user)) {
@@ -2250,33 +2215,8 @@ function ensureMobileDrawerSocialCircles() {
   });
 }
 
-function handleMobileAuthClick() {
-  if (state.currentUser) {
-    return; // Es solo un mensaje de saludo estático cuando hay sesión iniciada
-  }
-  closeMobileDrawer();
-  openAuthModal('login');
-}
 
 // User Profile & Orders Modal with Location and Tabs
-function switchProfileTab(tab) {
-  const tabProfileBtn = document.getElementById('profile-tab-btn-info');
-  const tabOrdersBtn = document.getElementById('profile-tab-btn-orders');
-  const panelProfile = document.getElementById('profile-panel-info');
-  const panelOrders = document.getElementById('profile-panel-orders');
-
-  if (tab === 'orders') {
-    tabOrdersBtn?.classList.add('active');
-    tabProfileBtn?.classList.remove('active');
-    panelOrders?.classList.add('active');
-    panelProfile?.classList.remove('active');
-  } else {
-    tabProfileBtn?.classList.add('active');
-    tabOrdersBtn?.classList.remove('active');
-    panelProfile?.classList.add('active');
-    panelOrders?.classList.remove('active');
-  }
-}
 
 function openProfileModal(initialTab = 'profile') {
   closeUserDropdown();
@@ -2361,29 +2301,6 @@ function updateProfileLocationZoneHint() {
   `;
 }
 
-function saveUserLocation(e) {
-  if (e) e.preventDefault();
-  if (!state.currentUser) return;
-
-  const province = document.getElementById('profile-input-province')?.value || 'Córdoba';
-  const city = document.getElementById('profile-input-city')?.value.trim() || '';
-  const street = document.getElementById('profile-input-street')?.value.trim() || '';
-  const zip = document.getElementById('profile-input-zip')?.value.trim() || '';
-  const notes = document.getElementById('profile-input-notes')?.value.trim() || '';
-
-  state.currentUser.address = { province, city, street, zip, notes };
-
-  // Update in user db & local storage
-  localStorage.setItem('mates_rio_user', JSON.stringify(state.currentUser));
-  const userIdx = state.usersDb.findIndex(u => u.email.toLowerCase() === state.currentUser.email.toLowerCase());
-  if (userIdx !== -1) {
-    state.usersDb[userIdx].address = state.currentUser.address;
-    localStorage.setItem('mates_rio_users_db', JSON.stringify(state.usersDb));
-  }
-
-  updateProfileLocationZoneHint();
-  showToast('¡Ubicación y dirección guardadas correctamente!', 'fa-check-circle');
-}
 
 function renderProfileOrders() {
   const ordersListEl = document.getElementById('profile-orders-list');
@@ -2634,9 +2551,6 @@ function changeQuickViewQty(delta) {
 }
 window.changeQuickViewQty = changeQuickViewQty;
 
-function goToPersonalizarMate(productId) {
-  window.location.href = `personaliza-tu-mate.html?mate=${encodeURIComponent(productId || '')}`;
-}
 window.goToPersonalizarMate = goToPersonalizarMate;
 
 function addQuickViewToCart() {
@@ -2714,78 +2628,8 @@ function handleMobileAuthClick() {
 }
 
 // Admin Web Product Creator Modals (Redirects to Admin Panel)
-function openAdminAddProductModal() {
-  window.location.href = 'admin.html#sec-inventory';
-}
 
-function closeAdminAddProductModal() {
-  const modal = document.getElementById('admin-add-product-modal');
-  if (modal) {
-    modal.classList.remove('active');
-    document.body.style.overflow = '';
-  }
-}
 
-function handleAdminCreateProductWeb(event) {
-  if (event) event.preventDefault();
-  const nameEl = document.getElementById('admin-web-name');
-  const catEl = document.getElementById('admin-web-category');
-  const priceEl = document.getElementById('admin-web-price');
-  const origPriceEl = document.getElementById('admin-web-orig-price');
-  const stockEl = document.getElementById('admin-web-stock');
-  const badgeEl = document.getElementById('admin-web-badge');
-  const badgeTypeEl = document.getElementById('admin-web-badge-type');
-  const imgSelectEl = document.getElementById('admin-web-img-select');
-  const imgCustomEl = document.getElementById('admin-web-img-custom');
-  const descEl = document.getElementById('admin-web-desc');
-
-  if (!nameEl || !priceEl) return;
-
-  const image = (imgSelectEl && imgSelectEl.value === 'custom' && imgCustomEl && imgCustomEl.value.trim())
-    ? imgCustomEl.value.trim()
-    : (imgSelectEl ? imgSelectEl.value : 'assets/images/prod_mate_imperial.jpg');
-
-  const newProduct = {
-    id: `prod-custom-${Date.now()}`,
-    name: nameEl.value.trim(),
-    category: catEl ? catEl.value : 'mates',
-    categoryName: catEl ? catEl.options[catEl.selectedIndex].text.toUpperCase() : 'MATES',
-    price: parseFloat(priceEl.value) || 0,
-    originalPrice: origPriceEl && origPriceEl.value ? parseFloat(origPriceEl.value) : null,
-    stock: stockEl ? parseInt(stockEl.value, 10) : 10,
-    inStock: true,
-    badge: badgeEl && badgeEl.value.trim() ? badgeEl.value.trim() : null,
-    badgeType: badgeTypeEl ? badgeTypeEl.value : 'promo',
-    image: image,
-    rating: 5.0,
-    reviewsCount: 1,
-    description: descEl ? descEl.value.trim() : '',
-    specs: {
-      material: "Selección artesanal Mates Río",
-      garantia: "Garantía artesanal oficial de 6 meses"
-    }
-  };
-
-  try {
-    const customList = JSON.parse(localStorage.getItem('mates_rio_custom_products')) || [];
-    customList.unshift(newProduct);
-    localStorage.setItem('mates_rio_custom_products', JSON.stringify(customList));
-
-    if (typeof PRODUCTS_DATA !== 'undefined') {
-      PRODUCTS_DATA.unshift(newProduct);
-    }
-
-    closeAdminAddProductModal();
-    if (typeof renderProducts === 'function') renderProducts();
-    showToast("¡Producto publicado en el catálogo con éxito!", "fa-check-circle");
-
-    const form = document.getElementById('admin-web-product-form');
-    if (form) form.reset();
-  } catch (err) {
-    console.error("Error guardando producto:", err);
-    alert("Error al publicar el producto: " + err.message);
-  }
-}
 
 // ==========================================================================
 // HOW TO CURE TABS SWITCHER
@@ -3100,6 +2944,14 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       openCartDrawer();
       showToast('¡Mate personalizado guardado en tu carrito!', 'fa-check-circle');
+    }, 350);
+  } else if (urlParams.get('openCheckout') === '1' && state.cart && state.cart.length > 0) {
+    setTimeout(() => {
+      openWebCheckout(true);
+      try {
+        const cleanUrl = window.location.pathname;
+        window.history.replaceState(null, '', cleanUrl);
+      } catch (err) {}
     }, 350);
   }
 
