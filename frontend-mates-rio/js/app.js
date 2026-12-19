@@ -739,7 +739,7 @@ function renderFeaturedProducts() {
 
   // Si no hay productos marcados, tomar 3 productos representativos como fallback
   if (featured.length === 0) {
-    featured = allProds.filter(p => ['mate-1', 'termo-1', 'mate-2', 'promo-1'].includes(p.id));
+    featured = allProds.filter(p => ['mate-imp-liso', 'mate-imp-cincelado', 'termo-media-manija-acero'].includes(p.id));
   }
 
   // Exactamente 2 o 3 productos destacados como solicitó el usuario
@@ -747,7 +747,8 @@ function renderFeaturedProducts() {
 
   container.innerHTML = displayProds.map(prod => {
     const installmentPrice = Math.round(prod.price / 3);
-    const transferPrice = Math.round(prod.price * (1 - (CONFIG.transferDiscountRate || 0.10)));
+    const transferPrice = prod.transferPrice || Math.round(prod.price * (1 - (CONFIG.transferDiscountRate || 0.10)));
+    const transferPct = prod.price > 0 ? Math.round((1 - transferPrice / prod.price) * 100) : 10;
     const subcatDisplay = prod.subcategory ? ` • <span style="color: var(--accent-gold);">${prod.subcategory}</span>` : '';
 
     return `
@@ -778,7 +779,7 @@ function renderFeaturedProducts() {
               <i class="far fa-credit-card"></i> 3 cuotas sin interés de ${formatARS(installmentPrice)}
             </div>
             <div class="transfer-discount-text" style="font-size: 0.78rem; color: #16a34a; font-weight: 600; margin-top: 2px;">
-              <strong>${formatARS(transferPrice)}</strong> con transferencia (10% OFF)
+              <strong>${formatARS(transferPrice)}</strong> con transferencia (${transferPct}% OFF)
             </div>
           </div>
 
@@ -3790,6 +3791,11 @@ function filterPromosLive() {
                 <span class="product-price">${formatARS(prod.price)}</span>
                 ${prod.originalPrice && prod.originalPrice > prod.price ? `<span class="product-original-price">${formatARS(prod.originalPrice)}</span>` : ''}
               </div>
+              ${prod.transferPrice && prod.transferPrice < prod.price ? `
+                <div class="transfer-discount-text" style="font-size: 0.76rem; color: #16a34a; font-weight: 700; margin-top: 3px;">
+                  ${formatARS(prod.transferPrice)} por transferencia
+                </div>
+              ` : ''}
             </div>
 
             <div class="product-actions">
@@ -3830,6 +3836,39 @@ function filterPromosLive() {
     if (imgEl) {
       imgEl.src = product.image;
       imgEl.style.objectFit = 'contain';
+
+      // Galería de miniaturas si el producto tiene múltiples fotos/colores reales
+      const imgWrap = imgEl.parentElement;
+      if (imgWrap) {
+        let thumbsBar = imgWrap.querySelector('.qv-thumbs-bar');
+        const galleryImgs = Array.isArray(product.images) && product.images.length > 1 ? product.images : [];
+        if (galleryImgs.length > 1) {
+          if (!thumbsBar) {
+            thumbsBar = document.createElement('div');
+            thumbsBar.className = 'qv-thumbs-bar';
+            thumbsBar.style.cssText = 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px 8px 4px;width:100%;';
+            imgWrap.appendChild(thumbsBar);
+          }
+          thumbsBar.style.display = 'flex';
+          thumbsBar.innerHTML = galleryImgs.map((src, i) => `
+            <button type="button" class="qv-thumb-btn ${i === 0 ? 'active' : ''}" data-src="${src}"
+              style="width:52px;height:52px;padding:2px;border-radius:8px;border:2px solid ${i === 0 ? '#09090b' : '#d4d4d8'};background:#fff;cursor:pointer;overflow:hidden;">
+              <img src="${src}" alt="${product.name} vista ${i + 1}" style="width:100%;height:100%;object-fit:cover;border-radius:5px;" />
+            </button>
+          `).join('');
+          thumbsBar.querySelectorAll('.qv-thumb-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              imgEl.src = btn.getAttribute('data-src');
+              thumbsBar.querySelectorAll('.qv-thumb-btn').forEach(b => {
+                b.style.borderColor = (b === btn) ? '#09090b' : '#d4d4d8';
+              });
+            });
+          });
+        } else if (thumbsBar) {
+          thumbsBar.style.display = 'none';
+          thumbsBar.innerHTML = '';
+        }
+      }
     }
     if (titleEl) titleEl.textContent = product.name;
     if (catEl) catEl.textContent = product.categoryName || '';

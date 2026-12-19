@@ -20,35 +20,31 @@ const PRODUCTS_CATALOG = {
   mate: {
     id: 'mate',
     name: 'Mate Imperial',
-    defaultModel: 'mate-1',
+    defaultModel: 'mate-imp-liso',
     surfaceName: 'Corona de Alpaca Maciza (Ancho 70mm)',
     models: [
-      { id: 'mate-1', name: 'Mate Imperial Cuero Negro & Virola Cincelada', price: 46500, image: 'assets/images/prod_mate_imperial.jpg' },
-      { id: 'mate-2', name: 'Mate Torpedo Uruguayo Cuero Tostado', price: 34200, image: 'assets/images/cat_mates.jpg' },
-      { id: 'mate-3', name: 'Mate Camionero Cuero Crudo', price: 36800, image: 'assets/images/banner_1.jpg' },
-      { id: 'mate-4', name: 'Mate Imperial Deluxe Base Esculpida', price: 52000, image: 'assets/images/prod_mate_imperial.jpg' }
+      { id: 'mate-imp-liso', name: 'Mate Imperial Liso', price: 69200, image: 'assets/images/products/imp_liso/1.jpg' },
+      { id: 'mate-camionero-liso', name: 'Mate Camionero Liso', price: 64800, image: 'assets/images/products/mate_camioneros_liso/1.jpg' },
+      { id: 'mate-torp-liso-uruguayo', name: 'Mate Torpedo Liso Uruguayo', price: 98200, image: 'assets/images/products/torp_torpedo_liso_uruguayo/1.jpg' }
     ]
   },
   termo: {
     id: 'termo',
     name: 'Termo de Acero Inoxidable',
-    defaultModel: 'termo-1',
+    defaultModel: 'termo-media-manija-acero',
     surfaceName: 'Cuerpo Cilíndrico Acero Inox 1L (Grabado 360°)',
     models: [
-      { id: 'termo-1', name: 'Termo Media Manija Cuero Acero Inox 1L', price: 42900, image: 'assets/images/cat_termos.jpg' },
-      { id: 'termo-2', name: 'Termo Acero Negro Matte Black 1L', price: 44500, image: 'assets/images/banner_2.jpg' },
-      { id: 'termo-3', name: 'Termo Stanley Clásico 1L Doble Capa', price: 48900, image: 'assets/images/cat_termos.jpg' }
+      { id: 'termo-media-manija-acero', name: 'Termo Media Manija Acero', price: 41100, image: 'assets/images/products/termo_media_manija_acero/1.jpg' },
+      { id: 'termo-media-manija-negro', name: 'Termo Media Manija Negro', price: 49600, image: 'assets/images/products/termo_media_manija_negro/1.jpg' }
     ]
   },
   caja: {
     id: 'caja',
-    name: 'Caja Matera Premium',
-    defaultModel: 'caja-1',
-    surfaceName: 'Tapa de Madera Maciza para Regalo (Pirograbado Láser)',
+    name: 'Caja de presentación',
+    defaultModel: 'eq-acc-caja-presentacion',
+    surfaceName: 'Frente de Caja de Presentación Vertical (Grabado Blanco)',
     models: [
-      { id: 'caja-1', name: 'Caja Matera Nogal Maciza para Regalo', price: 32000, image: 'assets/images/prod_canasta_matera.jpg' },
-      { id: 'caja-2', name: 'Caja Madera Negra con Herrajes de Bronce', price: 35500, image: 'assets/images/cat_equipos.jpg' },
-      { id: 'caja-3', name: 'Cofre Matero Artesanal de Lujo', price: 38000, image: 'assets/images/prod_canasta_matera.jpg' }
+      { id: 'eq-acc-caja-presentacion', name: 'Caja de Presentación Personalizable', price: 16400, image: 'assets/images/cat_promos.jpg' }
     ]
   }
 };

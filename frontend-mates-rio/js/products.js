@@ -1,487 +1,3796 @@
 /**
- * MATES RÍO - E-COMMERCE DATA & PERSISTENCE LAYER
- * Categories: promos, mates, termos, accesorios, yerbas, equipos
+ * Mates Río - Catálogo Oficial de Productos (cargado desde MATESRIO.xlsx)
+ * Categorías: promos, mates, termos, bombillas, yerbas, equipos
  */
 
 const PRODUCTS_DATA = [
-  // ==========================================================================
-  // 1. PROMOS & COMBOS (Etiquetas reservadas para promociones y descuentos)
-  // ==========================================================================
   {
-    "id": "promo-1",
-    "name": "Combo Imperial Deluxe Completo",
-    "category": "promos",
-    "subcategory": "Set Imperial",
-    "categoryName": "Promos",
-    "price": 94900,
-    "originalPrice": 115000,
-    "badge": "18% OFF",
-    "badgeType": "promo",
-    "image": "assets/images/cat_promos.jpg",
-    "description": "Set matero completo: Mate Imperial con virola de alpaca cincelada, Termo Media Manija 1L de acero inoxidable, Bombilla Pico de Loro de alpaca y Canasta Matera de cuero.",
-    "specs": [
-      "Mate Imperial calabaza y alpaca",
-      "Termo Acero Inox 1L + Bombilla Alpaca",
-      "Canasta Matera de cuero reforzada"
-    ],
-    "featured": true,
-    "inStock": true,
-    "cost": 52195,
-    "wholesalePrice": 66430,
-    "sku": "MR-PRO-001",
-    "stock": 12
-  },
-  {
-    "id": "promo-2",
-    "name": "Set Matero Camionero + Termo 1L",
-    "category": "promos",
-    "subcategory": "Set Camionero",
-    "categoryName": "Promos",
-    "price": 76500,
-    "originalPrice": 92000,
-    "badge": "17% OFF",
-    "badgeType": "promo",
-    "image": "assets/images/banner_2.jpg",
-    "description": "Combo ideal para la ruta y el día a día. Incluye Mate Camionero de cuero vacuno, Termo de acero inoxidable 1L y Bombilla chata de acero.",
-    "specs": [
-      "Mate Camionero boca ancha",
-      "Termo 1L Acero Inoxidable",
-      "Bombilla acero inoxidable incluida"
-    ],
-    "featured": true,
-    "inStock": true,
-    "cost": 42075,
-    "wholesalePrice": 53550,
-    "sku": "MR-PRO-002",
-    "stock": 15
-  },
-  {
-    "id": "promo-3",
-    "name": "Pack Dúo: Mate Torpedo + Yerba + Bombilla",
-    "category": "promos",
-    "subcategory": "Pack Regalo",
-    "categoryName": "Promos",
-    "price": 46900,
-    "originalPrice": 56000,
-    "badge": "16% OFF",
-    "badgeType": "promo",
-    "image": "assets/images/cat_mates.jpg",
-    "description": "Kit listo para regalar o empezar a matear. Mate Torpedo uruguayo forrado en cuero, Bombilla Pico de Loro y Yerba Mate Seleccionada 500g.",
-    "specs": [
-      "Mate Torpedo cuero vacuno",
-      "Bombilla Pico de Loro",
-      "Yerba de Autor 500g + Caja de presentación"
-    ],
-    "featured": false,
-    "inStock": true,
-    "cost": 25795,
-    "wholesalePrice": 32830,
-    "sku": "MR-PRO-003",
-    "stock": 18
-  },
-  {
-    "id": "promo-4",
-    "name": "Combo Ejecutivo Mochila + Imperial + Termo",
-    "category": "promos",
-    "subcategory": "Set Imperial",
-    "categoryName": "Promos",
-    "price": 118000,
-    "originalPrice": 148000,
-    "badge": "20% OFF",
-    "badgeType": "promo",
-    "image": "assets/images/cat_equipos.jpg",
-    "description": "Equipamiento completo con Mochila Matera acolchada, Mate Imperial de alpaca, Termo 1L negro mate, Bombilla de alpaca y Yerbera.",
-    "specs": [
-      "Mochila Matera impermeable",
-      "Mate Imperial + Bombilla Alpaca",
-      "Termo 1L Negro Mate + Yerbera"
-    ],
-    "featured": true,
-    "inStock": true,
-    "cost": 64900,
-    "wholesalePrice": 82600,
-    "sku": "MR-PRO-004",
-    "stock": 8
-  },
-
-  // ==========================================================================
-  // 2. MATES (Sin etiquetas comerciales superfluas, nombre y precio limpios)
-  // ==========================================================================
-  {
-    "id": "mate-1",
-    "name": "Mate Imperial Virola Cincelada Alpaca",
+    "id": "mate-imp-liso",
+    "name": "Mate Imperial Liso",
     "category": "mates",
-    "subcategory": "Imperial",
+    "subcategory": "Imperiales",
     "categoryName": "Mates",
-    "price": 44500,
+    "price": 69200,
+    "transferPrice": 47700,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/prod_mate_imperial.jpg",
-    "description": "Mate Imperial elaborado con calabaza seleccionada de pared gruesa, forrado en cuero vacuno legítimo con costura uruguaya artesanal y virola de alpaca cincelada a mano.",
-    "specs": [
-      "Calabaza brasilera seleccionada",
-      "Cuero vacuno legítimo y virola de alpaca",
-      "4 patas firmes reforzadas"
+    "image": "assets/images/products/imp_liso/1.jpg",
+    "images": [
+      "assets/images/products/imp_liso/1.jpg",
+      "assets/images/products/imp_liso/2.jpg",
+      "assets/images/products/imp_liso/3.jpg",
+      "assets/images/products/imp_liso/4.jpg",
+      "assets/images/products/imp_liso/5.jpg"
     ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado",
+      "Rosa",
+      "Blanco"
+    ],
+    "description": "Mate imperial de calabaza seleccionada forrado en cuero vacuno con virola lisa de alpaca. Apto para grabado láser personalizado.",
+    "specs": {
+      "Precio transferencia": "$ 47.700",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Negro, Borravino, Amaderado, Rosa, Blanco"
+    },
     "featured": true,
     "inStock": true,
-    "cost": 24475,
-    "wholesalePrice": 31150,
+    "cost": 15500,
+    "wholesalePrice": 20700,
+    "wholesaleTiers": {
+      "t5": 20700,
+      "t51": 20000,
+      "t101": 19400,
+      "t301": 18800
+    },
     "sku": "MR-MAT-001",
-    "stock": 24
-  },
-  {
-    "id": "mate-2",
-    "name": "Mate Camionero Uruguayo Cuero Crudo",
-    "category": "mates",
-    "subcategory": "Camionero",
-    "categoryName": "Mates",
-    "price": 34900,
-    "originalPrice": null,
-    "badge": "",
-    "badgeType": "",
-    "image": "assets/images/banner_1.jpg",
-    "description": "Mate Camionero de boca ancha que facilita el armado de la montañita. Virola de acero inoxidable pulido espejo y cuerpo de cuero vacuno.",
-    "specs": [
-      "Calabaza gruesa de boca ancha",
-      "Virola de acero inoxidable pulido",
-      "Forrado en cuero vacuno"
-    ],
-    "featured": true,
-    "inStock": true,
-    "cost": 19195,
-    "wholesalePrice": 24430,
-    "sku": "MR-MAT-002",
-    "stock": 30
-  },
-  {
-    "id": "mate-3",
-    "name": "Mate Torpedo Cincelado Cuero Marrón",
-    "category": "mates",
-    "subcategory": "Torpedo",
-    "categoryName": "Mates",
-    "price": 36800,
-    "originalPrice": null,
-    "badge": "",
-    "badgeType": "",
-    "image": "assets/images/cat_mates.jpg",
-    "description": "Diseño ergonómico que calza cómodo en la mano. Calabaza seleccionada, forrado en cuero marrón suela y virola cincelada.",
-    "specs": [
-      "Formato Torpedo ergonómico",
-      "Cuero vacuno color suela",
-      "Virola de alpaca cincelada"
-    ],
-    "featured": true,
-    "inStock": true,
-    "cost": 20240,
-    "wholesalePrice": 25760,
-    "sku": "MR-MAT-003",
-    "stock": 19
-  },
-  {
-    "id": "mate-4",
-    "name": "Mate Imperial Algarrobo Torneado & Alpaca",
-    "category": "mates",
-    "subcategory": "Algarrobo",
-    "categoryName": "Mates",
-    "price": 38500,
-    "originalPrice": null,
-    "badge": "",
-    "badgeType": "",
-    "image": "assets/images/cat_mates.jpg",
-    "description": "Madera de algarrobo estacionada y lustrada con cera natural de abejas. No requiere curado complejo ni genera hongos.",
-    "specs": [
-      "Madera maciza de algarrobo",
-      "Virola de alpaca cincelada",
-      "Listo para usar"
-    ],
-    "featured": false,
-    "inStock": true,
-    "cost": 21175,
-    "wholesalePrice": 26950,
-    "sku": "MR-MAT-004",
-    "stock": 15
-  },
-  {
-    "id": "mate-5",
-    "name": "Mate Imperial Deluxe Bronce & Alpaca",
-    "category": "mates",
-    "subcategory": "Imperial",
-    "categoryName": "Mates",
-    "price": 51900,
-    "originalPrice": null,
-    "badge": "",
-    "badgeType": "",
-    "image": "assets/images/banner_1.jpg",
-    "description": "Pieza de orfebrería criolla con apliques en bronce macizo sobre faja de alpaca labrada y cuero vacuno graneado negro.",
-    "specs": [
-      "Virola y fleje de alpaca con apliques en bronce",
-      "Calabaza extra gruesa seleccionada",
-      "Incluye caja de presentación"
-    ],
-    "featured": true,
-    "inStock": true,
-    "cost": 28545,
-    "wholesalePrice": 36330,
-    "sku": "MR-MAT-005",
-    "stock": 10
-  },
-
-  // ==========================================================================
-  // 3. TERMOS
-  // ==========================================================================
-  {
-    "id": "termo-1",
-    "name": "Termo Media Manija Acero Inox 1 Litro",
-    "category": "termos",
-    "subcategory": "Media Manija",
-    "categoryName": "Termos",
-    "price": 46900,
-    "originalPrice": null,
-    "badge": "",
-    "badgeType": "",
-    "image": "assets/images/cat_termos.jpg",
-    "description": "Termo clásico uruguayo con media manija rebatible y pico cebador de precisión. Doble capa de acero inoxidable con aislamiento al vacío.",
-    "specs": [
-      "Capacidad 1 Litro • Acero Inoxidable 304",
-      "Conservación térmica 24 hs",
-      "Pico cebador a rosca incluido"
-    ],
-    "featured": true,
-    "inStock": true,
-    "cost": 25795,
-    "wholesalePrice": 32830,
-    "sku": "MR-TER-001",
-    "stock": 28
-  },
-  {
-    "id": "termo-2",
-    "name": "Termo Térmico Negro Mate 1.2 Litros",
-    "category": "termos",
-    "subcategory": "1.2 Litros",
-    "categoryName": "Termos",
-    "price": 54500,
-    "originalPrice": null,
-    "badge": "",
-    "badgeType": "",
-    "image": "assets/images/cat_termos.jpg",
-    "description": "Termo de alta resistencia con recubrimiento Powder Coated negro mate antideslizante, manija rígida lateral y tapón cebador.",
-    "specs": [
-      "Capacidad 1.2 Litros",
-      "Acabado Negro Mate antideslizante",
-      "Tapa aislante utilizable como vaso"
-    ],
-    "featured": true,
-    "inStock": true,
-    "cost": 29975,
-    "wholesalePrice": 38150,
-    "sku": "MR-TER-002",
     "stock": 20
   },
   {
-    "id": "termo-3",
-    "name": "Termo Bala Acero Pulido 1 Litro",
-    "category": "termos",
-    "subcategory": "1 Litro",
-    "categoryName": "Termos",
-    "price": 38900,
+    "id": "mate-imp-cincelado",
+    "name": "Mate Imperial Cincelado",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 113800,
+    "transferPrice": 78500,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/banner_3.jpg",
-    "description": "Diseño liviano y compacto que entra en cualquier matera o mochila. Aislamiento térmico de doble pared y pico vertedor.",
-    "specs": [
-      "Capacidad 1 Litro compacto",
-      "Acero inoxidable bicapa",
-      "Tapón vertedor matero"
+    "image": "assets/images/products/imp_cincelado/1.jpg",
+    "images": [
+      "assets/images/products/imp_cincelado/1.jpg",
+      "assets/images/products/imp_cincelado/2.jpg",
+      "assets/images/products/imp_cincelado/3.jpg"
     ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate imperial artesanal con virola de alpaca cincelada a mano y cuero vacuno de primera selección.",
+    "specs": {
+      "Precio transferencia": "$ 78.500",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": true,
+    "inStock": true,
+    "cost": 25500,
+    "wholesalePrice": 34000,
+    "wholesaleTiers": {
+      "t5": 34000,
+      "t51": 33000,
+      "t101": 31900,
+      "t301": 31000
+    },
+    "sku": "MR-MAT-002",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-repujado",
+    "name": "Mate Imperial Repujado",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 87000,
+    "transferPrice": 60000,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_repujado/1.jpg",
+    "images": [
+      "assets/images/products/imp_repujado/1.jpg",
+      "assets/images/products/imp_repujado/2.jpg",
+      "assets/images/products/imp_repujado/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate imperial de cuero vacuno repujado artesanalmente con guarda en relieve y virola de alpaca.",
+    "specs": {
+      "Precio transferencia": "$ 60.000",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
     "featured": false,
     "inStock": true,
-    "cost": 21395,
-    "wholesalePrice": 27230,
-    "sku": "MR-TER-003",
-    "stock": 22
+    "cost": 19500,
+    "wholesalePrice": 26000,
+    "wholesaleTiers": {
+      "t5": 26000,
+      "t51": 25200,
+      "t101": 24400,
+      "t301": 23700
+    },
+    "sku": "MR-MAT-003",
+    "stock": 20
   },
-
-  // ==========================================================================
-  // 4. BOMBILLAS Y CANASTAS / MATERAS
-  // ==========================================================================
   {
-    "id": "acc-1",
-    "name": "Bombilla Pico de Loro Alpaca Maciza Cincelada",
+    "id": "mate-imp-liso-base",
+    "name": "Mate Imperial Liso con Base",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 113800,
+    "transferPrice": 78500,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_liso_con_base/1.jpg",
+    "images": [
+      "assets/images/products/imp_liso_con_base/1.jpg",
+      "assets/images/products/imp_liso_con_base/2.jpg",
+      "assets/images/products/imp_liso_con_base/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate imperial liso con base metálica cincelada de gran estabilidad y virola de alpaca apta para grabado.",
+    "specs": {
+      "Precio transferencia": "$ 78.500",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 25500,
+    "wholesalePrice": 34000,
+    "wholesaleTiers": {
+      "t5": 34000,
+      "t51": 33000,
+      "t101": 31900,
+      "t301": 31000
+    },
+    "sku": "MR-MAT-004",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-liso-base-bolitas",
+    "name": "Mate Imperial Liso con Base y Bolitas",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 118300,
+    "transferPrice": 81600,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_liso_con_base_y_bolitas/1.jpg",
+    "images": [
+      "assets/images/products/imp_liso_con_base_y_bolitas/1.jpg",
+      "assets/images/products/imp_liso_con_base_y_bolitas/2.jpg",
+      "assets/images/products/imp_liso_con_base_y_bolitas/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate imperial liso con base metálica reforzada y patas con bolitas de alpaca/bronce.",
+    "specs": {
+      "Precio transferencia": "$ 81.600",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 26500,
+    "wholesalePrice": 35400,
+    "wholesaleTiers": {
+      "t5": 35400,
+      "t51": 34200,
+      "t101": 33200,
+      "t301": 32200
+    },
+    "sku": "MR-MAT-005",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-cincelado-base",
+    "name": "Mate Imperial Cincelado con Base",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 158500,
+    "transferPrice": 109300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_cincelado_con_base/1.jpg",
+    "images": [
+      "assets/images/products/imp_cincelado_con_base/1.jpg",
+      "assets/images/products/imp_cincelado_con_base/2.jpg",
+      "assets/images/products/imp_cincelado_con_base/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate imperial con virola cincelada artesanal y base metálica labrada de alta gama.",
+    "specs": {
+      "Precio transferencia": "$ 109.300",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 35500,
+    "wholesalePrice": 47400,
+    "wholesaleTiers": {
+      "t5": 47400,
+      "t51": 45900,
+      "t101": 44400,
+      "t301": 43100
+    },
+    "sku": "MR-MAT-006",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-cincelado-base-bolitas",
+    "name": "Mate Imperial Cincelado con Base y Bolitas",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 162900,
+    "transferPrice": 112400,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_cincelado_con_base_y_bolita/1.jpg",
+    "images": [
+      "assets/images/products/imp_cincelado_con_base_y_bolita/1.jpg",
+      "assets/images/products/imp_cincelado_con_base_y_bolita/2.jpg",
+      "assets/images/products/imp_cincelado_con_base_y_bolita/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate imperial cincelado con base labrada y detalle de bolitas en las patas.",
+    "specs": {
+      "Precio transferencia": "$ 112.400",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 36500,
+    "wholesalePrice": 48700,
+    "wholesaleTiers": {
+      "t5": 48700,
+      "t51": 47100,
+      "t101": 45700,
+      "t301": 44300
+    },
+    "sku": "MR-MAT-007",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-repujado-base",
+    "name": "Mate Imperial Repujado con Base",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 131600,
+    "transferPrice": 90800,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_imperial_repujado_con_base/1.jpg",
+    "images": [
+      "assets/images/products/imp_imperial_repujado_con_base/1.jpg",
+      "assets/images/products/imp_imperial_repujado_con_base/2.jpg",
+      "assets/images/products/imp_imperial_repujado_con_base/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate imperial de cuero repujado en relieve con base metálica cincelada.",
+    "specs": {
+      "Precio transferencia": "$ 90.800",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 29500,
+    "wholesalePrice": 39400,
+    "wholesaleTiers": {
+      "t5": 39400,
+      "t51": 38100,
+      "t101": 36900,
+      "t301": 35800
+    },
+    "sku": "MR-MAT-008",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-repujado-base-bolitas",
+    "name": "Mate Imperial Repujado con Base y Bolitas",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 136100,
+    "transferPrice": 93900,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_repujado_con_base_y_bolita/1.jpg",
+    "images": [
+      "assets/images/products/imp_repujado_con_base_y_bolita/1.jpg",
+      "assets/images/products/imp_repujado_con_base_y_bolita/2.jpg",
+      "assets/images/products/imp_repujado_con_base_y_bolita/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate imperial repujado con base metálica y terminación de bolitas en patas.",
+    "specs": {
+      "Precio transferencia": "$ 93.900",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 30500,
+    "wholesalePrice": 40700,
+    "wholesaleTiers": {
+      "t5": 40700,
+      "t51": 39400,
+      "t101": 38200,
+      "t301": 37000
+    },
+    "sku": "MR-MAT-009",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-repujado-cincelado",
+    "name": "Mate Imperial Repujado y Cincelado",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 131600,
+    "transferPrice": 90800,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_repujado_y_cincelado/1.jpg",
+    "images": [
+      "assets/images/products/imp_repujado_y_cincelado/1.jpg",
+      "assets/images/products/imp_repujado_y_cincelado/2.jpg",
+      "assets/images/products/imp_repujado_y_cincelado/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Combinación de cuero repujado a mano y virola cincelada artesanal de alpaca.",
+    "specs": {
+      "Precio transferencia": "$ 90.800",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 29500,
+    "wholesalePrice": 39400,
+    "wholesaleTiers": {
+      "t5": 39400,
+      "t51": 38100,
+      "t101": 36900,
+      "t301": 35800
+    },
+    "sku": "MR-MAT-010",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-repujado-cincelado-base",
+    "name": "Mate Imperial Repujado y Cincelado con Base",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 176300,
+    "transferPrice": 121600,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_repujado_y_cincelado_con_base/1.jpg",
+    "images": [
+      "assets/images/products/imp_repujado_y_cincelado_con_base/1.jpg",
+      "assets/images/products/imp_repujado_y_cincelado_con_base/2.jpg",
+      "assets/images/products/imp_repujado_y_cincelado_con_base/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate imperial de lujo con cuero repujado, virola cincelada y base metálica labrada.",
+    "specs": {
+      "Precio transferencia": "$ 121.600",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 39500,
+    "wholesalePrice": 52700,
+    "wholesaleTiers": {
+      "t5": 52700,
+      "t51": 51000,
+      "t101": 49400,
+      "t301": 47900
+    },
+    "sku": "MR-MAT-011",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-repujado-cincelado-base-bolitas",
+    "name": "Mate Imperial Repujado y Cincelado con Base y Bolitas",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 180800,
+    "transferPrice": 124700,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/1.jpg",
+    "images": [
+      "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/1.jpg",
+      "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/2.jpg",
+      "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Edición tope de gama: cuero repujado, virola cincelada, base metálica y bolitas en patas.",
+    "specs": {
+      "Precio transferencia": "$ 124.700",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 40500,
+    "wholesalePrice": 54000,
+    "wholesaleTiers": {
+      "t5": 54000,
+      "t51": 52300,
+      "t101": 50700,
+      "t301": 49100
+    },
+    "sku": "MR-MAT-012",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-cuero-crudo",
+    "name": "Mate Imperial Cuero Crudo",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 93800,
+    "transferPrice": 64700,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_cuero_crudo/1.jpg",
+    "images": [
+      "assets/images/products/imp_cuero_crudo/1.jpg",
+      "assets/images/products/imp_cuero_crudo/2.jpg",
+      "assets/images/products/imp_cuero_crudo/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Cuero Crudo"
+    ],
+    "description": "Mate imperial en auténtico cuero crudo natural con virola de alpaca.",
+    "specs": {
+      "Precio transferencia": "$ 64.700",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Cuero Crudo"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 21000,
+    "wholesalePrice": 28000,
+    "wholesaleTiers": {
+      "t5": 28000,
+      "t51": 27100,
+      "t101": 26300,
+      "t301": 25500
+    },
+    "sku": "MR-MAT-013",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-cuero-crudo-cincelado",
+    "name": "Mate Imperial Cuero Crudo Cincelado",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 138300,
+    "transferPrice": 95400,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_cuero_crudo_cincelado/1.jpg",
+    "images": [
+      "assets/images/products/imp_cuero_crudo_cincelado/1.jpg",
+      "assets/images/products/imp_cuero_crudo_cincelado/2.jpg",
+      "assets/images/products/imp_cuero_crudo_cincelado/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Cuero Crudo"
+    ],
+    "description": "Mate imperial de cuero crudo natural con virola de alpaca cincelada a mano.",
+    "specs": {
+      "Precio transferencia": "$ 95.400",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Cuero Crudo"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 31000,
+    "wholesalePrice": 41400,
+    "wholesaleTiers": {
+      "t5": 41400,
+      "t51": 40000,
+      "t101": 38800,
+      "t301": 37600
+    },
+    "sku": "MR-MAT-014",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-cuero-crudo-base",
+    "name": "Mate Imperial Cuero Crudo con Base",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 138300,
+    "transferPrice": 95400,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_cuero_crudo_con_base/1.jpg",
+    "images": [
+      "assets/images/products/imp_cuero_crudo_con_base/1.jpg",
+      "assets/images/products/imp_cuero_crudo_con_base/2.jpg",
+      "assets/images/products/imp_cuero_crudo_con_base/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Cuero Crudo"
+    ],
+    "description": "Mate imperial en cuero crudo con base metálica artesanal y guarda pampa.",
+    "specs": {
+      "Precio transferencia": "$ 95.400",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Cuero Crudo"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 31000,
+    "wholesalePrice": 41400,
+    "wholesaleTiers": {
+      "t5": 41400,
+      "t51": 40000,
+      "t101": 38800,
+      "t301": 37600
+    },
+    "sku": "MR-MAT-015",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-cuero-crudo-base-bolita",
+    "name": "Mate Imperial Cuero Crudo con Base y Bolitas",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 142800,
+    "transferPrice": 98500,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_cuero_crudo_con_base_y_bolita/1.jpg",
+    "images": [
+      "assets/images/products/imp_cuero_crudo_con_base_y_bolita/1.jpg",
+      "assets/images/products/imp_cuero_crudo_con_base_y_bolita/2.jpg",
+      "assets/images/products/imp_cuero_crudo_con_base_y_bolita/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Cuero Crudo"
+    ],
+    "description": "Mate imperial de cuero crudo con base labrada y patas con bolitas.",
+    "specs": {
+      "Precio transferencia": "$ 98.500",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Cuero Crudo"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 32000,
+    "wholesalePrice": 42700,
+    "wholesaleTiers": {
+      "t5": 42700,
+      "t51": 41300,
+      "t101": 40000,
+      "t301": 38800
+    },
+    "sku": "MR-MAT-016",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-cuero-crudo-cincelado-base",
+    "name": "Mate Imperial Cuero Crudo Cincelado con Base",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 182900,
+    "transferPrice": 126200,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_cuero_crudo_cincelado_con_base/1.jpg",
+    "images": [
+      "assets/images/products/imp_cuero_crudo_cincelado_con_base/1.jpg",
+      "assets/images/products/imp_cuero_crudo_cincelado_con_base/2.jpg",
+      "assets/images/products/imp_cuero_crudo_cincelado_con_base/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Cuero Crudo"
+    ],
+    "description": "Mate imperial de cuero crudo con virola cincelada a mano y base metálica.",
+    "specs": {
+      "Precio transferencia": "$ 126.200",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Cuero Crudo"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 41000,
+    "wholesalePrice": 54700,
+    "wholesaleTiers": {
+      "t5": 54700,
+      "t51": 53000,
+      "t101": 51300,
+      "t301": 49700
+    },
+    "sku": "MR-MAT-017",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-cuero-crudo-cincelado-base-bolita",
+    "name": "Mate Imperial Cuero Crudo Cincelado con Base y Bolitas",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 187400,
+    "transferPrice": 129300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_cuero_crudo_cincelado_con_base_y_bolitas/1.jpg",
+    "images": [
+      "assets/images/products/imp_cuero_crudo_cincelado_con_base_y_bolitas/1.jpg",
+      "assets/images/products/imp_cuero_crudo_cincelado_con_base_y_bolitas/2.jpg",
+      "assets/images/products/imp_cuero_crudo_cincelado_con_base_y_bolitas/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Cuero Crudo"
+    ],
+    "description": "Mate imperial de cuero crudo tope de gama: virola cincelada, base y bolitas artesanales.",
+    "specs": {
+      "Precio transferencia": "$ 129.300",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Cuero Crudo"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 42000,
+    "wholesalePrice": 56000,
+    "wholesaleTiers": {
+      "t5": 56000,
+      "t51": 54200,
+      "t101": 52500,
+      "t301": 51000
+    },
+    "sku": "MR-MAT-018",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-animal-print",
+    "name": "Mate Imperial Animal Print",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 93800,
+    "transferPrice": 64700,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_animal_print/1.jpg",
+    "images": [
+      "assets/images/products/imp_animal_print/1.jpg",
+      "assets/images/products/imp_animal_print/2.jpg",
+      "assets/images/products/imp_animal_print/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Animal Print"
+    ],
+    "description": "Mate imperial con forrado en cuero con pelo estilo animal print y virola de alpaca.",
+    "specs": {
+      "Precio transferencia": "$ 64.700",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Animal Print"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 21000,
+    "wholesalePrice": 28000,
+    "wholesaleTiers": {
+      "t5": 28000,
+      "t51": 27100,
+      "t101": 26300,
+      "t301": 25500
+    },
+    "sku": "MR-MAT-019",
+    "stock": 20
+  },
+  {
+    "id": "mate-imp-interior-acero",
+    "name": "Mate Imperial Interior de Acero",
+    "category": "mates",
+    "subcategory": "Imperiales",
+    "categoryName": "Mates",
+    "price": 69200,
+    "transferPrice": 47700,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/imp_interior_de_acero/1.jpg",
+    "images": [
+      "assets/images/products/imp_interior_de_acero/1.jpg",
+      "assets/images/products/imp_interior_de_acero/2.jpg",
+      "assets/images/products/imp_interior_de_acero/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro"
+    ],
+    "description": "Mate imperial con interior de acero inoxidable higiénico (no requiere curado) y exterior en cuero negro.",
+    "specs": {
+      "Precio transferencia": "$ 47.700",
+      "Categoría": "Mates • Imperiales",
+      "Colores disponibles": "Negro"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 15500,
+    "wholesalePrice": 20700,
+    "wholesaleTiers": {
+      "t5": 20700,
+      "t51": 20000,
+      "t101": 19400,
+      "t301": 18800
+    },
+    "sku": "MR-MAT-020",
+    "stock": 20
+  },
+  {
+    "id": "mate-torp-liso-uruguayo",
+    "name": "Mate Torpedo Liso Uruguayo",
+    "category": "mates",
+    "subcategory": "Torpedos",
+    "categoryName": "Mates",
+    "price": 98200,
+    "transferPrice": 67700,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/torp_torpedo_liso_uruguayo/1.jpg",
+    "images": [
+      "assets/images/products/torp_torpedo_liso_uruguayo/1.jpg",
+      "assets/images/products/torp_torpedo_liso_uruguayo/2.jpg",
+      "assets/images/products/torp_torpedo_liso_uruguayo/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate torpedo uruguayo clásico en calabaza gruesa y cuero vacuno con virola lisa de alpaca.",
+    "specs": {
+      "Precio transferencia": "$ 67.700",
+      "Categoría": "Mates • Torpedos",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 22000,
+    "wholesalePrice": 29400,
+    "wholesaleTiers": {
+      "t5": 29400,
+      "t51": 28400,
+      "t101": 27500,
+      "t301": 26700
+    },
+    "sku": "MR-MAT-021",
+    "stock": 20
+  },
+  {
+    "id": "mate-torp-cincelado-uruguayo",
+    "name": "Mate Torpedo Cincelado Uruguayo",
+    "category": "mates",
+    "subcategory": "Torpedos",
+    "categoryName": "Mates",
+    "price": 109300,
+    "transferPrice": 75400,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_mates.jpg",
+    "images": [
+      "assets/images/cat_mates.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate torpedo uruguayo con virola de alpaca cincelada artesanalmente.",
+    "specs": {
+      "Precio transferencia": "$ 75.400",
+      "Categoría": "Mates • Torpedos",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 24500,
+    "wholesalePrice": 32700,
+    "wholesaleTiers": {
+      "t5": 32700,
+      "t51": 31700,
+      "t101": 30700,
+      "t301": 29700
+    },
+    "sku": "MR-MAT-022",
+    "stock": 20
+  },
+  {
+    "id": "mate-torp-cincelado-repujado",
+    "name": "Mate Torpedo Cincelado y Repujado",
+    "category": "mates",
+    "subcategory": "Torpedos",
+    "categoryName": "Mates",
+    "price": 125000,
+    "transferPrice": 86200,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_mates.jpg",
+    "images": [
+      "assets/images/cat_mates.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate torpedo uruguayo de cuero repujado y virola cincelada a mano.",
+    "specs": {
+      "Precio transferencia": "$ 86.200",
+      "Categoría": "Mates • Torpedos",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 28000,
+    "wholesalePrice": 37400,
+    "wholesaleTiers": {
+      "t5": 37400,
+      "t51": 36200,
+      "t101": 35000,
+      "t301": 34000
+    },
+    "sku": "MR-MAT-023",
+    "stock": 20
+  },
+  {
+    "id": "mate-torp-cincelado-base",
+    "name": "Mate Torpedo Cincelado con Base",
+    "category": "mates",
+    "subcategory": "Torpedos",
+    "categoryName": "Mates",
+    "price": 154000,
+    "transferPrice": 106200,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_mates.jpg",
+    "images": [
+      "assets/images/cat_mates.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate torpedo cincelado con base metálica reforzada para máxima estabilidad.",
+    "specs": {
+      "Precio transferencia": "$ 106.200",
+      "Categoría": "Mates • Torpedos",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 34500,
+    "wholesalePrice": 46000,
+    "wholesaleTiers": {
+      "t5": 46000,
+      "t51": 44600,
+      "t101": 43200,
+      "t301": 41900
+    },
+    "sku": "MR-MAT-024",
+    "stock": 20
+  },
+  {
+    "id": "mate-torp-cincelado-base-bolitas",
+    "name": "Mate Torpedo Cincelado con Base y Bolitas",
+    "category": "mates",
+    "subcategory": "Torpedos",
+    "categoryName": "Mates",
+    "price": 158500,
+    "transferPrice": 109300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_mates.jpg",
+    "images": [
+      "assets/images/cat_mates.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate torpedo cincelado con base metálica y terminación en bolitas.",
+    "specs": {
+      "Precio transferencia": "$ 109.300",
+      "Categoría": "Mates • Torpedos",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 35500,
+    "wholesalePrice": 47400,
+    "wholesaleTiers": {
+      "t5": 47400,
+      "t51": 45900,
+      "t101": 44400,
+      "t301": 43100
+    },
+    "sku": "MR-MAT-025",
+    "stock": 20
+  },
+  {
+    "id": "mate-torp-cincelado-repujado-base",
+    "name": "Mate Torpedo Cincelado y Repujado con Base",
+    "category": "mates",
+    "subcategory": "Torpedos",
+    "categoryName": "Mates",
+    "price": 169600,
+    "transferPrice": 117000,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_mates.jpg",
+    "images": [
+      "assets/images/cat_mates.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate torpedo de cuero repujado, virola cincelada y base metálica labrada.",
+    "specs": {
+      "Precio transferencia": "$ 117.000",
+      "Categoría": "Mates • Torpedos",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 38000,
+    "wholesalePrice": 50700,
+    "wholesaleTiers": {
+      "t5": 50700,
+      "t51": 49100,
+      "t101": 47500,
+      "t301": 46100
+    },
+    "sku": "MR-MAT-026",
+    "stock": 20
+  },
+  {
+    "id": "mate-torp-cincelado-repujado-base-bolitas",
+    "name": "Mate Torpedo Cincelado y Repujado con Base y Bolitas",
+    "category": "mates",
+    "subcategory": "Torpedos",
+    "categoryName": "Mates",
+    "price": 174000,
+    "transferPrice": 120000,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_mates.jpg",
+    "images": [
+      "assets/images/cat_mates.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate torpedo premium con cuero repujado, virola cincelada, base y bolitas.",
+    "specs": {
+      "Precio transferencia": "$ 120.000",
+      "Categoría": "Mates • Torpedos",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 39000,
+    "wholesalePrice": 52000,
+    "wholesaleTiers": {
+      "t5": 52000,
+      "t51": 50400,
+      "t101": 48800,
+      "t301": 47300
+    },
+    "sku": "MR-MAT-027",
+    "stock": 20
+  },
+  {
+    "id": "mate-torp-cuero-crudo-liso",
+    "name": "Mate Torpedo Cuero Crudo Liso",
+    "category": "mates",
+    "subcategory": "Torpedos",
+    "categoryName": "Mates",
+    "price": 102700,
+    "transferPrice": 70800,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/torp_torpedo_cuero_crudo_liso/1.jpg",
+    "images": [
+      "assets/images/products/torp_torpedo_cuero_crudo_liso/1.jpg",
+      "assets/images/products/torp_torpedo_cuero_crudo_liso/2.jpg",
+      "assets/images/products/torp_torpedo_cuero_crudo_liso/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Cuero Crudo"
+    ],
+    "description": "Mate torpedo en cuero crudo natural con virola lisa de alpaca.",
+    "specs": {
+      "Precio transferencia": "$ 70.800",
+      "Categoría": "Mates • Torpedos",
+      "Colores disponibles": "Cuero Crudo"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 23000,
+    "wholesalePrice": 30700,
+    "wholesaleTiers": {
+      "t5": 30700,
+      "t51": 29700,
+      "t101": 28800,
+      "t301": 27900
+    },
+    "sku": "MR-MAT-028",
+    "stock": 20
+  },
+  {
+    "id": "mate-torp-cuero-crudo-cincelado",
+    "name": "Mate Torpedo Cuero Crudo Cincelado",
+    "category": "mates",
+    "subcategory": "Torpedos",
+    "categoryName": "Mates",
+    "price": 113800,
+    "transferPrice": 78500,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/torp_torpedo_cuero_crudo_cincelado/1.jpg",
+    "images": [
+      "assets/images/products/torp_torpedo_cuero_crudo_cincelado/1.jpg",
+      "assets/images/products/torp_torpedo_cuero_crudo_cincelado/2.jpg",
+      "assets/images/products/torp_torpedo_cuero_crudo_cincelado/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Cuero Crudo"
+    ],
+    "description": "Mate torpedo de cuero crudo con virola de alpaca cincelada a mano.",
+    "specs": {
+      "Precio transferencia": "$ 78.500",
+      "Categoría": "Mates • Torpedos",
+      "Colores disponibles": "Cuero Crudo"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 25500,
+    "wholesalePrice": 34000,
+    "wholesaleTiers": {
+      "t5": 34000,
+      "t51": 33000,
+      "t101": 31900,
+      "t301": 31000
+    },
+    "sku": "MR-MAT-029",
+    "stock": 20
+  },
+  {
+    "id": "mate-torp-cuero-crudo-cincelado-base",
+    "name": "Mate Torpedo Cincelado Cuero Crudo con Base",
+    "category": "mates",
+    "subcategory": "Torpedos",
+    "categoryName": "Mates",
+    "price": 158500,
+    "transferPrice": 109300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base/1.jpg",
+    "images": [
+      "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base/1.jpg",
+      "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base/2.jpg",
+      "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Cuero Crudo"
+    ],
+    "description": "Mate torpedo en cuero crudo con virola cincelada y base metálica labrada.",
+    "specs": {
+      "Precio transferencia": "$ 109.300",
+      "Categoría": "Mates • Torpedos",
+      "Colores disponibles": "Cuero Crudo"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 35500,
+    "wholesalePrice": 47400,
+    "wholesaleTiers": {
+      "t5": 47400,
+      "t51": 45900,
+      "t101": 44400,
+      "t301": 43100
+    },
+    "sku": "MR-MAT-030",
+    "stock": 20
+  },
+  {
+    "id": "mate-torp-cuero-crudo-base-completa",
+    "name": "Mate Torpedo Cincelado Cuero Crudo con Base Completa",
+    "category": "mates",
+    "subcategory": "Torpedos",
+    "categoryName": "Mates",
+    "price": 162900,
+    "transferPrice": 112400,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base_y_bolitas/1.jpg",
+    "images": [
+      "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base_y_bolitas/1.jpg",
+      "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base_y_bolitas/2.jpg",
+      "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base_y_bolitas/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Cuero Crudo"
+    ],
+    "description": "Mate torpedo en cuero crudo con virola cincelada, base completa y patas con bolitas.",
+    "specs": {
+      "Precio transferencia": "$ 112.400",
+      "Categoría": "Mates • Torpedos",
+      "Colores disponibles": "Cuero Crudo"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 36500,
+    "wholesalePrice": 48700,
+    "wholesaleTiers": {
+      "t5": 48700,
+      "t51": 47100,
+      "t101": 45700,
+      "t301": 44300
+    },
+    "sku": "MR-MAT-031",
+    "stock": 20
+  },
+  {
+    "id": "mate-torp-roma",
+    "name": "Mate Torpedo Roma",
+    "category": "mates",
+    "subcategory": "Torpedos",
+    "categoryName": "Mates",
+    "price": 223100,
+    "transferPrice": 153900,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_mates.jpg",
+    "images": [
+      "assets/images/cat_mates.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Edición exclusiva Torpedo Roma de orfebrería artesanal en cuero vacuno seleccionado.",
+    "specs": {
+      "Precio transferencia": "$ 153.900",
+      "Categoría": "Mates • Torpedos",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 50000,
+    "wholesalePrice": 66700,
+    "wholesaleTiers": {
+      "t5": 66700,
+      "t51": 64600,
+      "t101": 62500,
+      "t301": 60700
+    },
+    "sku": "MR-MAT-032",
+    "stock": 20
+  },
+  {
+    "id": "mate-camionero-liso",
+    "name": "Mate Camionero Liso",
+    "category": "mates",
+    "subcategory": "Camioneros",
+    "categoryName": "Mates",
+    "price": 64800,
+    "transferPrice": 44700,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/mate_camioneros_liso/1.jpg",
+    "images": [
+      "assets/images/products/mate_camioneros_liso/1.jpg",
+      "assets/images/products/mate_camioneros_liso/2.jpg",
+      "assets/images/products/mate_camioneros_liso/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate camionero de boca ancha forrado en cuero vacuno con virola lisa de alpaca, ideal para grabado láser.",
+    "specs": {
+      "Precio transferencia": "$ 44.700",
+      "Categoría": "Mates • Camioneros",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 14500,
+    "wholesalePrice": 19400,
+    "wholesaleTiers": {
+      "t5": 19400,
+      "t51": 18800,
+      "t101": 18200,
+      "t301": 17600
+    },
+    "sku": "MR-MAT-033",
+    "stock": 20
+  },
+  {
+    "id": "mate-camionero-algarrobo",
+    "name": "Mate Camionero de Algarrobo",
+    "category": "mates",
+    "subcategory": "Algarrobo",
+    "categoryName": "Mates",
+    "price": 29000,
+    "transferPrice": 20000,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/mate_camionero_de_algarrobo/1.jpg",
+    "images": [
+      "assets/images/products/mate_camionero_de_algarrobo/1.jpg",
+      "assets/images/products/mate_camionero_de_algarrobo/2.jpg",
+      "assets/images/products/mate_camionero_de_algarrobo/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [],
+    "description": "Mate camionero torneado en madera maciza de algarrobo con virola de acero.",
+    "specs": {
+      "Precio transferencia": "$ 20.000",
+      "Categoría": "Mates • Algarrobo",
+      "Detalle": "Madera de algarrobo torneado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 5500,
+    "wholesalePrice": 7400,
+    "wholesaleTiers": {
+      "t5": 7400,
+      "t51": 7100,
+      "t101": 6900,
+      "t301": 6700
+    },
+    "sku": "MR-MAT-034",
+    "stock": 20
+  },
+  {
+    "id": "mate-imperial-algarrobo",
+    "name": "Mate Imperial de Algarrobo",
+    "category": "mates",
+    "subcategory": "Algarrobo",
+    "categoryName": "Mates",
+    "price": 39600,
+    "transferPrice": 27300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/mate_imperial_de_algarrobo/1.jpg",
+    "images": [
+      "assets/images/products/mate_imperial_de_algarrobo/1.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo/2.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [],
+    "description": "Mate imperial en madera de algarrobo seleccionado con virola cincelada.",
+    "specs": {
+      "Precio transferencia": "$ 27.300",
+      "Categoría": "Mates • Algarrobo",
+      "Detalle": "Madera de algarrobo con virola"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 7500,
+    "wholesalePrice": 10000,
+    "wholesaleTiers": {
+      "t5": 10000,
+      "t51": 9700,
+      "t101": 9400,
+      "t301": 9100
+    },
+    "sku": "MR-MAT-035",
+    "stock": 20
+  },
+  {
+    "id": "mate-imperial-algarrobo-pintado",
+    "name": "Mate Imperial de Algarrobo Pintado",
+    "category": "mates",
+    "subcategory": "Algarrobo",
+    "categoryName": "Mates",
+    "price": 58000,
+    "transferPrice": 40000,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/mate_imperial_de_algarrobo_pintado/1.jpg",
+    "images": [
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/1.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/2.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Rosa",
+      "Verde"
+    ],
+    "description": "Mate imperial de algarrobo pintado artesanalmente a mano con motivos florales y virola metálica.",
+    "specs": {
+      "Precio transferencia": "$ 40.000",
+      "Categoría": "Mates • Algarrobo",
+      "Colores disponibles": "Rosa, Verde"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 11000,
+    "wholesalePrice": 14700,
+    "wholesaleTiers": {
+      "t5": 14700,
+      "t51": 14200,
+      "t101": 13800,
+      "t301": 13400
+    },
+    "sku": "MR-MAT-036",
+    "stock": 20
+  },
+  {
+    "id": "mate-ranchero",
+    "name": "Mate Ranchero de Algarrobo",
+    "category": "mates",
+    "subcategory": "Algarrobo",
+    "categoryName": "Mates",
+    "price": 63400,
+    "transferPrice": 43700,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/mate_ranchero/1.jpg",
+    "images": [
+      "assets/images/products/mate_ranchero/1.jpg",
+      "assets/images/products/mate_ranchero/2.jpg",
+      "assets/images/products/mate_ranchero/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Blanco"
+    ],
+    "description": "Mate ranchero de algarrobo de diseño moderno con terminación bicolor pintada a mano.",
+    "specs": {
+      "Precio transferencia": "$ 43.700",
+      "Categoría": "Mates • Algarrobo",
+      "Colores disponibles": "Negro, Blanco"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 12000,
+    "wholesalePrice": 16000,
+    "wholesaleTiers": {
+      "t5": 16000,
+      "t51": 15500,
+      "t101": 15000,
+      "t301": 14600
+    },
+    "sku": "MR-MAT-037",
+    "stock": 20
+  },
+  {
+    "id": "mate-criollo",
+    "name": "Mate Criollo con Base",
+    "category": "mates",
+    "subcategory": "Con Base",
+    "categoryName": "Mates",
+    "price": 40200,
+    "transferPrice": 27700,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/mate_criollo/1.jpg",
+    "images": [
+      "assets/images/products/mate_criollo/1.jpg",
+      "assets/images/products/mate_criollo/2.jpg",
+      "assets/images/products/mate_criollo/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [],
+    "description": "Mate criollo tradicional de calabaza natural con base rígida de cuero vacuno.",
+    "specs": {
+      "Precio transferencia": "$ 27.700",
+      "Categoría": "Mates • Con Base",
+      "Detalle": "Calabaza natural con base de cuero"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 9000,
+    "wholesalePrice": 12000,
+    "wholesaleTiers": {
+      "t5": 12000,
+      "t51": 11700,
+      "t101": 11300,
+      "t301": 11000
+    },
+    "sku": "MR-MAT-038",
+    "stock": 20
+  },
+  {
+    "id": "mate-coco",
+    "name": "Mate Coco con Base",
+    "category": "mates",
+    "subcategory": "Con Base",
+    "categoryName": "Mates",
+    "price": 40200,
+    "transferPrice": 27700,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/mate_coco/1.jpg",
+    "images": [
+      "assets/images/products/mate_coco/1.jpg",
+      "assets/images/products/mate_coco/2.jpg",
+      "assets/images/products/mate_coco/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [],
+    "description": "Mate formato coco en calabaza seleccionada con base de cuero cosida a mano.",
+    "specs": {
+      "Precio transferencia": "$ 27.700",
+      "Categoría": "Mates • Con Base",
+      "Detalle": "Calabaza formato coco con base cosida"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 9000,
+    "wholesalePrice": 12000,
+    "wholesaleTiers": {
+      "t5": 12000,
+      "t51": 11700,
+      "t101": 11300,
+      "t301": 11000
+    },
+    "sku": "MR-MAT-039",
+    "stock": 20
+  },
+  {
+    "id": "mate-galleta",
+    "name": "Mate Galleta con Base",
+    "category": "mates",
+    "subcategory": "Con Base",
+    "categoryName": "Mates",
+    "price": 47000,
+    "transferPrice": 32400,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/mate_galleta/1.jpg",
+    "images": [
+      "assets/images/products/mate_galleta/1.jpg",
+      "assets/images/products/mate_galleta/2.jpg",
+      "assets/images/products/mate_galleta/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [],
+    "description": "Mate galleta clásico de calabaza chata con base artesanal de cuero cosido.",
+    "specs": {
+      "Precio transferencia": "$ 32.400",
+      "Categoría": "Mates • Con Base",
+      "Detalle": "Formato galleta artesanal"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 10500,
+    "wholesalePrice": 14000,
+    "wholesaleTiers": {
+      "t5": 14000,
+      "t51": 13600,
+      "t101": 13200,
+      "t301": 12800
+    },
+    "sku": "MR-MAT-040",
+    "stock": 20
+  },
+  {
+    "id": "mate-esp-torp-lacre",
+    "name": "Mate Torpedo Cincelado al Lacre",
+    "category": "mates",
+    "subcategory": "Especiales",
+    "categoryName": "Mates",
+    "price": 162900,
+    "transferPrice": 112400,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/mate_torpedo_cincelado_al_lacre/1.jpg",
+    "images": [
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/1.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/2.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Pieza especial de colección: mate torpedo con virola cincelada artesanalmente al lacre.",
+    "specs": {
+      "Precio transferencia": "$ 112.400",
+      "Categoría": "Mates • Especiales",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 36500,
+    "wholesalePrice": 48545,
+    "wholesaleTiers": null,
+    "sku": "MR-MAT-041",
+    "stock": 20
+  },
+  {
+    "id": "mate-esp-torp-lacre-cana",
+    "name": "Mate Torpedo Cincelado al Lacre con Caña Trenzada",
+    "category": "mates",
+    "subcategory": "Especiales",
+    "categoryName": "Mates",
+    "price": 190900,
+    "transferPrice": 131700,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/1.jpg",
+    "images": [
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/1.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/2.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate torpedo de autor con cincelado al lacre y detalle artesanal en caña trenzada.",
+    "specs": {
+      "Precio transferencia": "$ 131.700",
+      "Categoría": "Mates • Especiales",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 42800,
+    "wholesalePrice": 56924,
+    "wholesaleTiers": null,
+    "sku": "MR-MAT-042",
+    "stock": 20
+  },
+  {
+    "id": "mate-esp-torp-orfebreria",
+    "name": "Mate Torpedo Orfebrería",
+    "category": "mates",
+    "subcategory": "Especiales",
+    "categoryName": "Mates",
+    "price": 323400,
+    "transferPrice": 223100,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/mate_torpedo_orfebreria/1.jpg",
+    "images": [
+      "assets/images/products/mate_torpedo_orfebreria/1.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/2.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Obra exclusiva de orfebrería criolla en alpaca cincelada a mano de máxima jerarquía.",
+    "specs": {
+      "Precio transferencia": "$ 223.100",
+      "Categoría": "Mates • Especiales",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 72500,
+    "wholesalePrice": 96425,
+    "wholesaleTiers": null,
+    "sku": "MR-MAT-043",
+    "stock": 20
+  },
+  {
+    "id": "mate-esp-torp-lacre-base",
+    "name": "Mate Torpedo Cincelado al Lacre con Base",
+    "category": "mates",
+    "subcategory": "Especiales",
+    "categoryName": "Mates",
+    "price": 220900,
+    "transferPrice": 152400,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/1.jpg",
+    "images": [
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/1.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/2.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro",
+      "Borravino",
+      "Amaderado"
+    ],
+    "description": "Mate torpedo cincelado al lacre con base reforzada y cuero trabajado artesanalmente.",
+    "specs": {
+      "Precio transferencia": "$ 152.400",
+      "Categoría": "Mates • Especiales",
+      "Colores disponibles": "Negro, Borravino, Amaderado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 49500,
+    "wholesalePrice": 65835,
+    "wholesaleTiers": null,
+    "sku": "MR-MAT-044",
+    "stock": 20
+  },
+  {
+    "id": "termo-media-manija-acero",
+    "name": "Termo Media Manija Acero",
+    "category": "termos",
+    "subcategory": "Media Manija",
+    "categoryName": "Termos",
+    "price": 41100,
+    "transferPrice": 28300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/termo_media_manija_acero/1.jpg",
+    "images": [
+      "assets/images/products/termo_media_manija_acero/1.jpg",
+      "assets/images/products/termo_media_manija_acero/2.jpg",
+      "assets/images/products/termo_media_manija_acero/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Acero"
+    ],
+    "description": "Termo térmico de acero inoxidable 1L con media manija ergonómica y pico cebador. Apto para grabado láser.",
+    "specs": {
+      "Precio transferencia": "$ 28.300",
+      "Categoría": "Termos • Media Manija",
+      "Colores disponibles": "Acero"
+    },
+    "featured": true,
+    "inStock": true,
+    "cost": 12000,
+    "wholesalePrice": 16000,
+    "wholesaleTiers": {
+      "t5": 16000,
+      "t51": 15500,
+      "t101": 15000,
+      "t301": 14600
+    },
+    "sku": "MR-TER-045",
+    "stock": 20
+  },
+  {
+    "id": "termo-media-manija-negro",
+    "name": "Termo Media Manija Negro",
+    "category": "termos",
+    "subcategory": "Media Manija",
+    "categoryName": "Termos",
+    "price": 49600,
+    "transferPrice": 34200,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/products/termo_media_manija_negro/1.jpg",
+    "images": [
+      "assets/images/products/termo_media_manija_negro/1.jpg",
+      "assets/images/products/termo_media_manija_negro/2.jpg",
+      "assets/images/products/termo_media_manija_negro/3.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [
+      "Negro"
+    ],
+    "description": "Termo de acero inoxidable 1L negro mate con media manija y pico cebador de precisión. Apto para grabado láser.",
+    "specs": {
+      "Precio transferencia": "$ 34.200",
+      "Categoría": "Termos • Media Manija",
+      "Colores disponibles": "Negro"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 14500,
+    "wholesalePrice": 19400,
+    "wholesaleTiers": {
+      "t5": 19400,
+      "t51": 18800,
+      "t101": 18200,
+      "t301": 17600
+    },
+    "sku": "MR-TER-046",
+    "stock": 20
+  },
+  {
+    "id": "termo-media-manija-blanco",
+    "name": "Termo Media Manija Blanco",
+    "category": "termos",
+    "subcategory": "Media Manija",
+    "categoryName": "Termos",
+    "price": 49600,
+    "transferPrice": 34200,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_termos.jpg",
+    "images": [
+      "assets/images/cat_termos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Blanco"
+    ],
+    "description": "Termo térmico de acero inoxidable 1L terminación blanco mate con media manija y pico cebador.",
+    "specs": {
+      "Precio transferencia": "$ 34.200",
+      "Categoría": "Termos • Media Manija",
+      "Colores disponibles": "Blanco"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 14500,
+    "wholesalePrice": 19400,
+    "wholesaleTiers": {
+      "t5": 19400,
+      "t51": 18800,
+      "t101": 18200,
+      "t301": 17600
+    },
+    "sku": "MR-TER-047",
+    "stock": 20
+  },
+  {
+    "id": "termo-system-negro",
+    "name": "Termo System Negro",
+    "category": "termos",
+    "subcategory": "System",
+    "categoryName": "Termos",
+    "price": 71800,
+    "transferPrice": 49500,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_termos.jpg",
+    "images": [
+      "assets/images/cat_termos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Negro"
+    ],
+    "description": "Termo System de alta retención térmica en color negro mate con pico cebador profesional.",
+    "specs": {
+      "Precio transferencia": "$ 49.500",
+      "Categoría": "Termos • System",
+      "Colores disponibles": "Negro"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 21000,
+    "wholesalePrice": 28000,
+    "wholesaleTiers": {
+      "t5": 28000,
+      "t51": 27100,
+      "t101": 26300,
+      "t301": 25500
+    },
+    "sku": "MR-TER-048",
+    "stock": 20
+  },
+  {
+    "id": "termo-system-blanco",
+    "name": "Termo System Blanco",
+    "category": "termos",
+    "subcategory": "System",
+    "categoryName": "Termos",
+    "price": 71800,
+    "transferPrice": 49500,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_termos.jpg",
+    "images": [
+      "assets/images/cat_termos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Blanco"
+    ],
+    "description": "Termo System térmico en acabado blanco con tapón cebador de precisión.",
+    "specs": {
+      "Precio transferencia": "$ 49.500",
+      "Categoría": "Termos • System",
+      "Colores disponibles": "Blanco"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 21000,
+    "wholesalePrice": 28000,
+    "wholesaleTiers": {
+      "t5": 28000,
+      "t51": 27100,
+      "t101": 26300,
+      "t301": 25500
+    },
+    "sku": "MR-TER-049",
+    "stock": 20
+  },
+  {
+    "id": "termo-system-rosa",
+    "name": "Termo System Rosa",
+    "category": "termos",
+    "subcategory": "System",
+    "categoryName": "Termos",
+    "price": 71800,
+    "transferPrice": 49500,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_termos.jpg",
+    "images": [
+      "assets/images/cat_termos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Rosa"
+    ],
+    "description": "Termo System de doble capa térmica en color rosa con pico cebador ergonómico.",
+    "specs": {
+      "Precio transferencia": "$ 49.500",
+      "Categoría": "Termos • System",
+      "Colores disponibles": "Rosa"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 21000,
+    "wholesalePrice": 28000,
+    "wholesaleTiers": {
+      "t5": 28000,
+      "t51": 27100,
+      "t101": 26300,
+      "t301": 25500
+    },
+    "sku": "MR-TER-050",
+    "stock": 20
+  },
+  {
+    "id": "termo-system-salmon",
+    "name": "Termo System Salmón",
+    "category": "termos",
+    "subcategory": "System",
+    "categoryName": "Termos",
+    "price": 71800,
+    "transferPrice": 49500,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_termos.jpg",
+    "images": [
+      "assets/images/cat_termos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Salmón"
+    ],
+    "description": "Termo System de acero inoxidable en tono salmón con aislamiento al vacío.",
+    "specs": {
+      "Precio transferencia": "$ 49.500",
+      "Categoría": "Termos • System",
+      "Colores disponibles": "Salmón"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 21000,
+    "wholesalePrice": 28000,
+    "wholesaleTiers": {
+      "t5": 28000,
+      "t51": 27100,
+      "t101": 26300,
+      "t301": 25500
+    },
+    "sku": "MR-TER-051",
+    "stock": 20
+  },
+  {
+    "id": "bom-pico-loro",
+    "name": "Bombilla Pico Loro",
     "category": "bombillas",
-    "subcategory": "Alpaca",
+    "subcategory": "Bombillas",
     "categoryName": "Bombillas",
-    "price": 18900,
+    "price": 12200,
+    "transferPrice": 8400,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
     "image": "assets/images/cat_bombillas.jpg",
-    "description": "Bombilla artesanal de alpaca maciza con curvatura Pico de Loro, caño grueso cincelado y filtro tipo cuchara.",
-    "specs": [
-      "Alpaca maciza 100% artesanal",
-      "Filtro cuchara de alto caudal",
-      "Largo 19 cm"
+    "images": [
+      "assets/images/cat_bombillas.jpg"
     ],
-    "featured": true,
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Bombilla clásica Pico de Loro de excelente caudal y filtro cuchara.",
+    "specs": {
+      "Precio transferencia": "$ 8.400",
+      "Categoría": "Bombillas • Bombillas",
+      "Detalle": "Curvatura ergonómica Pico de Loro"
+    },
+    "featured": false,
     "inStock": true,
-    "cost": 10395,
-    "wholesalePrice": 13230,
-    "sku": "MR-ACC-001",
-    "stock": 40
+    "cost": 2520,
+    "wholesalePrice": 3400,
+    "wholesaleTiers": {
+      "t5": 3400,
+      "t51": 3300,
+      "t101": 3200,
+      "t301": 3100
+    },
+    "sku": "MR-BOM-052",
+    "stock": 20
   },
   {
-    "id": "acc-2",
+    "id": "bom-pico-loro-cincelado",
+    "name": "Bombilla Pico Loro Cincelada",
+    "category": "bombillas",
+    "subcategory": "Bombillas",
+    "categoryName": "Bombillas",
+    "price": 13200,
+    "transferPrice": 9100,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_bombillas.jpg",
+    "images": [
+      "assets/images/cat_bombillas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Bombilla Pico de Loro con caño labrado y cincelado artesanal.",
+    "specs": {
+      "Precio transferencia": "$ 9.100",
+      "Categoría": "Bombillas • Bombillas",
+      "Detalle": "Caño cincelado artesanal"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 2720,
+    "wholesalePrice": 3700,
+    "wholesaleTiers": {
+      "t5": 3700,
+      "t51": 3600,
+      "t101": 3400,
+      "t301": 3300
+    },
+    "sku": "MR-BOM-053",
+    "stock": 20
+  },
+  {
+    "id": "bom-semicurva-pico-bronce",
+    "name": "Bombilla Semicurva Pico Bronce",
+    "category": "bombillas",
+    "subcategory": "Bombillas",
+    "categoryName": "Bombillas",
+    "price": 12500,
+    "transferPrice": 8600,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_bombillas.jpg",
+    "images": [
+      "assets/images/cat_bombillas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Bombilla semicurva con pico en bronce que no transmite calor.",
+    "specs": {
+      "Precio transferencia": "$ 8.600",
+      "Categoría": "Bombillas • Bombillas",
+      "Detalle": "Boquilla de bronce"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 2560,
+    "wholesalePrice": 3500,
+    "wholesaleTiers": {
+      "t5": 3500,
+      "t51": 3400,
+      "t101": 3200,
+      "t301": 3200
+    },
+    "sku": "MR-BOM-054",
+    "stock": 20
+  },
+  {
+    "id": "bom-semicurva-bronce-chico",
+    "name": "Bombilla Semicurva Pico Bronce Chico Cincelada",
+    "category": "bombillas",
+    "subcategory": "Bombillas",
+    "categoryName": "Bombillas",
+    "price": 12900,
+    "transferPrice": 8900,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_bombillas.jpg",
+    "images": [
+      "assets/images/cat_bombillas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Bombilla semicurva cincelada con pico de bronce chico ideal para mates medianos.",
+    "specs": {
+      "Precio transferencia": "$ 8.900",
+      "Categoría": "Bombillas • Bombillas",
+      "Detalle": "Formato compacto cincelado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 2650,
+    "wholesalePrice": 3600,
+    "wholesaleTiers": {
+      "t5": 3600,
+      "t51": 3500,
+      "t101": 3400,
+      "t301": 3300
+    },
+    "sku": "MR-BOM-055",
+    "stock": 20
+  },
+  {
+    "id": "bom-pico-loro-bronce-cincelada",
+    "name": "Bombilla Pico Loro Pico Bronce Cincelada",
+    "category": "bombillas",
+    "subcategory": "Bombillas",
+    "categoryName": "Bombillas",
+    "price": 14400,
+    "transferPrice": 9900,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_bombillas.jpg",
+    "images": [
+      "assets/images/cat_bombillas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Bombilla Pico de Loro con boquilla de bronce y cuerpo cincelado.",
+    "specs": {
+      "Precio transferencia": "$ 9.900",
+      "Categoría": "Bombillas • Bombillas",
+      "Detalle": "Pico de bronce + cincelado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 2950,
+    "wholesalePrice": 4000,
+    "wholesaleTiers": {
+      "t5": 4000,
+      "t51": 3900,
+      "t101": 3700,
+      "t301": 3600
+    },
+    "sku": "MR-BOM-056",
+    "stock": 20
+  },
+  {
+    "id": "bom-semicurva",
+    "name": "Bombilla Semicurva",
+    "category": "bombillas",
+    "subcategory": "Bombillas",
+    "categoryName": "Bombillas",
+    "price": 9800,
+    "transferPrice": 6700,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_bombillas.jpg",
+    "images": [
+      "assets/images/cat_bombillas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Bombilla semicurva clásica resistente para uso diario.",
+    "specs": {
+      "Precio transferencia": "$ 6.700",
+      "Categoría": "Bombillas • Bombillas",
+      "Detalle": "Diseño clásico liviano"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 2000,
+    "wholesalePrice": 2700,
+    "wholesaleTiers": {
+      "t5": 2700,
+      "t51": 2600,
+      "t101": 2500,
+      "t301": 2500
+    },
+    "sku": "MR-BOM-057",
+    "stock": 20
+  },
+  {
+    "id": "bom-chata",
+    "name": "Bombilla Chata",
+    "category": "bombillas",
+    "subcategory": "Bombillas",
+    "categoryName": "Bombillas",
+    "price": 6100,
+    "transferPrice": 4200,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_bombillas.jpg",
+    "images": [
+      "assets/images/cat_bombillas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Bombilla chata tradicional, práctica y duradera.",
+    "specs": {
+      "Precio transferencia": "$ 4.200",
+      "Categoría": "Bombillas • Bombillas",
+      "Detalle": "Caño chato clásico"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 1260,
+    "wholesalePrice": 1700,
+    "wholesaleTiers": {
+      "t5": 1700,
+      "t51": 1700,
+      "t101": 1600,
+      "t301": 1600
+    },
+    "sku": "MR-BOM-058",
+    "stock": 20
+  },
+  {
+    "id": "bom-lon-pico-loro-alpaca",
+    "name": "Bombillón Pico Loro Alpaca",
+    "category": "bombillas",
+    "subcategory": "Bombillones",
+    "categoryName": "Bombillas",
+    "price": 45400,
+    "transferPrice": 31300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_bombillas.jpg",
+    "images": [
+      "assets/images/cat_bombillas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Bombillón artesanal Pico de Loro confeccionado en alpaca maciza de alto caudal.",
+    "specs": {
+      "Precio transferencia": "$ 31.300",
+      "Categoría": "Bombillas • Bombillones",
+      "Detalle": "Alpaca maciza premium"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 12500,
+    "wholesalePrice": 16700,
+    "wholesaleTiers": {
+      "t5": 16700,
+      "t51": 16200,
+      "t101": 15700,
+      "t301": 15200
+    },
+    "sku": "MR-BOM-059",
+    "stock": 20
+  },
+  {
+    "id": "bom-lon-semicurva-alpaca",
+    "name": "Bombillón Semicurva Alpaca",
+    "category": "bombillas",
+    "subcategory": "Bombillones",
+    "categoryName": "Bombillas",
+    "price": 45400,
+    "transferPrice": 31300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_bombillas.jpg",
+    "images": [
+      "assets/images/cat_bombillas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Bombillón semicurvo de alpaca maciza con filtro cuchara de gran rendimiento.",
+    "specs": {
+      "Precio transferencia": "$ 31.300",
+      "Categoría": "Bombillas • Bombillones",
+      "Detalle": "Alpaca maciza premium"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 12500,
+    "wholesalePrice": 16700,
+    "wholesaleTiers": {
+      "t5": 16700,
+      "t51": 16200,
+      "t101": 15700,
+      "t301": 15200
+    },
+    "sku": "MR-BOM-060",
+    "stock": 20
+  },
+  {
+    "id": "bom-lon-recta-alpaca",
+    "name": "Bombillón Recta Alpaca",
+    "category": "bombillas",
+    "subcategory": "Bombillones",
+    "categoryName": "Bombillas",
+    "price": 45400,
+    "transferPrice": 31300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_bombillas.jpg",
+    "images": [
+      "assets/images/cat_bombillas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Bombillón recto de alpaca maciza artesanal de excelente terminación.",
+    "specs": {
+      "Precio transferencia": "$ 31.300",
+      "Categoría": "Bombillas • Bombillones",
+      "Detalle": "Alpaca maciza premium"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 12500,
+    "wholesalePrice": 16700,
+    "wholesaleTiers": {
+      "t5": 16700,
+      "t51": 16200,
+      "t101": 15700,
+      "t301": 15200
+    },
+    "sku": "MR-BOM-061",
+    "stock": 20
+  },
+  {
+    "id": "bom-lon-pico-loro-alpaca-bronce",
+    "name": "Bombillón Pico Loro Alpaca y Bronce",
+    "category": "bombillas",
+    "subcategory": "Bombillones",
+    "categoryName": "Bombillas",
+    "price": 45400,
+    "transferPrice": 31300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_bombillas.jpg",
+    "images": [
+      "assets/images/cat_bombillas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Bombillón Pico de Loro en alpaca maciza con detalles y virola en bronce.",
+    "specs": {
+      "Precio transferencia": "$ 31.300",
+      "Categoría": "Bombillas • Bombillones",
+      "Detalle": "Alpaca y detalles en bronce"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 12500,
+    "wholesalePrice": 16700,
+    "wholesaleTiers": {
+      "t5": 16700,
+      "t51": 16200,
+      "t101": 15700,
+      "t301": 15200
+    },
+    "sku": "MR-BOM-062",
+    "stock": 20
+  },
+  {
+    "id": "bom-lon-pico-loro-cobre-alpaca",
+    "name": "Bombillón Pico Loro Cobre y Alpaca",
+    "category": "bombillas",
+    "subcategory": "Bombillones",
+    "categoryName": "Bombillas",
+    "price": 45400,
+    "transferPrice": 31300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_bombillas.jpg",
+    "images": [
+      "assets/images/cat_bombillas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Bombillón Pico de Loro combinado en alpaca y cobre artesanal.",
+    "specs": {
+      "Precio transferencia": "$ 31.300",
+      "Categoría": "Bombillas • Bombillones",
+      "Detalle": "Cobre y alpaca artesanal"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 12500,
+    "wholesalePrice": 16700,
+    "wholesaleTiers": {
+      "t5": 16700,
+      "t51": 16200,
+      "t101": 15700,
+      "t301": 15200
+    },
+    "sku": "MR-BOM-063",
+    "stock": 20
+  },
+  {
+    "id": "bom-lon-semicurva-alpaca-bronce",
+    "name": "Bombillón Semicurva Alpaca y Bronce",
+    "category": "bombillas",
+    "subcategory": "Bombillones",
+    "categoryName": "Bombillas",
+    "price": 45400,
+    "transferPrice": 31300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_bombillas.jpg",
+    "images": [
+      "assets/images/cat_bombillas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Bombillón semicurvo en alpaca con detalles y pico en bronce.",
+    "specs": {
+      "Precio transferencia": "$ 31.300",
+      "Categoría": "Bombillas • Bombillones",
+      "Detalle": "Alpaca y detalles en bronce"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 12500,
+    "wholesalePrice": 16700,
+    "wholesaleTiers": {
+      "t5": 16700,
+      "t51": 16200,
+      "t101": 15700,
+      "t301": 15200
+    },
+    "sku": "MR-BOM-064",
+    "stock": 20
+  },
+  {
+    "id": "bom-lon-semicurva-cobre-alpaca",
+    "name": "Bombillón Semicurva Cobre y Alpaca",
+    "category": "bombillas",
+    "subcategory": "Bombillones",
+    "categoryName": "Bombillas",
+    "price": 45400,
+    "transferPrice": 31300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_bombillas.jpg",
+    "images": [
+      "assets/images/cat_bombillas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Bombillón semicurvo artesanal combinado en cobre y alpaca.",
+    "specs": {
+      "Precio transferencia": "$ 31.300",
+      "Categoría": "Bombillas • Bombillones",
+      "Detalle": "Cobre y alpaca artesanal"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 12500,
+    "wholesalePrice": 16700,
+    "wholesaleTiers": {
+      "t5": 16700,
+      "t51": 16200,
+      "t101": 15700,
+      "t301": 15200
+    },
+    "sku": "MR-BOM-065",
+    "stock": 20
+  },
+  {
+    "id": "bom-lon-recta-alpaca-bronce",
+    "name": "Bombillón Recta Alpaca y Bronce",
+    "category": "bombillas",
+    "subcategory": "Bombillones",
+    "categoryName": "Bombillas",
+    "price": 45400,
+    "transferPrice": 31300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_bombillas.jpg",
+    "images": [
+      "assets/images/cat_bombillas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Bombillón recto de alpaca maciza con detalles en bronce.",
+    "specs": {
+      "Precio transferencia": "$ 31.300",
+      "Categoría": "Bombillas • Bombillones",
+      "Detalle": "Alpaca y detalles en bronce"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 12500,
+    "wholesalePrice": 16700,
+    "wholesaleTiers": {
+      "t5": 16700,
+      "t51": 16200,
+      "t101": 15700,
+      "t301": 15200
+    },
+    "sku": "MR-BOM-066",
+    "stock": 20
+  },
+  {
+    "id": "bom-lon-recta-cobre-alpaca",
+    "name": "Bombillón Recta Cobre y Alpaca",
+    "category": "bombillas",
+    "subcategory": "Bombillones",
+    "categoryName": "Bombillas",
+    "price": 45400,
+    "transferPrice": 31300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_bombillas.jpg",
+    "images": [
+      "assets/images/cat_bombillas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Bombillón recto artesanal combinado en cobre y alpaca.",
+    "specs": {
+      "Precio transferencia": "$ 31.300",
+      "Categoría": "Bombillas • Bombillones",
+      "Detalle": "Cobre y alpaca artesanal"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 12500,
+    "wholesalePrice": 16700,
+    "wholesaleTiers": {
+      "t5": 16700,
+      "t51": 16200,
+      "t101": 15700,
+      "t301": 15200
+    },
+    "sku": "MR-BOM-067",
+    "stock": 20
+  },
+  {
+    "id": "yerba-canarias-tradicional",
+    "name": "Yerba Canarias Tradicional",
+    "category": "yerbas",
+    "subcategory": "Canarias",
+    "categoryName": "Yerbas",
+    "price": 20600,
+    "transferPrice": 14200,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "images": [
+      "assets/images/cat_yerbas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerba mate Canarias Tradicional, sabor intenso y rendimiento prolongado.",
+    "specs": {
+      "Precio transferencia": "$ 14.200",
+      "Categoría": "Yerbas • Canarias",
+      "Detalle": "Molienda tipo uruguaya 1 kg"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 10646,
+    "wholesalePrice": 13000,
+    "wholesaleTiers": {
+      "t5": 13000,
+      "t51": 12700,
+      "t101": 12600,
+      "t301": 11900
+    },
+    "sku": "MR-YER-068",
+    "stock": 20
+  },
+  {
+    "id": "yerba-canarias-serena",
+    "name": "Yerba Canarias Serena",
+    "category": "yerbas",
+    "subcategory": "Canarias",
+    "categoryName": "Yerbas",
+    "price": 22200,
+    "transferPrice": 15300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "images": [
+      "assets/images/cat_yerbas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerba mate Canarias Serena compuesta con tilo, mburucuyá, menta y toronjil.",
+    "specs": {
+      "Precio transferencia": "$ 15.300",
+      "Categoría": "Yerbas • Canarias",
+      "Detalle": "Con hierbas naturales 1 kg"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 11450,
+    "wholesalePrice": 14000,
+    "wholesaleTiers": {
+      "t5": 14000,
+      "t51": 13700,
+      "t101": 13500,
+      "t301": 12800
+    },
+    "sku": "MR-YER-069",
+    "stock": 20
+  },
+  {
+    "id": "yerba-canarias-ed-especial",
+    "name": "Yerba Canarias Edición Especial",
+    "category": "yerbas",
+    "subcategory": "Canarias",
+    "categoryName": "Yerbas",
+    "price": 22700,
+    "transferPrice": 15600,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "images": [
+      "assets/images/cat_yerbas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerba mate Canarias Edición Especial con estacionamiento prolongado y cuerpo equilibrado.",
+    "specs": {
+      "Precio transferencia": "$ 15.600",
+      "Categoría": "Yerbas • Canarias",
+      "Detalle": "Selección especial 1 kg"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 11632,
+    "wholesalePrice": 14200,
+    "wholesaleTiers": {
+      "t5": 14200,
+      "t51": 13900,
+      "t101": 13700,
+      "t301": 13000
+    },
+    "sku": "MR-YER-070",
+    "stock": 20
+  },
+  {
+    "id": "yerba-canarias-te-verde-jengibre",
+    "name": "Yerba Canarias Té Verde y Jengibre",
+    "category": "yerbas",
+    "subcategory": "Canarias",
+    "categoryName": "Yerbas",
+    "price": 22700,
+    "transferPrice": 15600,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "images": [
+      "assets/images/cat_yerbas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerba mate Canarias combinada con té verde y notas frescas de jengibre.",
+    "specs": {
+      "Precio transferencia": "$ 15.600",
+      "Categoría": "Yerbas • Canarias",
+      "Detalle": "Compuesta con té verde y jengibre"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 11632,
+    "wholesalePrice": 14200,
+    "wholesaleTiers": {
+      "t5": 14200,
+      "t51": 13900,
+      "t101": 13700,
+      "t301": 13000
+    },
+    "sku": "MR-YER-071",
+    "stock": 20
+  },
+  {
+    "id": "yerba-canarias-te-rojo-centella",
+    "name": "Yerba Canarias Té Rojo y Centella",
+    "category": "yerbas",
+    "subcategory": "Canarias",
+    "categoryName": "Yerbas",
+    "price": 23200,
+    "transferPrice": 16000,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "images": [
+      "assets/images/cat_yerbas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerba mate Canarias combinada con té rojo y centella asiática.",
+    "specs": {
+      "Precio transferencia": "$ 16.000",
+      "Categoría": "Yerbas • Canarias",
+      "Detalle": "Compuesta con té rojo y centella"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 12000,
+    "wholesalePrice": 14700,
+    "wholesaleTiers": {
+      "t5": 14700,
+      "t51": 14300,
+      "t101": 14200,
+      "t301": 13400
+    },
+    "sku": "MR-YER-072",
+    "stock": 20
+  },
+  {
+    "id": "yerba-baldo",
+    "name": "Yerba Mate Baldo",
+    "category": "yerbas",
+    "subcategory": "Baldo",
+    "categoryName": "Yerbas",
+    "price": 19600,
+    "transferPrice": 13500,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "images": [
+      "assets/images/cat_yerbas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerba mate Baldo, molienda fina equilibrada, suave al paladar y muy rendidora.",
+    "specs": {
+      "Precio transferencia": "$ 13.500",
+      "Categoría": "Yerbas • Baldo",
+      "Detalle": "Clásica uruguaya 1 kg"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 10091,
+    "wholesalePrice": 12400,
+    "wholesaleTiers": {
+      "t5": 12400,
+      "t51": 12100,
+      "t101": 11900,
+      "t301": 11300
+    },
+    "sku": "MR-YER-073",
+    "stock": 20
+  },
+  {
+    "id": "yerba-esmeralda",
+    "name": "Yerba Mate Esmeralda",
+    "category": "yerbas",
+    "subcategory": "Otras",
+    "categoryName": "Yerbas",
+    "price": 21400,
+    "transferPrice": 14700,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "images": [
+      "assets/images/cat_yerbas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerba mate Esmeralda de sabor parejo y excelente durabilidad.",
+    "specs": {
+      "Precio transferencia": "$ 14.700",
+      "Categoría": "Yerbas • Otras",
+      "Detalle": "Molienda tipo uruguaya"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 11000,
+    "wholesalePrice": 13500,
+    "wholesaleTiers": {
+      "t5": 13500,
+      "t51": 13100,
+      "t101": 13000,
+      "t301": 12300
+    },
+    "sku": "MR-YER-074",
+    "stock": 20
+  },
+  {
+    "id": "yerba-verdecita",
+    "name": "Yerba Mate Verdecita",
+    "category": "yerbas",
+    "subcategory": "Otras",
+    "categoryName": "Yerbas",
+    "price": 14400,
+    "transferPrice": 9900,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "images": [
+      "assets/images/cat_yerbas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerba mate Verdecita de sabor fresco y suave para cebadas cotidianas.",
+    "specs": {
+      "Precio transferencia": "$ 9.900",
+      "Categoría": "Yerbas • Otras",
+      "Detalle": "Sabor tradicional"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 7400,
+    "wholesalePrice": 9100,
+    "wholesaleTiers": {
+      "t5": 9100,
+      "t51": 8900,
+      "t101": 8800,
+      "t301": 8300
+    },
+    "sku": "MR-YER-075",
+    "stock": 20
+  },
+  {
+    "id": "yerba-libre",
+    "name": "Yerba Mate Libre",
+    "category": "yerbas",
+    "subcategory": "Otras",
+    "categoryName": "Yerbas",
+    "price": 12700,
+    "transferPrice": 8700,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "images": [
+      "assets/images/cat_yerbas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerba mate Libre de sabor balanceado y excelente relación precio-calidad.",
+    "specs": {
+      "Precio transferencia": "$ 8.700",
+      "Categoría": "Yerbas • Otras",
+      "Detalle": "Estacionamiento natural"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 6494,
+    "wholesalePrice": 8000,
+    "wholesaleTiers": {
+      "t5": 8000,
+      "t51": 7800,
+      "t101": 7700,
+      "t301": 7300
+    },
+    "sku": "MR-YER-076",
+    "stock": 20
+  },
+  {
+    "id": "yerba-sara-tradicional",
+    "name": "Yerba Sara Tradicional",
+    "category": "yerbas",
+    "subcategory": "Sara",
+    "categoryName": "Yerbas",
+    "price": 23100,
+    "transferPrice": 15900,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "images": [
+      "assets/images/cat_yerbas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerba mate Sara Tradicional de sabor suave y armonioso.",
+    "specs": {
+      "Precio transferencia": "$ 15.900",
+      "Categoría": "Yerbas • Sara",
+      "Detalle": "Uruguaya tradicional 1 kg"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 11864,
+    "wholesalePrice": 14500,
+    "wholesaleTiers": {
+      "t5": 14500,
+      "t51": 14200,
+      "t101": 14000,
+      "t301": 13200
+    },
+    "sku": "MR-YER-077",
+    "stock": 20
+  },
+  {
+    "id": "yerba-sara-extra-suave",
+    "name": "Yerba Sara Extra Suave",
+    "category": "yerbas",
+    "subcategory": "Sara",
+    "categoryName": "Yerbas",
+    "price": 23100,
+    "transferPrice": 15900,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "images": [
+      "assets/images/cat_yerbas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerba mate Sara Extra Suave, ideal para quienes prefieren cebadas livianas y sin acidez.",
+    "specs": {
+      "Precio transferencia": "$ 15.900",
+      "Categoría": "Yerbas • Sara",
+      "Detalle": "Extra suave 1 kg"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 11864,
+    "wholesalePrice": 14500,
+    "wholesaleTiers": {
+      "t5": 14500,
+      "t51": 14200,
+      "t101": 14000,
+      "t301": 13200
+    },
+    "sku": "MR-YER-078",
+    "stock": 20
+  },
+  {
+    "id": "yerba-sara-coco",
+    "name": "Yerba Sara de Coco",
+    "category": "yerbas",
+    "subcategory": "Sara",
+    "categoryName": "Yerbas",
+    "price": 14000,
+    "transferPrice": 9600,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "images": [
+      "assets/images/cat_yerbas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerba mate Sara saborizada con coco, delicada y aromática.",
+    "specs": {
+      "Precio transferencia": "$ 9.600",
+      "Categoría": "Yerbas • Sara",
+      "Detalle": "Aromatizada con coco"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 7156,
+    "wholesalePrice": 8800,
+    "wholesaleTiers": {
+      "t5": 8800,
+      "t51": 8600,
+      "t101": 8500,
+      "t301": 8000
+    },
+    "sku": "MR-YER-079",
+    "stock": 20
+  },
+  {
+    "id": "yerba-rei-verde-premium",
+    "name": "Yerba Rei Verde Premium",
+    "category": "yerbas",
+    "subcategory": "Rei Verde",
+    "categoryName": "Yerbas",
+    "price": 20000,
+    "transferPrice": 13800,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "images": [
+      "assets/images/cat_yerbas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerba mate Rei Verde Premium de molienda fina y aroma destacado.",
+    "specs": {
+      "Precio transferencia": "$ 13.800",
+      "Categoría": "Yerbas • Rei Verde",
+      "Detalle": "Selección Premium"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 10291,
+    "wholesalePrice": 12600,
+    "wholesaleTiers": {
+      "t5": 12600,
+      "t51": 12300,
+      "t101": 12200,
+      "t301": 11500
+    },
+    "sku": "MR-YER-080",
+    "stock": 20
+  },
+  {
+    "id": "yerba-rei-verde-tradicional",
+    "name": "Yerba Rei Verde Tradicional",
+    "category": "yerbas",
+    "subcategory": "Rei Verde",
+    "categoryName": "Yerbas",
+    "price": 16600,
+    "transferPrice": 11400,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "images": [
+      "assets/images/cat_yerbas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerba mate Rei Verde Tradicional, clásica y rendidora.",
+    "specs": {
+      "Precio transferencia": "$ 11.400",
+      "Categoría": "Yerbas • Rei Verde",
+      "Detalle": "Molienda tradicional"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 8523,
+    "wholesalePrice": 10400,
+    "wholesaleTiers": {
+      "t5": 10400,
+      "t51": 10200,
+      "t101": 10100,
+      "t301": 9500
+    },
+    "sku": "MR-YER-081",
+    "stock": 20
+  },
+  {
+    "id": "yerba-rei-verde-clasica",
+    "name": "Yerba Rei Verde Clásica",
+    "category": "yerbas",
+    "subcategory": "Rei Verde",
+    "categoryName": "Yerbas",
+    "price": 15000,
+    "transferPrice": 10300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "images": [
+      "assets/images/cat_yerbas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerba mate Rei Verde Clásica de sabor equilibrado para todo el día.",
+    "specs": {
+      "Precio transferencia": "$ 10.300",
+      "Categoría": "Yerbas • Rei Verde",
+      "Detalle": "Molienda clásica"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 7678,
+    "wholesalePrice": 9400,
+    "wholesaleTiers": {
+      "t5": 9400,
+      "t51": 9200,
+      "t101": 9100,
+      "t301": 8600
+    },
+    "sku": "MR-YER-082",
+    "stock": 20
+  },
+  {
+    "id": "yerba-la-merced",
+    "name": "Yerba La Merced",
+    "category": "yerbas",
+    "subcategory": "Otras",
+    "categoryName": "Yerbas",
+    "price": 10800,
+    "transferPrice": 7400,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "images": [
+      "assets/images/cat_yerbas.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerba mate La Merced de calidad superior y estacionamiento cuidado.",
+    "specs": {
+      "Precio transferencia": "$ 7.400",
+      "Categoría": "Yerbas • Otras",
+      "Detalle": "Establecimiento Las Marías"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 5500,
+    "wholesalePrice": 6800,
+    "wholesaleTiers": {
+      "t5": 6800,
+      "t51": 6600,
+      "t101": 6500,
+      "t301": 6200
+    },
+    "sku": "MR-YER-083",
+    "stock": 20
+  },
+  {
+    "id": "eq-matera-simil",
+    "name": "Matera Símil",
+    "category": "equipos",
+    "subcategory": "Materas",
+    "categoryName": "Equipos de Mate",
+    "price": 24000,
+    "transferPrice": 16500,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_equipos.jpg",
+    "images": [
+      "assets/images/cat_equipos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Negra"
+    ],
+    "description": "Canasta matera rígida en símil cuero negro, práctica y liviana para llevar tu equipo.",
+    "specs": {
+      "Precio transferencia": "$ 16.500",
+      "Categoría": "Equipos de Mate • Materas",
+      "Colores disponibles": "Negra"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 5750,
+    "wholesalePrice": 7700,
+    "wholesaleTiers": {
+      "t5": 7700,
+      "t51": 7500,
+      "t101": 7200,
+      "t301": 7000
+    },
+    "sku": "MR-EQU-084",
+    "stock": 20
+  },
+  {
+    "id": "eq-matera-simil-doble",
+    "name": "Matera Símil Doble",
+    "category": "equipos",
+    "subcategory": "Materas",
+    "categoryName": "Equipos de Mate",
+    "price": 19800,
+    "transferPrice": 13600,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_equipos.jpg",
+    "images": [
+      "assets/images/cat_equipos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Canasta matera doble en símil cuero con división para termo y mate.",
+    "specs": {
+      "Precio transferencia": "$ 13.600",
+      "Categoría": "Equipos de Mate • Materas",
+      "Detalle": "Formato doble compartimento"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 4750,
+    "wholesalePrice": 6400,
+    "wholesaleTiers": {
+      "t5": 6400,
+      "t51": 6200,
+      "t101": 6000,
+      "t301": 5800
+    },
+    "sku": "MR-EQU-085",
+    "stock": 20
+  },
+  {
+    "id": "eq-matera-cuero",
+    "name": "Matera de Cuero",
+    "category": "equipos",
+    "subcategory": "Materas",
+    "categoryName": "Equipos de Mate",
+    "price": 91200,
+    "transferPrice": 62900,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_equipos.jpg",
+    "images": [
+      "assets/images/cat_equipos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Negra",
+      "Chocolate",
+      "Borravino"
+    ],
+    "description": "Canasta matera artesanal confeccionada en cuero vacuno legítimo con costuras reforzadas.",
+    "specs": {
+      "Precio transferencia": "$ 62.900",
+      "Categoría": "Equipos de Mate • Materas",
+      "Colores disponibles": "Negra, Chocolate, Borravino"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 22000,
+    "wholesalePrice": 29400,
+    "wholesaleTiers": {
+      "t5": 29400,
+      "t51": 28400,
+      "t101": 27500,
+      "t301": 26700
+    },
+    "sku": "MR-EQU-086",
+    "stock": 20
+  },
+  {
+    "id": "eq-matera-cuero-doble",
+    "name": "Matera de Cuero Doble",
+    "category": "equipos",
+    "subcategory": "Materas",
+    "categoryName": "Equipos de Mate",
+    "price": 76700,
+    "transferPrice": 52900,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_equipos.jpg",
+    "images": [
+      "assets/images/cat_equipos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Negra",
+      "Chocolate",
+      "Borravino"
+    ],
+    "description": "Matera doble en cuero vacuno genuino con manija rígida y divisor central.",
+    "specs": {
+      "Precio transferencia": "$ 52.900",
+      "Categoría": "Equipos de Mate • Materas",
+      "Colores disponibles": "Negra, Chocolate, Borravino"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 18500,
+    "wholesalePrice": 24700,
+    "wholesaleTiers": {
+      "t5": 24700,
+      "t51": 23900,
+      "t101": 23200,
+      "t301": 22500
+    },
+    "sku": "MR-EQU-087",
+    "stock": 20
+  },
+  {
+    "id": "eq-matera-charrua-simil",
+    "name": "Matera Charrúa Símil",
+    "category": "equipos",
+    "subcategory": "Materas",
+    "categoryName": "Equipos de Mate",
+    "price": 58000,
+    "transferPrice": 40000,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_equipos.jpg",
+    "images": [
+      "assets/images/cat_equipos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Negra",
+      "Chocolate",
+      "Borravino"
+    ],
+    "description": "Matera estilo Charrúa en símil cuero reforzado de gran capacidad.",
+    "specs": {
+      "Precio transferencia": "$ 40.000",
+      "Categoría": "Equipos de Mate • Materas",
+      "Colores disponibles": "Negra, Chocolate, Borravino"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 14000,
+    "wholesalePrice": 18700,
+    "wholesaleTiers": {
+      "t5": 18700,
+      "t51": 18100,
+      "t101": 17500,
+      "t301": 17000
+    },
+    "sku": "MR-EQU-088",
+    "stock": 20
+  },
+  {
+    "id": "eq-matera-charrua-pelo-peinado",
+    "name": "Matera Charrúa Pelo Peinado",
+    "category": "equipos",
+    "subcategory": "Materas",
+    "categoryName": "Equipos de Mate",
+    "price": 70500,
+    "transferPrice": 48600,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_equipos.jpg",
+    "images": [
+      "assets/images/cat_equipos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Matera Charrúa artesanal en cuero con pelo peinado natural.",
+    "specs": {
+      "Precio transferencia": "$ 48.600",
+      "Categoría": "Equipos de Mate • Materas",
+      "Detalle": "Cuero vacuno con pelo peinado"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 17000,
+    "wholesalePrice": 22700,
+    "wholesaleTiers": {
+      "t5": 22700,
+      "t51": 22000,
+      "t101": 21300,
+      "t301": 20700
+    },
+    "sku": "MR-EQU-089",
+    "stock": 20
+  },
+  {
+    "id": "eq-matera-charrua-pelo",
+    "name": "Matera Charrúa Pelo",
+    "category": "equipos",
+    "subcategory": "Materas",
+    "categoryName": "Equipos de Mate",
+    "price": 85000,
+    "transferPrice": 58600,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_equipos.jpg",
+    "images": [
+      "assets/images/cat_equipos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Matera Charrúa de campo confeccionada en auténtico cuero con pelo.",
+    "specs": {
+      "Precio transferencia": "$ 58.600",
+      "Categoría": "Equipos de Mate • Materas",
+      "Detalle": "Cuero con pelo natural"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 20500,
+    "wholesalePrice": 27400,
+    "wholesaleTiers": {
+      "t5": 27400,
+      "t51": 26500,
+      "t101": 25700,
+      "t301": 24900
+    },
+    "sku": "MR-EQU-090",
+    "stock": 20
+  },
+  {
+    "id": "eq-matera-charrua-cuero-crudo-trenzada",
+    "name": "Matera Charrúa Cuero Crudo Trenzada",
+    "category": "equipos",
+    "subcategory": "Materas",
+    "categoryName": "Equipos de Mate",
+    "price": 124400,
+    "transferPrice": 85800,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_equipos.jpg",
+    "images": [
+      "assets/images/cat_equipos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [
+      "Cuero Crudo"
+    ],
+    "description": "Matera Charrúa de lujo en cuero crudo con costuras y bordes trenzados a mano.",
+    "specs": {
+      "Precio transferencia": "$ 85.800",
+      "Categoría": "Equipos de Mate • Materas",
+      "Colores disponibles": "Cuero Crudo"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 30000,
+    "wholesalePrice": 40000,
+    "wholesaleTiers": {
+      "t5": 40000,
+      "t51": 38800,
+      "t101": 37500,
+      "t301": 36400
+    },
+    "sku": "MR-EQU-091",
+    "stock": 20
+  },
+  {
+    "id": "eq-matera-charrua-pelo-trenzada",
+    "name": "Matera Charrúa Pelo Trenzada",
+    "category": "equipos",
+    "subcategory": "Materas",
+    "categoryName": "Equipos de Mate",
+    "price": 134700,
+    "transferPrice": 92900,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_equipos.jpg",
+    "images": [
+      "assets/images/cat_equipos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Matera Charrúa tope de gama en cuero con pelo natural y detalles trenzados a mano.",
+    "specs": {
+      "Precio transferencia": "$ 92.900",
+      "Categoría": "Equipos de Mate • Materas",
+      "Detalle": "Cuero con pelo + trenzado artesanal"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 32500,
+    "wholesalePrice": 43400,
+    "wholesaleTiers": {
+      "t5": 43400,
+      "t51": 42000,
+      "t101": 40700,
+      "t301": 39400
+    },
+    "sku": "MR-EQU-092",
+    "stock": 20
+  },
+  {
+    "id": "eq-acc-yerbera-gamuza",
+    "name": "Yerbera Gamuza",
+    "category": "equipos",
+    "subcategory": "Accesorios",
+    "categoryName": "Equipos de Mate",
+    "price": 12800,
+    "transferPrice": 8800,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_equipos.jpg",
+    "images": [
+      "assets/images/cat_equipos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Yerbera con pico vertedor forrada en gamuza suave, práctica para llevar en tu matera.",
+    "specs": {
+      "Precio transferencia": "$ 8.800",
+      "Categoría": "Equipos de Mate • Accesorios",
+      "Detalle": "Terminación gamuza suave"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 3500,
+    "wholesalePrice": 4700,
+    "wholesaleTiers": {
+      "t5": 4700,
+      "t51": 4600,
+      "t101": 4400,
+      "t301": 4300
+    },
+    "sku": "MR-EQU-093",
+    "stock": 20
+  },
+  {
+    "id": "eq-acc-despolvillador",
+    "name": "Despolvillador de Yerba",
+    "category": "equipos",
+    "subcategory": "Accesorios",
+    "categoryName": "Equipos de Mate",
+    "price": 10900,
+    "transferPrice": 7500,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_equipos.jpg",
+    "images": [
+      "assets/images/cat_equipos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Despolvillador práctico para lograr mates más parejos y sin tapar la bombilla.",
+    "specs": {
+      "Precio transferencia": "$ 7.500",
+      "Categoría": "Equipos de Mate • Accesorios",
+      "Detalle": "Elimina exceso de polvo"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 3000,
+    "wholesalePrice": 4000,
+    "wholesaleTiers": {
+      "t5": 4000,
+      "t51": 3900,
+      "t101": 3800,
+      "t301": 3700
+    },
+    "sku": "MR-EQU-094",
+    "stock": 20
+  },
+  {
+    "id": "eq-acc-tapamontana",
+    "name": "Tapamontaña / Matepa",
+    "category": "equipos",
+    "subcategory": "Accesorios",
+    "categoryName": "Equipos de Mate",
+    "price": 23700,
+    "transferPrice": 16300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_equipos.jpg",
+    "images": [
+      "assets/images/cat_equipos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Tapamontaña / Matepa ideal para armar y mantener perfecta la montañita de yerba.",
+    "specs": {
+      "Precio transferencia": "$ 16.300",
+      "Categoría": "Equipos de Mate • Accesorios",
+      "Detalle": "Accesorio cebado uruguayo"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 6500,
+    "wholesalePrice": 8700,
+    "wholesaleTiers": {
+      "t5": 8700,
+      "t51": 8400,
+      "t101": 8200,
+      "t301": 7900
+    },
+    "sku": "MR-EQU-095",
+    "stock": 20
+  },
+  {
+    "id": "eq-acc-almohadon-matero",
+    "name": "Almohadón Matero",
+    "category": "equipos",
+    "subcategory": "Accesorios",
+    "categoryName": "Equipos de Mate",
+    "price": 79800,
+    "transferPrice": 55000,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_equipos.jpg",
+    "images": [
+      "assets/images/cat_equipos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Almohadón matero ergonómico con compartimentos firmes para apoyar termo y mate con comodidad.",
+    "specs": {
+      "Precio transferencia": "$ 55.000",
+      "Categoría": "Equipos de Mate • Accesorios",
+      "Detalle": "Soporte estable para sillón o cama"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 22000,
+    "wholesalePrice": 29400,
+    "wholesaleTiers": {
+      "t5": 29400,
+      "t51": 28400,
+      "t101": 27500,
+      "t301": 26700
+    },
+    "sku": "MR-EQU-096",
+    "stock": 20
+  },
+  {
+    "id": "eq-acc-portamate-auto",
+    "name": "Portamate para Auto",
+    "category": "equipos",
+    "subcategory": "Accesorios",
+    "categoryName": "Equipos de Mate",
+    "price": 27300,
+    "transferPrice": 18800,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_equipos.jpg",
+    "images": [
+      "assets/images/cat_equipos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Portamate adaptable para consola de auto, ideal para disfrutar unos mates en ruta con seguridad.",
+    "specs": {
+      "Precio transferencia": "$ 18.800",
+      "Categoría": "Equipos de Mate • Accesorios",
+      "Detalle": "Soporte seguro para viajes"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 7500,
+    "wholesalePrice": 10000,
+    "wholesaleTiers": {
+      "t5": 10000,
+      "t51": 9700,
+      "t101": 9400,
+      "t301": 9100
+    },
+    "sku": "MR-EQU-097",
+    "stock": 20
+  },
+  {
+    "id": "eq-acc-latas-baldo",
+    "name": "Latas Baldo",
+    "category": "equipos",
+    "subcategory": "Accesorios",
+    "categoryName": "Equipos de Mate",
+    "price": 52700,
+    "transferPrice": 36300,
+    "originalPrice": null,
+    "badge": "",
+    "badgeType": "",
+    "image": "assets/images/cat_equipos.jpg",
+    "images": [
+      "assets/images/cat_equipos.jpg"
+    ],
+    "hasRealPhoto": false,
+    "colors": [],
+    "description": "Latas coleccionables Baldo con pico vertedor para conservar el aroma de tu yerba.",
+    "specs": {
+      "Precio transferencia": "$ 36.300",
+      "Categoría": "Equipos de Mate • Accesorios",
+      "Detalle": "Set yerbera/azucarera Baldo"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 14500,
+    "wholesalePrice": 19400,
+    "wholesaleTiers": {
+      "t5": 19400,
+      "t51": 18800,
+      "t101": 18200,
+      "t301": 17600
+    },
+    "sku": "MR-EQU-098",
+    "stock": 20
+  },
+  {
+    "id": "eq-acc-caja-presentacion",
     "name": "Caja de Presentación Personalizable",
     "category": "equipos",
-    "subcategory": "Cajas de Presentación",
+    "subcategory": "Accesorios",
     "categoryName": "Equipos de Mate",
-    "price": 24900,
+    "price": 16400,
+    "transferPrice": 11300,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
     "image": "assets/images/cat_promos.jpg",
-    "description": "Caja de presentación rectangular con interior acolchado y tapa frontal apta para grabado láser en blanco invertido.",
-    "specs": [
-      "Formato rectangular rígido",
-      "Grabado láser frontal en blanco",
-      "Interior para mate, termo o bombilla"
+    "images": [
+      "assets/images/cat_promos.jpg"
     ],
-    "featured": true,
-    "inStock": true,
-    "cost": 13695,
-    "wholesalePrice": 17430,
-    "sku": "MR-ACC-002",
-    "stock": 25
-  },
-  {
-    "id": "acc-3",
-    "name": "Set Yerbera y Azucarera en Cuero",
-    "category": "equipos",
-    "subcategory": "Yerberas",
-    "categoryName": "Equipos de Mate",
-    "price": 24500,
-    "originalPrice": null,
-    "badge": "",
-    "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "description": "Dúo de envases rígidos forrados en cuero vacuno con pico vertedor plástico rebatible.",
-    "specs": [
-      "Capacidad 350g yerba / 250g azúcar",
-      "Forrado en cuero vacuno",
-      "Pico dosificador antivuelco"
+    "hasRealPhoto": false,
+    "colors": [
+      "Negra"
     ],
+    "description": "Caja rígida negra de presentación para regalo, apta para grabado láser personalizado en blanco.",
+    "specs": {
+      "Precio transferencia": "$ 11.300",
+      "Categoría": "Equipos de Mate • Accesorios",
+      "Colores disponibles": "Negra"
+    },
     "featured": false,
     "inStock": true,
-    "cost": 13475,
-    "wholesalePrice": 17150,
-    "sku": "MR-ACC-003",
-    "stock": 18
-  },
-
-  // ==========================================================================
-  // 5. YERBAS
-  // ==========================================================================
-  {
-    "id": "yerba-1",
-    "name": "Yerba Mate Despalada Tipo Uruguaya 500g",
-    "category": "yerbas",
-    "subcategory": "Uruguaya",
-    "categoryName": "Yerbas",
-    "price": 8900,
-    "originalPrice": null,
-    "badge": "",
-    "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "description": "Molienda fina tipo uruguaya (PU1) con estacionamiento natural de 24 meses. Cebadas rendidoras y espumosas.",
-    "specs": [
-      "Peso neto 500 gramos",
-      "Estacionamiento natural 24 meses",
-      "Molienda fina despalada"
-    ],
-    "featured": true,
-    "inStock": true,
-    "cost": 4895,
-    "wholesalePrice": 6230,
-    "sku": "MR-YER-001",
-    "stock": 50
-  },
-  {
-    "id": "yerba-2",
-    "name": "Yerba Mate Orgánica Misionera Barbacuá 500g",
-    "category": "yerbas",
-    "subcategory": "Orgánica",
-    "categoryName": "Yerbas",
-    "price": 9500,
-    "originalPrice": null,
-    "badge": "",
-    "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "description": "Secanza tradicional lenta tipo Barbacuá con notas tostadas y ahumadas suaves.",
-    "specs": [
-      "Peso neto 500 gramos",
-      "Certificación Orgánica Argentina",
-      "Secado artesanal Barbacuá"
-    ],
-    "featured": false,
-    "inStock": true,
-    "cost": 5225,
-    "wholesalePrice": 6650,
-    "sku": "MR-YER-002",
-    "stock": 35
-  },
-
-  // ==========================================================================
-  // 6. EQUIPOS DE MATE (EQUIPOS COMPLETOS, CANASTAS Y ACCESORIOS)
-  // ==========================================================================
-  {
-    "id": "equipo-1",
-    "name": "Canasta Matera Rígida Cuero Vacuno Legítimo",
-    "category": "equipos",
-    "subcategory": "Canastas",
-    "categoryName": "Equipos de Mate",
-    "price": 36900,
-    "originalPrice": null,
-    "badge": "",
-    "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "description": "Canasta matera artesanal confeccionada en cuero vacuno grueso con separador interno para cuatro piezas.",
-    "specs": [
-      "100% Cuero vacuno legítimo",
-      "Divisor interno para 4 elementos",
-      "Base rígida reforzada"
-    ],
-    "featured": true,
-    "inStock": true,
-    "cost": 20295,
-    "wholesalePrice": 25830,
-    "sku": "MR-EQU-001",
-    "stock": 16
-  },
-  {
-    "id": "equipo-2",
-    "name": "Equipo de Mate Completo (Termo + Canasta + Mate + Bombilla)",
-    "category": "equipos",
-    "subcategory": "Equipos Completos",
-    "categoryName": "Equipos de Mate",
-    "price": 98900,
-    "originalPrice": null,
-    "badge": "",
-    "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "description": "Equipo matero completo con termo negro media manija, canasta matera de cuero, mate de algarrobo y bombilla de acero.",
-    "specs": [
-      "Termo negro media manija 1 Litro",
-      "Canasta matera rígida en cuero",
-      "Mate de algarrobo + bombilla"
-    ],
-    "featured": true,
-    "inStock": true,
-    "cost": 54395,
-    "wholesalePrice": 69230,
-    "sku": "MR-EQU-002",
-    "stock": 14
+    "cost": 4500,
+    "wholesalePrice": 6000,
+    "wholesaleTiers": {
+      "t5": 6000,
+      "t51": 5900,
+      "t101": 5700,
+      "t301": 5500
+    },
+    "sku": "MR-EQU-099",
+    "stock": 20
   }
 ];
 
@@ -490,52 +3799,78 @@ const PRODUCTS_DATA = [
 // ==========================================================================
 const CATEGORIES_DATA = [
   {
-    id: 'promos',
-    name: 'Promos',
-    subtitle: 'Combos y sets con descuento',
-    badge: 'OFF',
-    image: 'assets/images/cat_promos.jpg',
-    subcategories: ['Set Imperial', 'Set Camionero', 'Pack Regalo']
+    "id": "promos",
+    "name": "Promos",
+    "subtitle": "Combos y sets con descuento",
+    "badge": "OFF",
+    "image": "assets/images/cat_promos.jpg",
+    "subcategories": [
+      "Set Imperial",
+      "Set Camionero",
+      "Pack Regalo"
+    ]
   },
   {
-    id: 'mates',
-    name: 'Mates',
-    subtitle: 'Imperiales, camioneros y torpedos',
-    badge: '',
-    image: 'assets/images/cat_mates.jpg',
-    subcategories: ['Imperial', 'Camionero', 'Torpedo', 'Algarrobo']
+    "id": "mates",
+    "name": "Mates",
+    "subtitle": "Imperiales, torpedos, camioneros, algarrobo y especiales",
+    "badge": "",
+    "image": "assets/images/cat_mates.jpg",
+    "subcategories": [
+      "Imperiales",
+      "Torpedos",
+      "Camioneros",
+      "Algarrobo",
+      "Con Base",
+      "Especiales"
+    ]
   },
   {
-    id: 'termos',
-    name: 'Termos',
-    subtitle: 'Acero inoxidable y media manija',
-    badge: '',
-    image: 'assets/images/cat_termos.jpg',
-    subcategories: ['Media Manija', '1.2 Litros', '1 Litro']
+    "id": "termos",
+    "name": "Termos",
+    "subtitle": "Media manija y línea System",
+    "badge": "",
+    "image": "assets/images/cat_termos.jpg",
+    "subcategories": [
+      "Media Manija",
+      "System"
+    ]
   },
   {
-    id: 'bombillas',
-    name: 'Bombillas',
-    subtitle: 'Alpaca maciza, bronce y acero inoxidable',
-    badge: '',
-    image: 'assets/images/cat_bombillas.jpg',
-    subcategories: ['Alpaca', 'Bronce', 'Acero Inoxidable']
+    "id": "bombillas",
+    "name": "Bombillas",
+    "subtitle": "Bombillas y bombillones en alpaca, bronce y cobre",
+    "badge": "",
+    "image": "assets/images/cat_bombillas.jpg",
+    "subcategories": [
+      "Bombillas",
+      "Bombillones"
+    ]
   },
   {
-    id: 'yerbas',
-    name: 'Yerbas',
-    subtitle: 'Uruguaya despalada y orgánica',
-    badge: '',
-    image: 'assets/images/cat_yerbas.jpg',
-    subcategories: ['Uruguaya', 'Orgánica', 'Compuesta']
+    "id": "yerbas",
+    "name": "Yerbas",
+    "subtitle": "Canarias, Baldo, Sara, Rei Verde, La Merced y más",
+    "badge": "",
+    "image": "assets/images/cat_yerbas.jpg",
+    "subcategories": [
+      "Canarias",
+      "Baldo",
+      "Sara",
+      "Rei Verde",
+      "Otras"
+    ]
   },
   {
-    id: 'equipos',
-    name: 'Equipos de Mate',
-    subtitle: 'Sets completos, canastas de cuero y yerberas',
-    badge: '',
-    image: 'assets/images/cat_equipos.jpg',
-    subcategories: ['Equipos Completos', 'Canastas', 'Cajas de Presentación', 'Yerberas']
+    "id": "equipos",
+    "name": "Equipos de Mate",
+    "subtitle": "Materas de cuero, charrúas y accesorios materos",
+    "badge": "",
+    "image": "assets/images/cat_equipos.jpg",
+    "subcategories": [
+      "Materas",
+      "Accesorios"
+    ]
   }
 ];
 
