@@ -459,8 +459,26 @@
 
         <div class="flow-section-header">
           <h2 class="flow-section-title" id="tpl-cats-heading">Categorías de Plantillas</h2>
-          <p class="flow-section-desc">Seleccioná una categoría para ver todas las plantillas disponibles. Al elegir una, podrás modificar textos, tamaños y elementos a tu gusto.</p>
+          <p class="flow-section-desc">Seleccioná una categoría para ver las plantillas disponibles o buscá por nombre, club o artista.</p>
         </div>
+
+        <!-- Buscador rápido de plantillas en Categorías -->
+        <div class="tpl-search-bar-wrap">
+          <div class="tpl-search-input-box">
+            <i class="fas fa-search tpl-search-icon" aria-hidden="true"></i>
+            <input type="search" id="tpl-cat-search-input" class="tpl-search-input"
+              placeholder="Buscar plantilla (ej: Belgrano, Tini, Mamá, Messi, 360...)"
+              oninput="filterTemplatesFromCategories(this.value)" autocomplete="off" />
+            <button type="button" id="tpl-cat-search-clear" class="tpl-search-clear-btn"
+              onclick="clearTemplateCategorySearch()" style="display: none;" aria-label="Limpiar búsqueda">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <span class="tpl-search-status" id="tpl-cat-search-status" style="display: none;"></span>
+        </div>
+
+        <!-- Resultados de búsqueda rápida (solo visible al escribir) -->
+        <div class="template-gallery-grid" id="flow-template-search-results" style="display: none;"></div>
 
         <div class="template-categories-grid" id="flow-template-categories-grid">
           <!-- Renderizado dinámicamente por customizer-studio.js -->
@@ -483,12 +501,26 @@
 
         <div class="flow-section-header">
           <h2 class="flow-section-title" id="tpl-gallery-heading">Plantillas disponibles</h2>
-          <p class="flow-section-desc" id="tpl-gallery-desc">Hacé clic en la plantilla que te guste para abrirla en el estudio de personalización y editarla completamente.</p>
+          <p class="flow-section-desc" id="tpl-gallery-desc">Tocá una plantilla para abrirla en el estudio o usá la lupa para verla en detalle.</p>
         </div>
 
         <!-- Pills rápidos para saltar entre categorías sin volver atrás -->
         <div class="flow-category-pills-bar" id="flow-template-category-pills">
           <!-- Renderizado dinámicamente por customizer-studio.js -->
+        </div>
+
+        <!-- Filtro rápido dentro de la categoría -->
+        <div class="tpl-search-bar-wrap tpl-search-bar-compact" id="tpl-gallery-search-wrap" style="display: none;">
+          <div class="tpl-search-input-box">
+            <i class="fas fa-search tpl-search-icon" aria-hidden="true"></i>
+            <input type="search" id="tpl-gallery-search-input" class="tpl-search-input"
+              placeholder="Filtrar dentro de esta categoría..."
+              oninput="filterTemplatesInGallery(this.value)" autocomplete="off" />
+            <button type="button" id="tpl-gallery-search-clear" class="tpl-search-clear-btn"
+              onclick="clearTemplateGallerySearch()" style="display: none;" aria-label="Limpiar filtro">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
         </div>
 
         <div class="template-gallery-grid" id="flow-template-gallery-grid">
@@ -948,6 +980,29 @@
         <div class="vector-icons-grid" id="modal-designs-grid"
           style="grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));">
           <!-- Populated via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VISTA AMPLIADA DE PLANTILLA (IDEAL CELULAR Y DETALLE) -->
+  <div class="tpl-preview-modal-overlay" id="template-preview-modal" onclick="closeTemplatePreviewModal(event)" aria-hidden="true">
+    <div class="tpl-preview-modal-card" onclick="event.stopPropagation()">
+      <button type="button" class="tpl-preview-modal-close" onclick="closeTemplatePreviewModal()" aria-label="Cerrar vista previa">
+        <i class="fas fa-times"></i>
+      </button>
+      <div class="tpl-preview-modal-stage" id="tpl-preview-modal-stage">
+        <!-- SVG / imagen ampliada -->
+      </div>
+      <div class="tpl-preview-modal-info">
+        <span class="tpl-preview-modal-cat" id="tpl-preview-modal-cat">Categoría</span>
+        <h3 class="tpl-preview-modal-title" id="tpl-preview-modal-title">Nombre de plantilla</h3>
+        <p class="tpl-preview-modal-sub" id="tpl-preview-modal-sub">Descripción</p>
+        <div class="tpl-preview-modal-actions">
+          <button type="button" class="tpl-preview-modal-cancel" onclick="closeTemplatePreviewModal()">Seguir viendo</button>
+          <button type="button" class="tpl-preview-modal-use" id="tpl-preview-modal-use-btn" onclick="usePreviewedTemplate()">
+            <i class="fas fa-check"></i> Usar esta plantilla
+          </button>
         </div>
       </div>
     </div>

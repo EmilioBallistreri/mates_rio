@@ -19955,15 +19955,17 @@ body.page-customizer:not(.studio-in-editor) .mobile-sticky-action-bar {
   }
 }
 
-@media (max-width: 400px) {
+@media (max-width: 330px) {
   .template-gallery-grid {
     grid-template-columns: 1fr !important;
   }
 
   .tpl-gallery-preview {
-    height: 185px !important;
+    height: 180px !important;
   }
+}
 
+@media (max-width: 420px) {
   .flow-topbar {
     flex-direction: column !important;
     align-items: stretch !important;
@@ -19972,6 +19974,452 @@ body.page-customizer:not(.studio-in-editor) .mobile-sticky-action-bar {
   .flow-back-btn,
   .flow-selected-product-pill {
     justify-content: center !important;
+  }
+}
+
+/* ==========================================================================
+   PLANTILLAS FINALES: MINIATURAS EN CATEGORÍAS, BUSCADOR, ZOOM & MOBILE PRO
+   ========================================================================== */
+.tpl-search-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto 22px;
+  max-width: 560px;
+  width: 100%;
+}
+
+.tpl-search-bar-compact {
+  max-width: 440px;
+  margin-bottom: 18px;
+}
+
+.tpl-search-input-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: #ffffff;
+  border: 1.5px solid #d4d4d8;
+  border-radius: 999px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tpl-search-input-box:focus-within {
+  border-color: #09090b;
+  box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.08);
+}
+
+.tpl-search-icon {
+  position: absolute;
+  left: 16px;
+  color: #71717a;
+  font-size: 0.88rem;
+  pointer-events: none;
+}
+
+.tpl-search-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 11px 40px 11px 42px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #09090b;
+  outline: none;
+  border-radius: 999px;
+}
+
+.tpl-search-input::placeholder {
+  color: #71717a;
+  font-weight: 500;
+}
+
+.tpl-search-clear-btn {
+  position: absolute;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: none;
+  background: #f4f4f5;
+  color: #27272a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tpl-search-clear-btn:hover {
+  background: #09090b;
+  color: #ffffff;
+}
+
+.tpl-search-status {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #52525b;
+}
+
+/* Miniaturas visuales dentro de cada tarjeta de Categoría */
+.tpl-cat-thumbs-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0 2px;
+}
+
+.tpl-cat-mini-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: #faf8f5;
+  border: 1px solid #e4e4e7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.tpl-cat-mini-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.tpl-cat-mini-thumb.is-dark {
+  background: #141416;
+  border-color: #27272a;
+}
+
+.tpl-cat-mini-thumb.is-dark img {
+  filter: grayscale(100%) invert(1) contrast(125%);
+}
+
+.tpl-cat-mini-more {
+  height: 52px;
+  min-width: 38px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: #f4f4f5;
+  border: 1px dashed #d4d4d8;
+  color: #3f3f46;
+  font-size: 0.76rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Previews mejorados y botón de lupa en Galería */
+.tpl-card-dark-preview .tpl-gallery-preview {
+  background: #1c1c20;
+  border-bottom-color: #27272a;
+}
+
+.tpl-mini-svg-mate-art {
+  max-width: 196px;
+  max-height: 196px;
+}
+
+.tpl-mini-svg-termo360 {
+  max-width: 235px;
+  max-height: 185px;
+}
+
+.tpl-pill-360 {
+  background: #09090b !important;
+  border-color: #09090b !important;
+  color: #ffffff !important;
+}
+
+.tpl-pill-360 i {
+  color: #ffffff !important;
+}
+
+.tpl-gallery-zoom-btn {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid #d4d4d8;
+  background: rgba(255, 255, 255, 0.96);
+  color: #09090b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+  z-index: 2;
+}
+
+.tpl-gallery-zoom-btn:hover {
+  background: #09090b;
+  border-color: #09090b;
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+.tpl-gallery-zoom-btn:hover i {
+  color: #ffffff;
+}
+
+/* Modal Lightbox de Vista Ampliada de Plantilla */
+.tpl-preview-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(9, 9, 11, 0.72);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.tpl-preview-modal-overlay.open {
+  display: flex;
+}
+
+.tpl-preview-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: 92vh;
+  background: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.tpl-preview-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid #d4d4d8;
+  background: rgba(255, 255, 255, 0.95);
+  color: #09090b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.tpl-preview-modal-stage {
+  background: #faf8f5;
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 290px;
+  max-height: 52vh;
+  border-bottom: 1px solid #e4e4e7;
+}
+
+.tpl-preview-modal-stage.is-dark-box {
+  background: #141416;
+  border-bottom-color: #27272a;
+}
+
+.tpl-preview-modal-stage .tpl-mini-svg {
+  max-width: 310px;
+  max-height: 310px;
+  width: 100%;
+  height: auto;
+}
+
+.tpl-preview-modal-info {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tpl-preview-modal-cat {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #71717a;
+}
+
+.tpl-preview-modal-title {
+  font-family: var(--font-heading);
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #09090b !important;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.tpl-preview-modal-sub {
+  font-size: 0.85rem;
+  color: #52525b !important;
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
+
+.tpl-preview-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.tpl-preview-modal-cancel {
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #d4d4d8;
+  background: #ffffff;
+  color: #27272a;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tpl-preview-modal-use {
+  flex: 1.5;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1.5px solid #09090b;
+  background: #09090b;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.tpl-preview-modal-use i {
+  color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .tpl-search-bar-wrap {
+    margin-bottom: 14px;
+  }
+
+  .tpl-search-input {
+    padding: 10px 38px 10px 38px;
+    font-size: 0.85rem;
+  }
+
+  .tpl-cat-mini-thumb {
+    width: 46px;
+    height: 46px;
+    border-radius: 9px;
+  }
+
+  .tpl-cat-mini-more {
+    height: 46px;
+    min-width: 34px;
+    font-size: 0.72rem;
+  }
+
+  .flow-category-pills-bar {
+    scroll-snap-type: x proximity;
+    padding-bottom: 8px !important;
+  }
+
+  .flow-cat-filter-pill {
+    scroll-snap-align: center;
+    min-height: 36px;
+  }
+
+  .template-gallery-grid {
+    gap: 10px !important;
+  }
+
+  .tpl-gallery-preview {
+    height: 152px !important;
+    padding: 8px !important;
+  }
+
+  .tpl-gallery-zoom-btn {
+    width: 30px;
+    height: 30px;
+    bottom: 7px;
+    right: 7px;
+    font-size: 0.78rem;
+  }
+
+  .tpl-gallery-body {
+    padding: 10px 10px 12px !important;
+  }
+
+  .tpl-gallery-title {
+    font-size: 0.84rem !important;
+    line-height: 1.24 !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .tpl-gallery-sub {
+    font-size: 0.72rem !important;
+    line-height: 1.32 !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 6px !important;
+  }
+
+  .tpl-gallery-meta {
+    display: none;
+  }
+
+  .tpl-gallery-use-btn {
+    padding: 9px 8px !important;
+    font-size: 0.74rem !important;
+    gap: 5px !important;
+    min-height: 36px;
+  }
+
+  /* Modal bottom-sheet adaptado a celular */
+  .tpl-preview-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .tpl-preview-modal-card {
+    max-width: 100%;
+    border-radius: 22px 22px 0 0;
+    max-height: 90vh;
+  }
+
+  .tpl-preview-modal-stage {
+    min-height: 250px;
+    padding: 18px;
+  }
+
+  .tpl-preview-modal-stage .tpl-mini-svg {
+    max-width: 260px;
+    max-height: 260px;
+  }
+
+  .tpl-preview-modal-info {
+    padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px));
   }
 }
 

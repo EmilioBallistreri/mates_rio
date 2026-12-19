@@ -936,41 +936,65 @@ function renderRibbonQuickDesigns(catKey) {
 // CATEGORÍAS DE PLANTILLAS & SISTEMA DE PLANTILLAS EDITABLES POR PRODUCTO
 // ==========================================================================
 const DEFAULT_TEMPLATE_CATEGORIES = {
-  deportes: {
-    id: 'deportes',
-    name: 'Fútbol & Deportes',
+  futbol_cordoba: {
+    id: 'futbol_cordoba',
+    name: 'Fútbol de Córdoba',
     icon: 'fa-futbol',
-    description: 'Escudos clásicos, campeones del mundo y pasión futbolera argentina.'
+    description: 'Belgrano, Talleres e Instituto: escudos, títulos, estadios y pasión cordobesa.'
+  },
+  futbol_argentino: {
+    id: 'futbol_argentino',
+    name: 'Fútbol Argentino & Selección',
+    icon: 'fa-trophy',
+    description: 'Selección Argentina, Messi, Boca, River, Independiente, Racing, San Lorenzo, Estudiantes y Vélez.'
+  },
+  pop_urbano: {
+    id: 'pop_urbano',
+    name: 'Pop & Música Urbana',
+    icon: 'fa-music',
+    description: 'Tini, Taylor Swift, Lali, María Becerra, Karol G, Duki, Trueno, Milo J, Morat y Louis Tomlinson.'
+  },
+  rock_cuarteto: {
+    id: 'rock_cuarteto',
+    name: 'Rock Nacional & Cuarteto',
+    icon: 'fa-guitar',
+    description: 'Airbag, Callejeros, Indio Solari, Andrés Calamaro, Tan Biónica y Ulises Bueno.'
+  },
+  regalos: {
+    id: 'regalos',
+    name: 'Regalos & Fechas Especiales',
+    icon: 'fa-gift',
+    description: 'Día de la Madre, Día del Padre y dedicatorias emotivas para regalar.'
+  },
+  signos: {
+    id: 'signos',
+    name: 'Signos & Astrología',
+    icon: 'fa-moon',
+    description: 'Signos del zodíaco, fases lunares, constelaciones y energía astral.'
+  },
+  personajes: {
+    id: 'personajes',
+    name: 'Anime & Personajes',
+    icon: 'fa-wand-magic-sparkles',
+    description: 'Dragon Ball, Stitch, Diarios de una Apotecaria y diseños ilustrados.'
   },
   criollos: {
     id: 'criollos',
-    name: 'Criollos & Tradición',
+    name: 'Argentina & Tradición',
     icon: 'fa-sun',
-    description: 'Guarda pampa, Sol de Mayo, caballos criollos y tradición matera.'
+    description: 'Islas Malvinas, Sol de Mayo y emblemas patrios argentinos.'
+  },
+  naturaleza: {
+    id: 'naturaleza',
+    name: 'Naturaleza & Mascotas',
+    icon: 'fa-leaf',
+    description: 'Hojitas botánicas, laureles delicados y diseños con mascotas.'
   },
   religion: {
     id: 'religion',
     name: 'Religión & Fe',
     icon: 'fa-cross',
-    description: 'Diseños devocionales, Papa León XIV, cruces y mensajes de fe.'
-  },
-  regalos: {
-    id: 'regalos',
-    name: 'Regalos & Dedicatorias',
-    icon: 'fa-gift',
-    description: 'Frases especiales, aniversarios, familia, amistad e iniciales.'
-  },
-  fauna: {
-    id: 'fauna',
-    name: 'Fauna & Naturaleza',
-    icon: 'fa-feather',
-    description: 'Carpincho matero, cóndor andino, hornero y fauna autóctona.'
-  },
-  corporativo: {
-    id: 'corporativo',
-    name: 'Empresas & Institucional',
-    icon: 'fa-building',
-    description: 'Diseños sobrios para marcas, estudios, profesiones y regalos empresariales.'
+    description: 'Diseños devocionales y plantilla completa editable Papa León XIV.'
   }
 };
 
@@ -1098,427 +1122,1038 @@ function applyStructuredTemplate(prodKey, tpl) {
   showNotificationToast(`Plantilla "${tpl.name}" cargada. Podés editar textos, íconos y posiciones libremente.`, 'fa-check');
 }
 
+function applyImageTemplate(prodKey, tpl) {
+  if (!tpl) return;
+  const targetProduct = prodKey || tpl.product || 'mate';
+  if (studio.activeProduct !== targetProduct) {
+    studio.activeProduct = targetProduct;
+    const prodDef = PRODUCTS_CATALOG[targetProduct];
+    if (prodDef) studio.selectedMateId = prodDef.defaultModel;
+    renderProductSelectorCardsUI();
+    renderModelsDropdown();
+    updateStageBadge();
+    updatePriceDisplay();
+    if (typeof syncCurvatureControlsVisibility === 'function') syncCurvatureControlsVisibility();
+  }
+
+  if (typeof saveStudioHistoryState === 'function') {
+    saveStudioHistoryState();
+  }
+
+  if (targetProduct === 'mate') {
+    studio.circularLines = 'no';
+    document.querySelectorAll('.lines-pill-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-lines') === 'no');
+    });
+  }
+
+  // Sincronizar vista 360° vs Vertical automáticamente en Termo
+  if (targetProduct === 'termo') {
+    studio.termo360Active = !!tpl.is360;
+    const btn = document.getElementById('btn-termo-360-toggle');
+    const txt = document.getElementById('termo-360-btn-text');
+    if (btn && txt) {
+      if (studio.termo360Active) {
+        btn.classList.add('active');
+        btn.style.background = '#000000';
+        btn.style.color = '#ffffff';
+        txt.textContent = 'Vertical';
+      } else {
+        btn.classList.remove('active');
+        btn.style.background = '#ffffff';
+        btn.style.color = '#000000';
+        txt.textContent = '360°';
+      }
+    }
+  }
+
+  const { cx, cy } = STUDIO_CONFIG;
+  const ts = Date.now();
+  let itemConfig;
+
+  if (targetProduct === 'mate') {
+    itemConfig = {
+      id: `tpl_art_${ts}`,
+      type: 'icon',
+      graphicId: tpl.id,
+      name: tpl.name,
+      file: tpl.file,
+      fileBlack: tpl.file,
+      fileWhite: tpl.file,
+      isTemplateArtwork: true,
+      isFullVirolaTemplate: true,
+      angle: 0,
+      radius: 0,
+      rotation: 0,
+      scale: 10.55,
+      wRatio: 1.0,
+      hRatio: 1.0,
+      x: cx,
+      y: cy
+    };
+  } else if (targetProduct === 'termo') {
+    if (tpl.is360) {
+      itemConfig = {
+        id: `tpl_art_${ts}`,
+        type: 'icon',
+        graphicId: tpl.id,
+        name: tpl.name,
+        file: tpl.file,
+        fileBlack: tpl.file,
+        fileWhite: tpl.file,
+        isTemplateArtwork: true,
+        is360Template: true,
+        angle: 0,
+        radius: 0,
+        rotation: 0,
+        scale: 6.3,
+        wRatio: 1.28,
+        hRatio: 1.0,
+        x: cx,
+        y: cy
+      };
+    } else {
+      itemConfig = {
+        id: `tpl_art_${ts}`,
+        type: 'icon',
+        graphicId: tpl.id,
+        name: tpl.name,
+        file: tpl.file,
+        fileBlack: tpl.file,
+        fileWhite: tpl.file,
+        isTemplateArtwork: true,
+        angle: 0,
+        radius: 0,
+        rotation: 0,
+        scale: 9.0,
+        wRatio: 0.36,
+        hRatio: 1.0,
+        x: cx,
+        y: cy
+      };
+    }
+  } else {
+    // Caja vertical (270 x 410 en lienzo 500 x 500)
+    itemConfig = {
+      id: `tpl_art_${ts}`,
+      type: 'icon',
+      graphicId: tpl.id,
+      name: tpl.name,
+      file: tpl.file,
+      fileBlack: tpl.file,
+      fileWhite: tpl.file,
+      isTemplateArtwork: true,
+      angle: 0,
+      radius: 0,
+      rotation: 0,
+      scale: 7.4,
+      wRatio: 0.74,
+      hRatio: 1.0,
+      x: cx,
+      y: cy
+    };
+  }
+
+  studio.items = [itemConfig];
+  studio.activeItemId = null;
+  studio.activeTemplateId = tpl.id;
+  studio.activeTemplateName = tpl.name;
+
+  renderVirolaCanvas();
+  if (typeof renderTextLayersUI === 'function') renderTextLayersUI();
+  if (typeof updateActiveItemFloatingBar === 'function') updateActiveItemFloatingBar();
+  if (typeof updatePriceDisplay === 'function') updatePriceDisplay();
+  if (typeof updateEditorContextBar === 'function') updateEditorContextBar();
+  if (studio.viewMode === '360' && typeof render360Canvas === 'function') render360Canvas();
+
+  showNotificationToast(`Plantilla "${tpl.name}" cargada. Podés agregar tu nombre, textos o íconos libremente.`, 'fa-check');
+}
+
 const PRODUCT_TEMPLATES = {
   mate: [
-    // --- RELIGIÓN & FE ---
+    // --- FÚTBOL DE CÓRDOBA (16) ---
+    {
+      id: 'tpl_mate_belgrano_gigante',
+      category: 'futbol_cordoba',
+      name: 'Belgrano — El Gigante de Alberdi',
+      subtitle: 'Escudo, estadio y la única hinchada de Córdoba',
+      file: 'assets/images/templates/mate/mate_belgrano_gigante.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_belgrano_apertura_2026',
+      category: 'futbol_cordoba',
+      name: 'Belgrano — Campeón Apertura 2026',
+      subtitle: 'Escudo CAB, 1905, figuras y campeonato 2026',
+      file: 'assets/images/templates/mate/mate_belgrano_apertura_2026.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_belgrano_popular_2026',
+      category: 'futbol_cordoba',
+      name: 'Belgrano — El Más Popular 2026',
+      subtitle: 'Collage pirata con estadio, copa y calavera',
+      file: 'assets/images/templates/mate/mate_belgrano_popular_2026.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_belgrano_piratas_alberdi',
+      category: 'futbol_cordoba',
+      name: 'Belgrano — Los Piratas de Alberdi',
+      subtitle: 'Campeón Apertura 2026, 1905 y jugadores',
+      file: 'assets/images/templates/mate/mate_belgrano_piratas_alberdi.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_belgrano_dia_padre',
+      category: 'futbol_cordoba',
+      name: 'Belgrano — Feliz Día Papá',
+      subtitle: 'Dedicatoria para papá pirata + estadio y escudos',
+      file: 'assets/images/templates/mate/mate_belgrano_dia_padre.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Ideal regalo • Sumá tu texto'
+    },
+    {
+      id: 'tpl_mate_belgrano_campeon_copas',
+      category: 'futbol_cordoba',
+      name: 'Belgrano — Campeón 24/05/2026 (Copas)',
+      subtitle: 'Calavera, estadio, escudo y festejos con la copa',
+      file: 'assets/images/templates/mate/mate_belgrano_campeon_copas.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_belgrano_campeon_idolos',
+      category: 'futbol_cordoba',
+      name: 'Belgrano — Campeón 24/05/2026 (Ídolos)',
+      subtitle: 'Letra B, estadio, escudo CAB y figuras piratas',
+      file: 'assets/images/templates/mate/mate_belgrano_campeon_idolos.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_belgrano_mi_vida',
+      category: 'futbol_cordoba',
+      name: 'Belgrano — La Vida me Hizo de Belgrano',
+      subtitle: 'Frase icónica, ancla pirata y escudo CAB',
+      file: 'assets/images/templates/mate/mate_belgrano_mi_vida.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Estilo limpio • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_belgrano_1905_clasico',
+      category: 'futbol_cordoba',
+      name: 'Belgrano — CAB 1905 Clásico',
+      subtitle: 'Minimalista con escudo, calavera y 1905',
+      file: 'assets/images/templates/mate/mate_belgrano_1905_clasico.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Estilo clásico • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_talleres_1913_collage',
+      category: 'futbol_cordoba',
+      name: 'Talleres — Collage 1913 & 1999',
+      subtitle: 'Escudos, historia, estrellas y estadio',
+      file: 'assets/images/templates/mate/mate_talleres_1913_collage.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_talleres_historia_1913',
+      category: 'futbol_cordoba',
+      name: 'Talleres — Grande por su Historia 1913',
+      subtitle: 'Diseño sobrio con frase, escudo y año 1913',
+      file: 'assets/images/templates/mate/mate_talleres_historia_1913.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Estilo clásico • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_talleres_matador',
+      category: 'futbol_cordoba',
+      name: 'Talleres — Club Atlético Matador',
+      subtitle: 'Copa 1999, escudos, figuras y título Matador',
+      file: 'assets/images/templates/mate/mate_talleres_matador.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_talleres_idolos',
+      category: 'futbol_cordoba',
+      name: 'Talleres — Ídolos Albiazules',
+      subtitle: 'Collage con ídolos, escudo CAT y estadio',
+      file: 'assets/images/templates/mate/mate_talleres_idolos.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_instituto_gloria',
+      category: 'futbol_cordoba',
+      name: 'Instituto ACC — La Gloria 1918',
+      subtitle: 'El único club de la ciudad, Monumental y escudos',
+      file: 'assets/images/templates/mate/mate_instituto_gloria.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_instituto_albirrojo',
+      category: 'futbol_cordoba',
+      name: 'Instituto ACC — Albirrojo 1918',
+      subtitle: 'Ascenso 19/11/22, estadio y frase albirroja',
+      file: 'assets/images/templates/mate/mate_instituto_albirrojo.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_instituto_minimal',
+      category: 'futbol_cordoba',
+      name: 'Instituto ACC — Clásico Minimalista',
+      subtitle: 'Diseño sobrio con siglas IACC, 1918 y escudo',
+      file: 'assets/images/templates/mate/mate_instituto_minimal.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Estilo clásico • Sumá tu nombre'
+    },
+
+    // --- FÚTBOL ARGENTINO & SELECCIÓN (9) ---
+    {
+      id: 'tpl_mate_seleccion_argentina',
+      category: 'futbol_argentino',
+      name: 'Selección Argentina — Campeones 18-12-22',
+      subtitle: 'Messi, D10S, 3 estrellas, copas y fecha histórica',
+      file: 'assets/images/templates/mate/mate_seleccion_argentina.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_boca_mitad_mas_uno',
+      category: 'futbol_argentino',
+      name: 'Boca Juniors — La Mitad Más Uno',
+      subtitle: 'Collage con ídolos, escudo CABJ y copas',
+      file: 'assets/images/templates/mate/mate_boca_mitad_mas_uno.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_boca_escudos',
+      category: 'futbol_argentino',
+      name: 'Boca Juniors — Escudos Históricos',
+      subtitle: 'Evolución de escudos de Boca (personalizable)',
+      file: 'assets/images/templates/mate/mate_boca_escudos.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Estilo clásico • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_river_plate',
+      category: 'futbol_argentino',
+      name: 'River Plate — CARP 9/12/18',
+      subtitle: 'El Monumental, Libertadores, escudos e ídolos',
+      file: 'assets/images/templates/mate/mate_river_plate.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_independiente',
+      category: 'futbol_argentino',
+      name: 'Independiente — Rey de Copas',
+      subtitle: 'Escudo CAI, 7 Libertadores y títulos',
+      file: 'assets/images/templates/mate/mate_independiente.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_racing_academia',
+      category: 'futbol_argentino',
+      name: 'Racing Club — La Academia',
+      subtitle: 'El Cilindro de Avellaneda y escudos históricos',
+      file: 'assets/images/templates/mate/mate_racing_academia.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_san_lorenzo',
+      category: 'futbol_argentino',
+      name: 'San Lorenzo — Los Cuervos 1908',
+      subtitle: 'Escudos de Boedo, campeones de América y detalles',
+      file: 'assets/images/templates/mate/mate_san_lorenzo.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_estudiantes_lp',
+      category: 'futbol_argentino',
+      name: 'Estudiantes de La Plata — El Pincha',
+      subtitle: 'Zubeldía, Verón, Estadio UNO y mística pincha',
+      file: 'assets/images/templates/mate/mate_estudiantes_lp.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_velez_sarsfield',
+      category: 'futbol_argentino',
+      name: 'Vélez Sarsfield — El Fortín',
+      subtitle: 'Escudos clásicos del Club Atlético Vélez Sarsfield',
+      file: 'assets/images/templates/mate/mate_velez_sarsfield.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Estilo clásico • Sumá tu nombre'
+    },
+
+    // --- POP & MÚSICA URBANA (10) ---
+    {
+      id: 'tpl_mate_tini_collage',
+      category: 'pop_urbano',
+      name: 'Tini — Collage & Retratos',
+      subtitle: 'Futttura, retratos e íconos de Tini',
+      file: 'assets/images/templates/mate/mate_tini_collage.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_tini_futttura',
+      category: 'pop_urbano',
+      name: 'Tini — Futttura & Canciones',
+      subtitle: 'Frases, mariposas, 22 y símbolos de Futttura',
+      file: 'assets/images/templates/mate/mate_tini_futttura.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_taylor_swift',
+      category: 'pop_urbano',
+      name: 'Taylor Swift — 1989 & Red',
+      subtitle: 'Retrato, Shake It Off, 13 y eras icónicas',
+      file: 'assets/images/templates/mate/mate_taylor_swift.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_lali',
+      category: 'pop_urbano',
+      name: 'Lali — Disciplina & Soy',
+      subtitle: 'Símbolos, frases y estética pop de Lali',
+      file: 'assets/images/templates/mate/mate_lali.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_maria_becerra',
+      category: 'pop_urbano',
+      name: 'María Becerra — La Nena de Argentina',
+      subtitle: 'Retratos, frases y firmas de María Becerra',
+      file: 'assets/images/templates/mate/mate_maria_becerra.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_karol_g_bichota',
+      category: 'pop_urbano',
+      name: 'Karol G — La Bichota TQG',
+      subtitle: 'Retratos, flores, corazón y siglas KG',
+      file: 'assets/images/templates/mate/mate_karol_g_bichota.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_duki',
+      category: 'pop_urbano',
+      name: 'Duki — Modo Diablo & 24/7',
+      subtitle: 'Ameri, Rockstar, 5202 y tatuajes icónicos',
+      file: 'assets/images/templates/mate/mate_duki.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_trueno',
+      category: 'pop_urbano',
+      name: 'Trueno — Real Gangsta Love',
+      subtitle: 'Retratos, Feel Me y estética urbana',
+      file: 'assets/images/templates/mate/mate_trueno.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_morat',
+      category: 'pop_urbano',
+      name: 'Morat — Banda & Símbolos',
+      subtitle: 'Integrantes, guitarra, letras y logo Morat',
+      file: 'assets/images/templates/mate/mate_morat.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_louis_tomlinson',
+      category: 'pop_urbano',
+      name: 'Louis Tomlinson — LT1 & FITF',
+      subtitle: 'Retratos, 28, Doncaster y Two of Us',
+      file: 'assets/images/templates/mate/mate_louis_tomlinson.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+
+    // --- ROCK NACIONAL & CUARTETO (7) ---
+    {
+      id: 'tpl_mate_airbag_collage',
+      category: 'rock_cuarteto',
+      name: 'Airbag — The Sardellis Collage',
+      subtitle: 'Collage completo con guitarras, títulos y letras',
+      file: 'assets/images/templates/mate/mate_airbag_collage.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_airbag_frases',
+      category: 'rock_cuarteto',
+      name: 'Airbag — Frases & Guitarras',
+      subtitle: 'Retratos, guitarras eléctricas y frases',
+      file: 'assets/images/templates/mate/mate_airbag_frases.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_airbag_callejeros',
+      category: 'rock_cuarteto',
+      name: 'Airbag x Callejeros',
+      subtitle: 'Fusión rockera con Airbag y CJS',
+      file: 'assets/images/templates/mate/mate_airbag_callejeros.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_calamaro',
+      category: 'rock_cuarteto',
+      name: 'Andrés Calamaro — Rock & Letras',
+      subtitle: 'Retratos y frases inolvidables de El Salmón',
+      file: 'assets/images/templates/mate/mate_calamaro.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_indio_solari',
+      category: 'rock_cuarteto',
+      name: 'Indio Solari — Los Redondos',
+      subtitle: 'Retrato del Indio y frases ricoteras',
+      file: 'assets/images/templates/mate/mate_indio_solari.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_tan_bionica',
+      category: 'rock_cuarteto',
+      name: 'Tan Biónica — La Melodía de Dios',
+      subtitle: 'Chano, Ciudad Mágica y símbolos de la banda',
+      file: 'assets/images/templates/mate/mate_tan_bionica.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_ulises_bueno',
+      category: 'rock_cuarteto',
+      name: 'Ulises Bueno — Puro Cuarteto',
+      subtitle: 'Retratos, firma y escudo cuartetero cordobés',
+      file: 'assets/images/templates/mate/mate_ulises_bueno.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+
+    // --- SIGNOS & ASTROLOGÍA (3) ---
+    {
+      id: 'tpl_mate_signo_aries_luna',
+      category: 'signos',
+      name: 'Aries & Fases Lunares',
+      subtitle: 'Signo de Aries, ciclos de la luna, sol y estrellas',
+      file: 'assets/images/templates/mate/mate_signo_aries_luna.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño astral • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_signo_capricornio',
+      category: 'signos',
+      name: 'Signo Capricornio',
+      subtitle: 'Constelación, Saturno y rasgos de Capricornio',
+      file: 'assets/images/templates/mate/mate_signo_capricornio.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño astral • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_signo_escorpio',
+      category: 'signos',
+      name: 'Signo Escorpio',
+      subtitle: 'Constelación, elemento agua, Plutón y escorpión',
+      file: 'assets/images/templates/mate/mate_signo_escorpio.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño astral • Sumá tu nombre'
+    },
+
+    // --- ANIME & PERSONAJES (1) ---
+    {
+      id: 'tpl_mate_dragon_ball',
+      category: 'personajes',
+      name: 'Dragon Ball — Shenlong & Gokú',
+      subtitle: 'Dragón Shenlong, esferas del dragón, Gokú y Freezer',
+      file: 'assets/images/templates/mate/mate_dragon_ball.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+
+    // --- ARGENTINA & TRADICIÓN (1) ---
+    {
+      id: 'tpl_mate_argentina_malvinas',
+      category: 'criollos',
+      name: 'Argentina — Mi Tierra Querida',
+      subtitle: 'Islas Malvinas 2 de Abril 1982, Sol de Mayo y laureles',
+      file: 'assets/images/templates/mate/mate_argentina_malvinas.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño patrio • Sumá tu nombre'
+    },
+
+    // --- NATURALEZA & MASCOTAS (1) ---
+    {
+      id: 'tpl_mate_hojitas_salchicha',
+      category: 'naturaleza',
+      name: 'Hojitas Botánicas & Perro Salchicha',
+      subtitle: 'Corona de ramas delicadas con perrito salchicha',
+      file: 'assets/images/templates/mate/mate_hojitas_salchicha.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño delicado • Sumá tu nombre'
+    },
+
+    // --- RELIGIÓN & FE (1) ---
     {
       id: 'tpl_papa_leon_xiv',
       templateId: 'tpl_papa_leon_xiv',
       category: 'religion',
       name: 'Papa León XIV',
-      subtitle: 'Virola con Arcos, Cruz & Símbolos',
+      subtitle: 'Virola con arcos, cruz y símbolos 100% editables',
       file: 'assets/images/designs/papa_leon/thumb_papa_leon.png',
       useImagePreview: true,
       itemsCountHint: 'Diseño completo editable',
       apply: () => applyVirolaPresetTemplate('tpl_papa_leon_xiv')
-    },
-    {
-      id: 'tpl_mate_fe_cruz',
-      category: 'religion',
-      name: 'Fe & Bendición',
-      subtitle: 'Cruz Criolla & Dedicatoria',
-      file: 'assets/images/designs/cruz.svg',
-      circularLines: 'simple',
-      items: [
-        { type: 'text', text: 'DIOS TE BENDIGA', font: 'Cinzel', fontSize: 19, arcPosition: 'top', angle: 270 },
-        { type: 'text', text: 'FE & ESPERANZA', font: 'Cormorant Garamond', fontSize: 16, arcPosition: 'bottom', angle: 90 },
-        { type: 'icon', graphicId: 'cruz', name: 'Cruz Criolla', file: 'assets/images/designs/cruz.svg', angle: 0, scale: 0.95 },
-        { type: 'icon', graphicId: 'cruz', name: 'Cruz Criolla', file: 'assets/images/designs/cruz.svg', angle: 180, scale: 0.95 }
-      ]
-    },
-    // --- FÚTBOL & DEPORTES ---
-    {
-      id: 'tpl_campeones_mundo',
-      category: 'deportes',
-      name: '3 Estrellas AFA',
-      subtitle: 'Campeones del Mundo',
-      file: 'assets/images/designs/afa.svg',
-      circularLines: 'doble',
-      items: [
-        { type: 'text', text: 'CAMPEONES DEL MUNDO', font: 'Cinzel', fontSize: 19, arcPosition: 'top', angle: 270 },
-        { type: 'icon', graphicId: 'afa', name: 'AFA 3 Estrellas', file: 'assets/images/designs/afa.svg', angle: 90, scale: 1.15 }
-      ]
-    },
-    {
-      id: 'tpl_mate_boca',
-      category: 'deportes',
-      name: 'Pasión Xeneize',
-      subtitle: 'Escudo Boca Juniors + Nombre',
-      file: 'assets/images/designs/boca.svg',
-      circularLines: 'simple',
-      items: [
-        { type: 'text', text: 'TU NOMBRE AQUÍ', font: 'Oswald', fontSize: 20, arcPosition: 'top', angle: 270 },
-        { type: 'icon', graphicId: 'boca', name: 'Boca Juniors', file: 'assets/images/designs/boca.svg', angle: 90, scale: 1.15 }
-      ]
-    },
-    {
-      id: 'tpl_mate_river',
-      category: 'deportes',
-      name: 'El Más Grande',
-      subtitle: 'Escudo River Plate + Nombre',
-      file: 'assets/images/designs/river.svg',
-      circularLines: 'simple',
-      items: [
-        { type: 'text', text: 'TU NOMBRE AQUÍ', font: 'Cinzel', fontSize: 20, arcPosition: 'top', angle: 270 },
-        { type: 'icon', graphicId: 'river', name: 'River Plate', file: 'assets/images/designs/river.svg', angle: 90, scale: 1.15 }
-      ]
-    },
-    {
-      id: 'tpl_mate_cordoba_talleres',
-      category: 'deportes',
-      name: 'Talleres de Córdoba',
-      subtitle: 'Escudo Albiazul + Dedicatoria',
-      file: 'assets/images/designs/talleres.svg',
-      circularLines: 'simple',
-      items: [
-        { type: 'text', text: 'TALLERES DE CÓRDOBA', font: 'Oswald', fontSize: 19, arcPosition: 'top', angle: 270 },
-        { type: 'icon', graphicId: 'talleres', name: 'Talleres de Córdoba', file: 'assets/images/designs/talleres.svg', angle: 90, scale: 1.15 }
-      ]
-    },
-    {
-      id: 'tpl_mate_cordoba_belgrano',
-      category: 'deportes',
-      name: 'Belgrano Pirata',
-      subtitle: 'Escudo Belgrano + Nombre',
-      file: 'assets/images/designs/belgrano.svg',
-      circularLines: 'simple',
-      items: [
-        { type: 'text', text: 'BELGRANO DE CÓRDOBA', font: 'Oswald', fontSize: 19, arcPosition: 'top', angle: 270 },
-        { type: 'icon', graphicId: 'belgrano', name: 'Belgrano de Córdoba', file: 'assets/images/designs/belgrano.svg', angle: 90, scale: 1.15 }
-      ]
-    },
-    // --- CRIOLLOS & TRADICIÓN ---
-    {
-      id: 'tpl_guarda_pampa',
-      category: 'criollos',
-      name: 'Guarda Pampa Tradicional',
-      subtitle: 'Tradición & Sol de Mayo',
-      file: 'assets/images/designs/soldemayo.svg',
-      circularLines: 'doble',
-      items: [
-        { type: 'text', text: 'TRADICIÓN & COSTUMBRES', font: 'Cinzel', fontSize: 18, arcPosition: 'top', angle: 270 },
-        { type: 'icon', graphicId: 'soldemayo', name: 'Sol de Mayo', file: 'assets/images/designs/soldemayo.svg', angle: 90, scale: 1.1 }
-      ]
-    },
-    {
-      id: 'tpl_mate_caballo_criollo',
-      category: 'criollos',
-      name: 'Estirpe Criolla',
-      subtitle: 'Caballo Criollo & Nombre',
-      file: 'assets/images/designs/caballo.svg',
-      circularLines: 'simple',
-      items: [
-        { type: 'text', text: 'ESTIRPE CRIOLLA', font: 'Playfair Display', fontSize: 19, arcPosition: 'top', angle: 270 },
-        { type: 'icon', graphicId: 'caballo', name: 'Caballo Criollo', file: 'assets/images/designs/caballo.svg', angle: 90, scale: 1.15 },
-        { type: 'icon', graphicId: 'guardapampa', name: 'Guarda Pampa', file: 'assets/images/designs/guardapampa.svg', angle: 0, scale: 0.85 },
-        { type: 'icon', graphicId: 'guardapampa', name: 'Guarda Pampa', file: 'assets/images/designs/guardapampa.svg', angle: 180, scale: 0.85 }
-      ]
-    },
-    {
-      id: 'tpl_mate_malvinas',
-      category: 'criollos',
-      name: 'Malvinas Argentinas',
-      subtitle: 'Silueta Malvinas & Escarapela',
-      file: 'assets/images/designs/malvinas.svg',
-      circularLines: 'doble',
-      items: [
-        { type: 'text', text: 'MALVINAS ARGENTINAS', font: 'Cinzel', fontSize: 18, arcPosition: 'top', angle: 270 },
-        { type: 'icon', graphicId: 'malvinas', name: 'Islas Malvinas', file: 'assets/images/designs/malvinas.svg', angle: 90, scale: 1.15 }
-      ]
-    },
-    // --- REGALOS & DEDICATORIAS ---
-    {
-      id: 'tpl_mate_pareja_infinito',
-      category: 'regalos',
-      name: 'Nombres & Fecha Especial',
-      subtitle: 'Ideal Aniversario o Parejas',
-      file: 'assets/images/designs/infinito.svg',
-      circularLines: 'simple',
-      items: [
-        { type: 'text', text: 'SOFÍA & MARTÍN', font: 'Great Vibes', fontSize: 25, arcPosition: 'top', angle: 270 },
-        { type: 'text', text: '14 • 02 • 2026', font: 'Montserrat', fontSize: 15, arcPosition: 'bottom', angle: 90 },
-        { type: 'icon', graphicId: 'infinito', name: 'Infinito Eterno', file: 'assets/images/designs/infinito.svg', angle: 0, scale: 0.85 },
-        { type: 'icon', graphicId: 'corazon', name: 'Corazón', file: 'assets/images/designs/corazon.svg', angle: 180, scale: 0.85 }
-      ]
-    },
-    {
-      id: 'tpl_mate_familia_laurel',
-      category: 'regalos',
-      name: 'Regalo con Laureles',
-      subtitle: 'Nombre + Corona de Laureles',
-      file: 'assets/images/designs/laurel.svg',
-      circularLines: 'doble',
-      items: [
-        { type: 'text', text: 'PARA EL MEJOR PAPÁ', font: 'Cinzel', fontSize: 18, arcPosition: 'top', angle: 270 },
-        { type: 'icon', graphicId: 'laurel', name: 'Corona de Laureles', file: 'assets/images/designs/laurel.svg', angle: 90, scale: 1.15 }
-      ]
-    },
-    // --- FAUNA & NATURALEZA ---
-    {
-      id: 'tpl_mate_carpincho',
-      category: 'fauna',
-      name: 'Carpincho Matero',
-      subtitle: 'Fauna del Litoral & Frase',
-      file: 'assets/images/designs/carpincho.svg',
-      circularLines: 'simple',
-      items: [
-        { type: 'text', text: 'SIEMPRE UN BUEN MATE', font: 'Outfit', fontSize: 18, arcPosition: 'top', angle: 270 },
-        { type: 'icon', graphicId: 'carpincho', name: 'Carpincho', file: 'assets/images/designs/carpincho.svg', angle: 90, scale: 1.2 }
-      ]
-    },
-    {
-      id: 'tpl_mate_condor',
-      category: 'fauna',
-      name: 'Cóndor de las Sierras',
-      subtitle: 'Cóndor Andino & Libertad',
-      file: 'assets/images/designs/condor.svg',
-      circularLines: 'simple',
-      items: [
-        { type: 'text', text: 'SIERRAS DE CÓRDOBA', font: 'Cinzel', fontSize: 19, arcPosition: 'top', angle: 270 },
-        { type: 'icon', graphicId: 'condor', name: 'Cóndor Andino', file: 'assets/images/designs/condor.svg', angle: 90, scale: 1.2 }
-      ]
-    },
-    // --- EMPRESAS & INSTITUCIONAL ---
-    {
-      id: 'tpl_mate_corporativo_corona',
-      category: 'corporativo',
-      name: 'Estudio & Profesión',
-      subtitle: 'Sobrio con Corona Imperial',
-      file: 'assets/images/designs/corona.svg',
-      circularLines: 'doble',
-      items: [
-        { type: 'text', text: 'TU EMPRESA / ESTUDIO', font: 'Montserrat', fontSize: 17, arcPosition: 'top', angle: 270 },
-        { type: 'text', text: 'EDICIÓN EXCLUSIVA', font: 'Cinzel', fontSize: 14, arcPosition: 'bottom', angle: 90 },
-        { type: 'icon', graphicId: 'corona', name: 'Corona Imperial', file: 'assets/images/designs/corona.svg', angle: 0, scale: 0.85 },
-        { type: 'icon', graphicId: 'corona', name: 'Corona Imperial', file: 'assets/images/designs/corona.svg', angle: 180, scale: 0.85 }
-      ]
     }
   ],
 
   termo: [
-    // --- FÚTBOL & DEPORTES ---
+    // --- FÚTBOL DE CÓRDOBA (5) ---
     {
-      id: 'tpl_termo_afa',
-      category: 'deportes',
-      name: 'Campeones 3 Estrellas',
-      subtitle: 'Escudo AFA + Nombre en Acero',
-      file: 'assets/images/designs/afa.svg',
-      items: [
-        { type: 'icon', graphicId: 'afa', name: 'AFA 3 Estrellas', file: 'assets/images/designs/afa.svg', x: 250, y: 195, scale: 1.35 },
-        { type: 'text', text: 'CAMPEONES DEL MUNDO', font: 'Cinzel', fontSize: 14, x: 250, y: 280 },
-        { type: 'text', text: 'TU NOMBRE', font: 'Montserrat', fontSize: 13, x: 250, y: 315 }
-      ]
+      id: 'tpl_termo_belgrano_campeones',
+      category: 'futbol_cordoba',
+      name: 'Belgrano — Campeones 2026',
+      subtitle: 'Escudo CAB, calavera pirata y festejos (Vertical)',
+      file: 'assets/images/templates/termo/termo_belgrano_campeones.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado vertical • Sumá tu nombre'
     },
     {
-      id: 'tpl_termo_boca',
-      category: 'deportes',
-      name: 'Termo Boca Juniors',
-      subtitle: 'Escudo + Nombre Vertical',
-      file: 'assets/images/designs/boca.svg',
-      items: [
-        { type: 'icon', graphicId: 'boca', name: 'Boca Juniors', file: 'assets/images/designs/boca.svg', x: 250, y: 205, scale: 1.35 },
-        { type: 'text', text: 'TU NOMBRE', font: 'Oswald', fontSize: 18, x: 250, y: 295 }
-      ]
+      id: 'tpl_termo_belgrano_1905',
+      category: 'futbol_cordoba',
+      name: 'Belgrano — Pirata 1905',
+      subtitle: 'Ídolo, calavera, escudo CAB y año 1905 (Vertical)',
+      file: 'assets/images/templates/termo/termo_belgrano_1905.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado vertical • Sumá tu nombre'
     },
     {
-      id: 'tpl_termo_river',
-      category: 'deportes',
-      name: 'Termo River Plate',
-      subtitle: 'Escudo + Nombre Vertical',
-      file: 'assets/images/designs/river.svg',
-      items: [
-        { type: 'icon', graphicId: 'river', name: 'River Plate', file: 'assets/images/designs/river.svg', x: 250, y: 205, scale: 1.35 },
-        { type: 'text', text: 'TU NOMBRE', font: 'Cinzel', fontSize: 17, x: 250, y: 295 }
-      ]
-    },
-    // --- CRIOLLOS & TRADICIÓN ---
-    {
-      id: 'tpl_termo_franja',
-      category: 'criollos',
-      name: 'Franja Gaucha 360°',
-      subtitle: 'Sol de Mayo & Guarda Criolla',
-      file: 'assets/images/designs/guardapampa.svg',
-      items: [
-        { type: 'text', text: 'RÍO CEBALLOS', font: 'Cinzel', fontSize: 17, x: 250, y: 165 },
-        { type: 'icon', graphicId: 'soldemayo', name: 'Sol de Mayo', file: 'assets/images/designs/soldemayo.svg', x: 250, y: 245, scale: 1.3 },
-        { type: 'icon', graphicId: 'guardapampa', name: 'Guarda Pampa', file: 'assets/images/designs/guardapampa.svg', x: 250, y: 330, scale: 1.15 }
-      ]
+      id: 'tpl_termo_talleres_cuna',
+      category: 'futbol_cordoba',
+      name: 'Talleres — Desde la Cuna 1913',
+      subtitle: 'Frase vertical, escudos, copa y figura (Vertical)',
+      file: 'assets/images/templates/termo/termo_talleres_cuna.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado vertical • Sumá tu nombre'
     },
     {
-      id: 'tpl_termo_escudo',
-      category: 'criollos',
-      name: 'Argentina & Malvinas',
-      subtitle: 'Grabado Patrio sobre Acero',
-      file: 'assets/images/designs/malvinas.svg',
-      items: [
-        { type: 'icon', graphicId: 'malvinas', name: 'Islas Malvinas', file: 'assets/images/designs/malvinas.svg', x: 250, y: 210, scale: 1.35 },
-        { type: 'text', text: 'ARGENTINA', font: 'Cinzel', fontSize: 16, x: 250, y: 295 }
-      ]
+      id: 'tpl_termo_talleres_1913',
+      category: 'futbol_cordoba',
+      name: 'Talleres — Escudos 1913 Clásico',
+      subtitle: 'Escudos históricos albiazules y La Boutique (Vertical)',
+      file: 'assets/images/templates/termo/termo_talleres_1913.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado vertical • Sumá tu nombre'
     },
-    // --- RELIGIÓN & FE ---
     {
-      id: 'tpl_termo_fe',
-      category: 'religion',
-      name: 'Cruz & Fe',
-      subtitle: 'Minimalista con Cruz Criolla',
-      file: 'assets/images/designs/cruz.svg',
-      items: [
-        { type: 'icon', graphicId: 'cruz', name: 'Cruz Criolla', file: 'assets/images/designs/cruz.svg', x: 250, y: 195, scale: 1.3 },
-        { type: 'text', text: 'FE & GRATITUD', font: 'Cinzel', fontSize: 15, x: 250, y: 285 },
-        { type: 'text', text: 'TU NOMBRE', font: 'Cormorant Garamond', fontSize: 16, x: 250, y: 320 }
-      ]
+      id: 'tpl_termo_instituto_acc',
+      category: 'futbol_cordoba',
+      name: 'Instituto ACC — Escudos Históricos',
+      subtitle: 'Cuatro escudos históricos de La Gloria (Vertical)',
+      file: 'assets/images/templates/termo/termo_instituto_acc.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado vertical • Sumá tu nombre'
     },
-    // --- REGALOS & DEDICATORIAS ---
+
+    // --- FÚTBOL ARGENTINO & SELECCIÓN (4) ---
     {
-      id: 'tpl_termo_dedicatoria',
-      category: 'regalos',
-      name: 'Iniciales & Corazón',
-      subtitle: 'Regalo Personalizado',
-      file: 'assets/images/designs/corazon.svg',
-      items: [
-        { type: 'text', text: 'SOFÍA & MARTÍN', font: 'Dancing Script', fontSize: 20, x: 250, y: 185 },
-        { type: 'icon', graphicId: 'corazon', name: 'Corazón', file: 'assets/images/designs/corazon.svg', x: 250, y: 255, scale: 1.15 },
-        { type: 'text', text: '2026', font: 'Cinzel', fontSize: 15, x: 250, y: 320 }
-      ]
+      id: 'tpl_termo_360_argentina',
+      category: 'futbol_argentino',
+      name: 'Selección Argentina — Grabado 360°',
+      subtitle: 'Envolvente completo: Messi, Diego, 3 estrellas y copas',
+      file: 'assets/images/templates/termo/termo_360_argentina.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      is360: true,
+      itemsCountHint: 'Grabado 360° envolvente'
     },
-    // --- FAUNA & NATURALEZA ---
     {
-      id: 'tpl_termo_carpincho',
-      category: 'fauna',
-      name: 'Carpincho & Mate',
-      subtitle: 'Diseño Autóctono Argentino',
-      file: 'assets/images/designs/carpincho.svg',
-      items: [
-        { type: 'icon', graphicId: 'carpincho', name: 'Carpincho', file: 'assets/images/designs/carpincho.svg', x: 250, y: 210, scale: 1.4 },
-        { type: 'text', text: 'MODO MATE', font: 'Outfit', fontSize: 16, x: 250, y: 300 }
-      ]
+      id: 'tpl_termo_argentina',
+      category: 'futbol_argentino',
+      name: 'Selección Argentina — Vertical',
+      subtitle: 'Messi con la Copa, escudo AFA y D10S (Vertical)',
+      file: 'assets/images/templates/termo/termo_argentina.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado vertical • Sumá tu nombre'
     },
-    // --- EMPRESAS & INSTITUCIONAL ---
     {
-      id: 'tpl_termo_corporativo',
-      category: 'corporativo',
-      name: 'Corporativo Minimalista',
-      subtitle: 'Ideal Regalo Empresarial',
-      file: 'assets/images/designs/corona.svg',
-      items: [
-        { type: 'icon', graphicId: 'corona', name: 'Corona Imperial', file: 'assets/images/designs/corona.svg', x: 250, y: 185, scale: 1.2 },
-        { type: 'text', text: 'TU MARCA', font: 'Montserrat', fontSize: 16, x: 250, y: 265 },
-        { type: 'text', text: 'EST. 2026', font: 'Cinzel', fontSize: 12, x: 250, y: 298 }
-      ]
+      id: 'tpl_termo_360_river',
+      category: 'futbol_argentino',
+      name: 'River Plate — Grabado 360°',
+      subtitle: 'Envolvente completo: El Monumental, 9/12/18 y copas',
+      file: 'assets/images/templates/termo/termo_360_river.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      is360: true,
+      itemsCountHint: 'Grabado 360° envolvente'
+    },
+    {
+      id: 'tpl_termo_river_vertical',
+      category: 'futbol_argentino',
+      name: 'River Plate — CARP 9/12/18',
+      subtitle: 'Escudos, Gallardo, Libertadores y festejos (Vertical)',
+      file: 'assets/images/templates/termo/termo_river_vertical.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado vertical • Sumá tu nombre'
+    },
+
+    // --- POP & MÚSICA URBANA (2) ---
+    {
+      id: 'tpl_termo_taylor_swift',
+      category: 'pop_urbano',
+      name: 'Taylor Swift — 1989 & Shake It Off',
+      subtitle: 'Retrato, lentes, corazón y bola disco (Vertical)',
+      file: 'assets/images/templates/termo/termo_taylor_swift.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado vertical • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_termo_tini_futttura',
+      category: 'pop_urbano',
+      name: 'Tini — Futttura Collage',
+      subtitle: 'Frases, símbolos y éxitos de Futttura (Vertical)',
+      file: 'assets/images/templates/termo/termo_tini_futttura.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado vertical • Sumá tu nombre'
     }
   ],
 
   caja: [
-    // --- CRIOLLOS & TRADICIÓN ---
+    // --- FÚTBOL ARGENTINO & SELECCIÓN (6) ---
     {
-      id: 'tpl_caja_mates_rio',
-      category: 'criollos',
-      name: 'Tapa Clásica Tradición',
-      subtitle: 'Grabado Blanco en Madera',
-      file: 'assets/images/designs/cruz.svg',
-      items: [
-        { type: 'text', text: 'MATES RÍO', font: 'Cinzel', fontSize: 25, x: 250, y: 145 },
-        { type: 'icon', graphicId: 'cruz', name: 'Cruz Criolla', file: 'assets/images/designs/cruz.svg', x: 250, y: 250, scale: 1.45 },
-        { type: 'text', text: 'INDUSTRIA ARGENTINA', font: 'Montserrat', fontSize: 13, x: 250, y: 350 }
-      ]
+      id: 'tpl_caja_seleccion_gloria',
+      category: 'futbol_argentino',
+      name: 'Selección — Coronados de Gloria',
+      subtitle: 'Messi, Diego, Copa del Mundo y equipo campeón',
+      file: 'assets/images/templates/caja/caja_seleccion_gloria.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
     },
     {
-      id: 'tpl_caja_sol_pampa',
-      category: 'criollos',
-      name: 'Sol de Mayo & Guarda',
-      subtitle: 'Estilo Gauchesco Premium',
-      file: 'assets/images/designs/soldemayo.svg',
-      items: [
-        { type: 'text', text: 'TRADICIÓN ARGENTINA', font: 'Cinzel', fontSize: 17, x: 250, y: 145 },
-        { type: 'icon', graphicId: 'soldemayo', name: 'Sol de Mayo', file: 'assets/images/designs/soldemayo.svg', x: 250, y: 250, scale: 1.5 },
-        { type: 'icon', graphicId: 'guardapampa', name: 'Guarda Pampa', file: 'assets/images/designs/guardapampa.svg', x: 250, y: 350, scale: 1.25 }
-      ]
+      id: 'tpl_caja_messi_campeon',
+      category: 'futbol_argentino',
+      name: 'Lionel Messi — Argentina Campeón',
+      subtitle: 'Messi besando la Copa, firma y 3 estrellas',
+      file: 'assets/images/templates/caja/caja_messi_campeon.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
     },
-    // --- REGALOS & DEDICATORIAS ---
     {
-      id: 'tpl_caja_dedicatoria',
+      id: 'tpl_caja_mates_eternos_afa',
+      category: 'futbol_argentino',
+      name: 'Que tus Mates sean Eternos — AFA',
+      subtitle: 'Frase matera con escudo AFA, 3 estrellas y trofeos',
+      file: 'assets/images/templates/caja/caja_mates_eternos_afa.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+    {
+      id: 'tpl_caja_boca_mitad_mas_uno',
+      category: 'futbol_argentino',
+      name: 'Boca Juniors — La Mitad Más Uno',
+      subtitle: 'Escudo CABJ e ídolos históricos xeneizes',
+      file: 'assets/images/templates/caja/caja_boca_mitad_mas_uno.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+    {
+      id: 'tpl_caja_boca_escudo_idolo',
+      category: 'futbol_argentino',
+      name: 'Boca Juniors — Escudo & Festejo',
+      subtitle: 'Diseño limpio con escudo CABJ y festejo clásico',
+      file: 'assets/images/templates/caja/caja_boca_escudo_idolo.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+    {
+      id: 'tpl_caja_river_monumental',
+      category: 'futbol_argentino',
+      name: 'River Plate — El Monumental & Copas',
+      subtitle: 'Estadio Monumental, Copa Libertadores e ídolos',
+      file: 'assets/images/templates/caja/caja_river_monumental.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+
+    // --- REGALOS & FECHAS ESPECIALES (6) ---
+    {
+      id: 'tpl_caja_mama_mejor_mundo',
       category: 'regalos',
-      name: 'Dedicatoria & Laureles',
-      subtitle: 'Regalo Especial en Madera',
-      file: 'assets/images/designs/laurel.svg',
-      items: [
-        { type: 'text', text: 'CON TODO NUESTRO AFECTO', font: 'Cinzel', fontSize: 15, x: 250, y: 145 },
-        { type: 'icon', graphicId: 'laurel', name: 'Corona de Laureles', file: 'assets/images/designs/laurel.svg', x: 250, y: 248, scale: 1.45 },
-        { type: 'text', text: 'FAMILIA & AMIGOS • 2026', font: 'Montserrat', fontSize: 13, x: 250, y: 348 }
-      ]
+      name: 'Día de la Madre — La Mejor Mamá del Mundo',
+      subtitle: 'Tipografía clásica elegante con flores silvestres',
+      file: 'assets/images/templates/caja/caja_mama_mejor_mundo.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Ideal regalo • Sumá dedicatoria'
     },
     {
-      id: 'tpl_caja_aniversario',
+      id: 'tpl_caja_mama_eres_mi_todo',
       category: 'regalos',
-      name: 'Caja Aniversario / Bodas',
-      subtitle: 'Nombres Caligráficos & Infinito',
-      file: 'assets/images/designs/infinito.svg',
-      items: [
-        { type: 'text', text: 'Sofía & Martín', font: 'Great Vibes', fontSize: 30, x: 250, y: 165 },
-        { type: 'icon', graphicId: 'infinito', name: 'Infinito', file: 'assets/images/designs/infinito.svg', x: 250, y: 255, scale: 1.3 },
-        { type: 'text', text: 'PARA TODA LA VIDA', font: 'Cinzel', fontSize: 14, x: 250, y: 340 }
-      ]
+      name: 'Día de la Madre — Eres Mi Todo',
+      subtitle: 'Corona, lettering moderno y corazones',
+      file: 'assets/images/templates/caja/caja_mama_eres_mi_todo.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Ideal regalo • Sumá dedicatoria'
     },
-    // --- FÚTBOL & DEPORTES ---
     {
-      id: 'tpl_caja_afa',
-      category: 'deportes',
-      name: 'Caja Campeones AFA',
-      subtitle: 'Escudo 3 Estrellas en Tapa',
-      file: 'assets/images/designs/afa.svg',
-      items: [
-        { type: 'text', text: 'CAMPEONES DEL MUNDO', font: 'Cinzel', fontSize: 16, x: 250, y: 145 },
-        { type: 'icon', graphicId: 'afa', name: 'AFA 3 Estrellas', file: 'assets/images/designs/afa.svg', x: 250, y: 255, scale: 1.55 },
-        { type: 'text', text: 'EDICIÓN ESPECIAL', font: 'Montserrat', fontSize: 13, x: 250, y: 355 }
-      ]
+      id: 'tpl_caja_mama_te_amo_floral',
+      category: 'regalos',
+      name: 'Día de la Madre — Te Amo Mamá Floral',
+      subtitle: 'Ilustración floral con mariposas, corazones y regalo',
+      file: 'assets/images/templates/caja/caja_mama_te_amo_floral.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Ideal regalo • Sumá dedicatoria'
     },
-    // --- RELIGIÓN & FE ---
     {
-      id: 'tpl_caja_bendicion',
-      category: 'religion',
-      name: 'Caja Bendición & Cruz',
-      subtitle: 'Recuerdo de Fe / Comunión',
-      file: 'assets/images/designs/cruz.svg',
-      items: [
-        { type: 'text', text: 'CON FE Y GRATITUD', font: 'Cinzel', fontSize: 17, x: 250, y: 150 },
-        { type: 'icon', graphicId: 'cruz', name: 'Cruz', file: 'assets/images/designs/cruz.svg', x: 250, y: 250, scale: 1.45 },
-        { type: 'text', text: 'TU NOMBRE • 2026', font: 'Cormorant Garamond', fontSize: 18, x: 250, y: 348 }
-      ]
+      id: 'tpl_caja_mama_fuerte_emprendedora',
+      category: 'regalos',
+      name: 'Día de la Madre — Mamá Fuerte y Emprendedora',
+      subtitle: 'Diseño ilustrado con flores, corona y mariposas',
+      file: 'assets/images/templates/caja/caja_mama_fuerte_emprendedora.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Ideal regalo • Sumá dedicatoria'
     },
-    // --- FAUNA & NATURALEZA ---
     {
-      id: 'tpl_caja_condor',
-      category: 'fauna',
-      name: 'Cóndor Andino',
-      subtitle: 'Naturaleza & Sierras',
-      file: 'assets/images/designs/condor.svg',
-      items: [
-        { type: 'icon', graphicId: 'condor', name: 'Cóndor Andino', file: 'assets/images/designs/condor.svg', x: 250, y: 215, scale: 1.6 },
-        { type: 'text', text: 'SIERRAS DE CÓRDOBA', font: 'Cinzel', fontSize: 16, x: 250, y: 335 }
-      ]
+      id: 'tpl_caja_dia_del_padre',
+      category: 'regalos',
+      name: 'Día del Padre — La Vida es Mejor con un Papá como Vos',
+      subtitle: 'Dedicatoria Feliz Día Papá con lettering y estrellas',
+      file: 'assets/images/templates/caja/caja_dia_del_padre.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Ideal regalo • Sumá dedicatoria'
     },
-    // --- EMPRESAS & INSTITUCIONAL ---
     {
-      id: 'tpl_caja_corporativo',
-      category: 'corporativo',
-      name: 'Presentación Empresarial',
-      subtitle: 'Para Clientes y Ejecutivos',
-      file: 'assets/images/designs/corona.svg',
-      items: [
-        { type: 'icon', graphicId: 'corona', name: 'Corona Imperial', file: 'assets/images/designs/corona.svg', x: 250, y: 165, scale: 1.35 },
-        { type: 'text', text: 'NOMBRE DE TU EMPRESA', font: 'Cinzel', fontSize: 16, x: 250, y: 255 },
-        { type: 'text', text: 'GRACIAS POR CONFIAR', font: 'Montserrat', fontSize: 13, x: 250, y: 310 }
-      ]
+      id: 'tpl_caja_regalo_incondicional',
+      category: 'regalos',
+      name: 'Regalo Especial — Gracias por Ser Incondicional',
+      subtitle: 'Dedicatoria emotiva ideal para mamá, papá o seres queridos',
+      file: 'assets/images/templates/caja/caja_regalo_incondicional.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Ideal regalo • Sumá dedicatoria'
+    },
+
+    // --- FÚTBOL DE CÓRDOBA (4) ---
+    {
+      id: 'tpl_caja_belgrano_pirata',
+      category: 'futbol_cordoba',
+      name: 'Belgrano — El Pirata Cordobés 1905',
+      subtitle: 'Marco ornamental, calavera pirata, barco y escudo CAB',
+      file: 'assets/images/templates/caja/caja_belgrano_pirata.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+    {
+      id: 'tpl_caja_belgrano_campeon',
+      category: 'futbol_cordoba',
+      name: 'Belgrano — Campeón Apertura 2026',
+      subtitle: 'Collage de festejos, estrella y escudo CAB',
+      file: 'assets/images/templates/caja/caja_belgrano_campeon.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+    {
+      id: 'tpl_caja_belgrano_mona',
+      category: 'futbol_cordoba',
+      name: 'Belgrano & La Mona Jiménez',
+      subtitle: 'Escudo CAB, La Mona y "¿Quién se ha tomado todo el vino?"',
+      file: 'assets/images/templates/caja/caja_belgrano_mona.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+    {
+      id: 'tpl_caja_instituto_acc',
+      category: 'futbol_cordoba',
+      name: 'Instituto ACC — Monumental 1918',
+      subtitle: 'Estadio de Alta Córdoba, escudos y 1918',
+      file: 'assets/images/templates/caja/caja_instituto_acc.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+
+    // --- POP & MÚSICA URBANA (3) ---
+    {
+      id: 'tpl_caja_milo_j',
+      category: 'pop_urbano',
+      name: 'Milo J — Morocho Color Lodo',
+      subtitle: 'Desde Morón, retrato e inscripción de Milo J',
+      file: 'assets/images/templates/caja/caja_milo_j.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+    {
+      id: 'tpl_caja_tini_futttura',
+      category: 'pop_urbano',
+      name: 'Tini — Futttura & Letras',
+      subtitle: 'Letras de canciones, firma y símbolos de Tini',
+      file: 'assets/images/templates/caja/caja_tini_futttura.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+    {
+      id: 'tpl_caja_tini_retrato',
+      category: 'pop_urbano',
+      name: 'Tini — Retrato Artístico',
+      subtitle: 'Retrato de alto contraste con tipografía TINI',
+      file: 'assets/images/templates/caja/caja_tini_retrato.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+
+    // --- ANIME & PERSONAJES (3) ---
+    {
+      id: 'tpl_caja_diarios_apotecaria',
+      category: 'personajes',
+      name: 'Diarios de una Apotecaria',
+      subtitle: 'Ilustración estilo manga de Maomao y Jinshi',
+      file: 'assets/images/templates/caja/caja_diarios_apotecaria.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+    {
+      id: 'tpl_caja_stitch_gorro',
+      category: 'personajes',
+      name: 'Stitch — Gorro Navideño',
+      subtitle: 'Ilustración de Stitch festejando con gorro de Navidad',
+      file: 'assets/images/templates/caja/caja_stitch_gorro.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+    {
+      id: 'tpl_caja_stitch_luces',
+      category: 'personajes',
+      name: 'Stitch — Luces Navideñas',
+      subtitle: 'Ilustración divertida de Stitch con guirnalda de luces',
+      file: 'assets/images/templates/caja/caja_stitch_luces.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+
+    // --- ROCK NACIONAL & CUARTETO (1) ---
+    {
+      id: 'tpl_caja_callejeros_airbag',
+      category: 'rock_cuarteto',
+      name: 'Callejeros x Airbag',
+      subtitle: 'Collage rockero con CJS y Airbag en vivo',
+      file: 'assets/images/templates/caja/caja_callejeros_airbag.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
     }
   ]
 };
 
-// Vincular automáticamente el método apply() a cada plantilla estructurada
+// Vincular automáticamente el método apply() a cada plantilla
 ['mate', 'termo', 'caja'].forEach(prodKey => {
   PRODUCT_TEMPLATES[prodKey].forEach(tpl => {
     tpl.product = prodKey;
     if (typeof tpl.apply !== 'function') {
-      tpl.apply = () => applyStructuredTemplate(prodKey, tpl);
+      tpl.apply = tpl.isImageTemplate
+        ? () => applyImageTemplate(prodKey, tpl)
+        : () => applyStructuredTemplate(prodKey, tpl);
     }
   });
 });
@@ -1892,9 +2527,17 @@ function getTemplateCategoriesForProduct(prodKey) {
 }
 
 function renderTemplateMiniPreviewSvg(tpl, prodKey) {
-  // Si la plantilla usa miniatura de imagen dedicada (ej: Papa León XIV o subida desde Admin)
+  // Miniaturas de imagen dedicada (plantillas finales PNG + Papa León XIV + subidas desde Admin)
   if (tpl.useImagePreview && tpl.file) {
     if (prodKey === 'mate') {
+      if (tpl.isImageTemplate) {
+        return `
+          <svg viewBox="0 0 220 220" class="tpl-mini-svg tpl-mini-svg-mate-art" aria-hidden="true">
+            <circle cx="110" cy="110" r="102" fill="#ffffff" stroke="#e4e4e7" stroke-width="1.5" />
+            <image href="${tpl.file}" x="8" y="8" width="204" height="204" preserveAspectRatio="xMidYMid meet" />
+          </svg>
+        `;
+      }
       return `
         <svg viewBox="0 0 220 220" class="tpl-mini-svg" aria-hidden="true">
           <circle cx="110" cy="110" r="98" fill="#18181b" />
@@ -1905,19 +2548,26 @@ function renderTemplateMiniPreviewSvg(tpl, prodKey) {
       `;
     }
     if (prodKey === 'termo') {
+      if (tpl.is360) {
+        return `
+          <svg viewBox="0 0 260 200" class="tpl-mini-svg tpl-mini-svg-termo360" aria-hidden="true">
+            <rect x="8" y="14" width="244" height="172" rx="10" fill="#ffffff" stroke="#09090b" stroke-width="2" />
+            <image href="${tpl.file}" x="16" y="22" width="228" height="156" preserveAspectRatio="xMidYMid meet" />
+          </svg>
+        `;
+      }
       return `
         <svg viewBox="0 0 180 220" class="tpl-mini-svg" aria-hidden="true">
-          <rect x="64" y="10" width="52" height="14" rx="4" fill="#18181b" />
-          <rect x="52" y="24" width="76" height="186" rx="10" fill="#faf8f5" stroke="#09090b" stroke-width="2.2" />
-          <image href="${tpl.file}" x="60" y="48" width="60" height="136" preserveAspectRatio="xMidYMid meet" style="filter: grayscale(100%) contrast(125%);" />
+          <rect x="66" y="8" width="48" height="13" rx="4" fill="#18181b" />
+          <rect x="52" y="21" width="76" height="190" rx="10" fill="#ffffff" stroke="#09090b" stroke-width="2" />
+          <image href="${tpl.file}" x="56" y="28" width="68" height="176" preserveAspectRatio="xMidYMid meet" />
         </svg>
       `;
     }
     return `
       <svg viewBox="0 0 180 220" class="tpl-mini-svg" aria-hidden="true">
-        <rect x="38" y="14" width="104" height="192" rx="8" fill="#141416" stroke="#27272a" stroke-width="2.2" />
-        <rect x="46" y="22" width="88" height="176" rx="5" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1" stroke-dasharray="3,3" />
-        <image href="${tpl.file}" x="52" y="42" width="76" height="136" preserveAspectRatio="xMidYMid meet" style="filter: grayscale(100%) invert(1) contrast(130%);" />
+        <rect x="28" y="10" width="124" height="200" rx="10" fill="#141416" stroke="#27272a" stroke-width="2" />
+        <image href="${tpl.file}" x="36" y="18" width="108" height="184" preserveAspectRatio="xMidYMid meet" style="filter: grayscale(100%) invert(1) contrast(130%);" />
       </svg>
     `;
   }
@@ -2234,6 +2884,11 @@ function selectProductInFlow(prodKey) {
   studio.activeTemplateId = null;
   studio.activeTemplateName = null;
   studio.selectedTemplateCategory = null;
+  const catSearchInput = document.getElementById('tpl-cat-search-input');
+  if (catSearchInput) catSearchInput.value = '';
+  const galSearchInput = document.getElementById('tpl-gallery-search-input');
+  if (galSearchInput) galSearchInput.value = '';
+  if (typeof _gallerySearchQuery !== 'undefined') _gallerySearchQuery = '';
 
   renderProductSelectorCardsUI();
   renderModelsDropdown();
@@ -2288,9 +2943,198 @@ function goBackFromEditor() {
   }
 }
 
+let _previewModalTarget = null;
+let _gallerySearchQuery = '';
+
+function normalizeSearchStr(str) {
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+function renderTemplateGalleryCardHtml(tpl, prodKey, showCategoryTag = false) {
+  const textCount = (tpl.items || []).filter(i => i.type === 'text').length;
+  const iconCount = (tpl.items || []).filter(i => i.type === 'icon' || i.type === 'image').length;
+  const hintText = tpl.itemsCountHint || (
+    textCount || iconCount
+      ? `${textCount > 0 ? `${textCount} ${textCount === 1 ? 'texto' : 'textos'}` : ''}${textCount > 0 && iconCount > 0 ? ' • ' : ''}${iconCount > 0 ? `${iconCount} ${iconCount === 1 ? 'grabado' : 'grabados'}` : ''}`
+      : '100% Editable'
+  );
+  const catMeta = TEMPLATE_CATEGORIES[tpl.category];
+  const badgeHtml = tpl.is360
+    ? '<span class="tpl-gallery-editable-pill tpl-pill-360"><i class="fas fa-arrows-rotate"></i> 360°</span>'
+    : (showCategoryTag && catMeta
+      ? `<span class="tpl-gallery-editable-pill">${escapeHtml(catMeta.name)}</span>`
+      : '<span class="tpl-gallery-editable-pill"><i class="fas fa-sliders"></i> Editable</span>');
+
+  return `
+    <article class="template-gallery-card ${prodKey === 'caja' ? 'tpl-card-dark-preview' : ''}" onclick="selectTemplateAndOpenEditor('${prodKey}', '${tpl.id}')">
+      <div class="tpl-gallery-preview">
+        ${renderTemplateMiniPreviewSvg(tpl, prodKey)}
+        ${badgeHtml}
+        <button type="button" class="tpl-gallery-zoom-btn"
+          onclick="event.stopPropagation(); openTemplatePreviewModal('${prodKey}', '${tpl.id}')"
+          title="Ver diseño en grande" aria-label="Ver ${escapeHtml(tpl.name)} en grande">
+          <i class="fas fa-magnifying-glass-plus"></i>
+        </button>
+      </div>
+      <div class="tpl-gallery-body">
+        <h3 class="tpl-gallery-title">${escapeHtml(tpl.name)}</h3>
+        <p class="tpl-gallery-sub">${escapeHtml(tpl.subtitle || 'Plantilla prediseñada')}</p>
+        <div class="tpl-gallery-meta">
+          <span><i class="fas fa-pen"></i> ${escapeHtml(hintText)}</span>
+        </div>
+        <button type="button" class="tpl-gallery-use-btn" onclick="event.stopPropagation(); selectTemplateAndOpenEditor('${prodKey}', '${tpl.id}')">
+          Usar plantilla <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </article>
+  `;
+}
+
+function openTemplatePreviewModal(prodKey, tplId) {
+  const list = PRODUCT_TEMPLATES[prodKey] || [];
+  const tpl = list.find(t => t.id === tplId);
+  if (!tpl) return;
+
+  _previewModalTarget = { prodKey, tplId };
+  const modal = document.getElementById('template-preview-modal');
+  const stage = document.getElementById('tpl-preview-modal-stage');
+  const catEl = document.getElementById('tpl-preview-modal-cat');
+  const titleEl = document.getElementById('tpl-preview-modal-title');
+  const subEl = document.getElementById('tpl-preview-modal-sub');
+
+  if (stage) {
+    stage.classList.toggle('is-dark-box', prodKey === 'caja');
+    stage.innerHTML = renderTemplateMiniPreviewSvg(tpl, prodKey);
+  }
+  const catMeta = TEMPLATE_CATEGORIES[tpl.category];
+  if (catEl) {
+    catEl.textContent = `${getShortProductName(prodKey)} • ${catMeta ? catMeta.name : 'Plantilla'}${tpl.is360 ? ' • Grabado 360°' : ''}`;
+  }
+  if (titleEl) titleEl.textContent = tpl.name;
+  if (subEl) subEl.textContent = tpl.subtitle || 'Podés usar esta plantilla y sumar tu nombre, frases o íconos en el estudio.';
+
+  if (modal) {
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+}
+window.openTemplatePreviewModal = openTemplatePreviewModal;
+
+function closeTemplatePreviewModal(e) {
+  if (e && e.target && e.target !== e.currentTarget) return;
+  const modal = document.getElementById('template-preview-modal');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+}
+window.closeTemplatePreviewModal = closeTemplatePreviewModal;
+
+function usePreviewedTemplate() {
+  if (!_previewModalTarget) return;
+  const { prodKey, tplId } = _previewModalTarget;
+  closeTemplatePreviewModal();
+  selectTemplateAndOpenEditor(prodKey, tplId);
+}
+window.usePreviewedTemplate = usePreviewedTemplate;
+
+function filterTemplatesFromCategories(rawQuery) {
+  const query = normalizeSearchStr(rawQuery);
+  const clearBtn = document.getElementById('tpl-cat-search-clear');
+  const statusEl = document.getElementById('tpl-cat-search-status');
+  const resultsEl = document.getElementById('flow-template-search-results');
+  const catsGrid = document.getElementById('flow-template-categories-grid');
+
+  if (clearBtn) clearBtn.style.display = query ? 'inline-flex' : 'none';
+
+  if (!query) {
+    if (resultsEl) { resultsEl.style.display = 'none'; resultsEl.innerHTML = ''; }
+    if (statusEl) { statusEl.style.display = 'none'; statusEl.textContent = ''; }
+    if (catsGrid) catsGrid.style.display = '';
+    return;
+  }
+
+  const prodKey = studio.activeProduct || 'mate';
+  const allTemplates = PRODUCT_TEMPLATES[prodKey] || [];
+  const matches = allTemplates.filter(tpl => {
+    const catName = TEMPLATE_CATEGORIES[tpl.category]?.name || '';
+    const hay = normalizeSearchStr(`${tpl.name} ${tpl.subtitle || ''} ${catName} ${tpl.is360 ? '360' : ''}`);
+    return hay.includes(query);
+  });
+
+  if (catsGrid) catsGrid.style.display = 'none';
+  if (statusEl) {
+    statusEl.style.display = 'block';
+    statusEl.textContent = matches.length === 1
+      ? '1 plantilla encontrada'
+      : `${matches.length} plantillas encontradas`;
+  }
+  if (resultsEl) {
+    resultsEl.style.display = 'grid';
+    if (matches.length === 0) {
+      resultsEl.innerHTML = `
+        <div class="flow-empty-state">
+          <i class="fas fa-search"></i>
+          <h3>No encontramos plantillas para "${escapeHtml(rawQuery)}"</h3>
+          <p>Probá con otro término o explorá las categorías disponibles.</p>
+          <button type="button" class="btn btn-primary" onclick="clearTemplateCategorySearch()">
+            Ver todas las categorías
+          </button>
+        </div>
+      `;
+    } else {
+      resultsEl.innerHTML = matches.map(tpl => renderTemplateGalleryCardHtml(tpl, prodKey, true)).join('');
+    }
+  }
+}
+window.filterTemplatesFromCategories = filterTemplatesFromCategories;
+
+function clearTemplateCategorySearch() {
+  const input = document.getElementById('tpl-cat-search-input');
+  if (input) input.value = '';
+  filterTemplatesFromCategories('');
+}
+window.clearTemplateCategorySearch = clearTemplateCategorySearch;
+
+function filterTemplatesInGallery(rawQuery) {
+  _gallerySearchQuery = rawQuery || '';
+  const clearBtn = document.getElementById('tpl-gallery-search-clear');
+  if (clearBtn) clearBtn.style.display = _gallerySearchQuery.trim() ? 'inline-flex' : 'none';
+  renderTemplateCategoryGallery(studio.selectedTemplateCategory, true);
+}
+window.filterTemplatesInGallery = filterTemplatesInGallery;
+
+function clearTemplateGallerySearch() {
+  _gallerySearchQuery = '';
+  const input = document.getElementById('tpl-gallery-search-input');
+  if (input) input.value = '';
+  const clearBtn = document.getElementById('tpl-gallery-search-clear');
+  if (clearBtn) clearBtn.style.display = 'none';
+  renderTemplateCategoryGallery(studio.selectedTemplateCategory, true);
+}
+window.clearTemplateGallerySearch = clearTemplateGallerySearch;
+
 function renderTemplateCategoriesGrid() {
   const grid = document.getElementById('flow-template-categories-grid');
   if (!grid) return;
+
+  // Limpiar búsqueda previa al volver a categorías o cambiar producto
+  const searchInput = document.getElementById('tpl-cat-search-input');
+  const resultsEl = document.getElementById('flow-template-search-results');
+  const statusEl = document.getElementById('tpl-cat-search-status');
+  const clearBtn = document.getElementById('tpl-cat-search-clear');
+  if (searchInput && !searchInput.value.trim()) {
+    if (resultsEl) resultsEl.style.display = 'none';
+    if (statusEl) statusEl.style.display = 'none';
+    if (clearBtn) clearBtn.style.display = 'none';
+    grid.style.display = '';
+  }
 
   const prodKey = studio.activeProduct || 'mate';
   const prodName = getShortProductName(prodKey);
@@ -2315,9 +3159,17 @@ function renderTemplateCategoriesGrid() {
     return;
   }
 
+  const isDarkThumbs = prodKey === 'caja';
+
   grid.innerHTML = categories.map(cat => {
-    const sampleTpl = cat.templates[0];
     const countLabel = `${cat.count} ${cat.count === 1 ? 'plantilla' : 'plantillas'}`;
+    const previewThumbs = cat.templates.slice(0, 3).map(t => `
+      <span class="tpl-cat-mini-thumb ${isDarkThumbs ? 'is-dark' : ''}">
+        <img src="${t.file}" alt="${escapeHtml(t.name)}" loading="lazy" />
+      </span>
+    `).join('');
+    const extraCount = cat.count > 3 ? `<span class="tpl-cat-mini-more">+${cat.count - 3}</span>` : '';
+
     return `
       <button type="button" class="template-category-card" onclick="selectTemplateCategory('${cat.id}')">
         <div class="tpl-cat-card-top">
@@ -2330,20 +3182,26 @@ function renderTemplateCategoriesGrid() {
           <h3 class="tpl-cat-title">${escapeHtml(cat.name)}</h3>
           <p class="tpl-cat-desc">${escapeHtml(cat.description || '')}</p>
         </div>
+        <div class="tpl-cat-thumbs-strip" aria-hidden="true">
+          ${previewThumbs}${extraCount}
+        </div>
         <div class="tpl-cat-card-footer">
           <span class="tpl-cat-sample-names">
-            ${cat.templates.slice(0, 2).map(t => escapeHtml(t.name)).join(' • ')}${cat.count > 2 ? '…' : ''}
+            ${cat.templates.slice(0, 2).map(t => escapeHtml(t.name.split('—')[0].trim())).join(' • ')}${cat.count > 2 ? '…' : ''}
           </span>
-          <span class="tpl-cat-cta">Ver plantillas <i class="fas fa-arrow-right"></i></span>
+          <span class="tpl-cat-cta">Ver diseños <i class="fas fa-arrow-right"></i></span>
         </div>
       </button>
     `;
   }).join('');
 }
 
-function renderTemplateCategoryGallery(catId) {
+function renderTemplateCategoryGallery(catId, preserveSearch = false) {
   const grid = document.getElementById('flow-template-gallery-grid');
   const pillsBar = document.getElementById('flow-template-category-pills');
+  const searchWrap = document.getElementById('tpl-gallery-search-wrap');
+  const searchInput = document.getElementById('tpl-gallery-search-input');
+  const clearBtn = document.getElementById('tpl-gallery-search-clear');
   if (!grid) return;
 
   const prodKey = studio.activeProduct || 'mate';
@@ -2356,15 +3214,29 @@ function renderTemplateCategoryGallery(catId) {
     return;
   }
 
+  if (!preserveSearch) {
+    _gallerySearchQuery = '';
+    if (searchInput) searchInput.value = '';
+    if (clearBtn) clearBtn.style.display = 'none';
+  }
+
   studio.selectedTemplateCategory = activeCat.id;
 
   const ctxLabel = document.getElementById('tpl-gallery-context-label');
   const headingEl = document.getElementById('tpl-gallery-heading');
   const descEl = document.getElementById('tpl-gallery-desc');
   if (ctxLabel) ctxLabel.textContent = `${prodName} • ${activeCat.name}`;
-  if (headingEl) headingEl.textContent = `${activeCat.name}`;
+  if (headingEl) headingEl.textContent = `${activeCat.name} (${activeCat.count})`;
   if (descEl) {
-    descEl.textContent = `Elegí una plantilla para tu ${prodName.toLowerCase()}. Al hacer clic se abrirá en el estudio de personalización para que puedas cambiar textos, tipografías, tamaños o sumar tus propios diseños.`;
+    descEl.textContent = `Elegí una plantilla para tu ${prodName.toLowerCase()}. Tocá la tarjeta para editarla en el estudio o la lupa para ampliarla.`;
+  }
+
+  // Mostrar filtro interno en categorías numerosas (> 6 plantillas)
+  if (searchWrap) {
+    searchWrap.style.display = activeCat.count > 6 ? 'flex' : 'none';
+    if (searchInput) {
+      searchInput.placeholder = `Filtrar en ${activeCat.name} (ej: Belgrano, Talleres, Tini...)`;
+    }
   }
 
   if (pillsBar) {
@@ -2377,36 +3249,40 @@ function renderTemplateCategoryGallery(catId) {
         <small>${cat.count}</small>
       </button>
     `).join('');
+
+    // Centrar suavemente la pill activa en mobile
+    const activePill = pillsBar.querySelector('.flow-cat-filter-pill.active');
+    if (activePill && typeof activePill.scrollIntoView === 'function') {
+      requestAnimationFrame(() => {
+        try {
+          activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        } catch (e) {}
+      });
+    }
   }
 
-  grid.innerHTML = activeCat.templates.map(tpl => {
-    const textCount = (tpl.items || []).filter(i => i.type === 'text').length;
-    const iconCount = (tpl.items || []).filter(i => i.type === 'icon' || i.type === 'image').length;
-    const hintText = tpl.itemsCountHint || (
-      textCount || iconCount
-        ? `${textCount > 0 ? `${textCount} ${textCount === 1 ? 'texto' : 'textos'}` : ''}${textCount > 0 && iconCount > 0 ? ' • ' : ''}${iconCount > 0 ? `${iconCount} ${iconCount === 1 ? 'grabado' : 'grabados'}` : ''}`
-        : '100% Editable'
-    );
+  const q = normalizeSearchStr(_gallerySearchQuery);
+  const filteredTemplates = q
+    ? activeCat.templates.filter(tpl =>
+        normalizeSearchStr(`${tpl.name} ${tpl.subtitle || ''} ${tpl.is360 ? '360' : ''}`).includes(q)
+      )
+    : activeCat.templates;
 
-    return `
-      <article class="template-gallery-card" onclick="selectTemplateAndOpenEditor('${prodKey}', '${tpl.id}')">
-        <div class="tpl-gallery-preview">
-          ${renderTemplateMiniPreviewSvg(tpl, prodKey)}
-          <span class="tpl-gallery-editable-pill"><i class="fas fa-sliders"></i> 100% Editable</span>
-        </div>
-        <div class="tpl-gallery-body">
-          <h3 class="tpl-gallery-title">${escapeHtml(tpl.name)}</h3>
-          <p class="tpl-gallery-sub">${escapeHtml(tpl.subtitle || 'Plantilla prediseñada')}</p>
-          <div class="tpl-gallery-meta">
-            <span><i class="fas fa-pen"></i> ${hintText}</span>
-          </div>
-          <button type="button" class="tpl-gallery-use-btn" onclick="event.stopPropagation(); selectTemplateAndOpenEditor('${prodKey}', '${tpl.id}')">
-            Usar y editar plantilla <i class="fas fa-arrow-right"></i>
-          </button>
-        </div>
-      </article>
+  if (filteredTemplates.length === 0) {
+    grid.innerHTML = `
+      <div class="flow-empty-state">
+        <i class="fas fa-filter"></i>
+        <h3>Sin coincidencias en ${escapeHtml(activeCat.name)}</h3>
+        <p>No hay plantillas que coincidan con "${escapeHtml(_gallerySearchQuery)}".</p>
+        <button type="button" class="btn btn-primary" onclick="clearTemplateGallerySearch()">
+          Mostrar todas (${activeCat.count})
+        </button>
+      </div>
     `;
-  }).join('');
+    return;
+  }
+
+  grid.innerHTML = filteredTemplates.map(tpl => renderTemplateGalleryCardHtml(tpl, prodKey, false)).join('');
 }
 
 function updateEditorContextBar() {
@@ -2648,16 +3524,6 @@ window.goToStudioFlowStep = goToStudioFlowStep;
 window.goBackFromEditor = goBackFromEditor;
 window.applyProductTemplate = applyProductTemplate;
 window.scrollRibbonTemplates = scrollRibbonTemplates;
-
-// Compatibilidad con llamadas legacy
-function applyVirolaGuardaPampaTemplate() { applyProductTemplate('mate', 'tpl_guarda_pampa'); }
-function applyVirolaCampeonesTemplate() { applyProductTemplate('mate', 'tpl_campeones_mundo'); }
-function applyCajaMatesRioTemplate() { applyProductTemplate('caja', 'tpl_caja_mates_rio'); }
-function applyCajaDedicatoriaTemplate() { applyProductTemplate('caja', 'tpl_caja_dedicatoria'); }
-function applyTermoFranjaTemplate() { applyProductTemplate('termo', 'tpl_termo_franja'); }
-function applyTermoEscudoTemplate() { applyProductTemplate('termo', 'tpl_termo_escudo'); }
-function applyTermoAfaTemplate() { applyProductTemplate('termo', 'tpl_termo_afa'); }
-function applyCajaAniversarioTemplate() { applyProductTemplate('caja', 'tpl_caja_aniversario'); }
 
 // ==========================================================================
 // SISTEMA DE PLANTILLAS PREDISEÑADAS COMPLETAS Y 100% EDITABLES
@@ -3627,6 +4493,7 @@ function renderVirolaCanvas() {
 
   // RENDER SEGÚN PRODUCTO: MATE, TERMO O CAJA
   if (studio.activeProduct === 'mate') {
+    const hasFullVirolaTpl = studio.items.some(i => i.isFullVirolaTemplate);
     // VIROLA CIRCULAR DE ALPACA MACIZA (MATE - 100% BITONO B&W)
     svg.innerHTML = `
       <defs>
@@ -3673,15 +4540,18 @@ function renderVirolaCanvas() {
       <!-- Fondo completamente blanco sin sombras ni gradientes -->
       <rect width="500" height="500" fill="#ffffff" />
 
-      <!-- Corona de la Virola: Círculo grande negro exterior y círculo chiquito negro interior sobre fondo blanco puro -->
-      <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#ffffff" stroke="#000000" stroke-width="2.5" pointer-events="none" />
-      <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#ffffff" stroke="#000000" stroke-width="2.5" pointer-events="none" />
+      <!-- Corona de la Virola: si hay plantilla completa de anillo, dejamos que se vea limpia sin doble borde interno -->
+      ${hasFullVirolaTpl
+        ? `<circle cx="${cx}" cy="${cy}" r="${rOuter + 4}" fill="#ffffff" stroke="rgba(0,0,0,0.08)" stroke-width="1.2" pointer-events="none" />`
+        : `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#ffffff" stroke="#000000" stroke-width="2.5" pointer-events="none" />
+           <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#ffffff" stroke="#000000" stroke-width="2.5" pointer-events="none" />`
+      }
 
       <!-- Ranuras concéntricas opcionales -->
       ${circularLinesHtml}
 
-      <!-- Grabados Láser recortados exactamente en los bordes de la virola (como en cajas y termos) -->
-      <g class="virola-engravings-container" clip-path="url(#metal-ring-clip)">
+      <!-- Grabados Láser (las plantillas completas de virola se muestran sin recorte interno para preservar detalles finos) -->
+      <g class="virola-engravings-container" ${hasFullVirolaTpl ? '' : 'clip-path="url(#metal-ring-clip)"'}>
         <g class="virola-icons-layer">${iconsHtml}</g>
         <g class="virola-texts-layer">${textsHtml}</g>
       </g>
@@ -6699,10 +7569,10 @@ function escapeHtml(str) {
       const halfW = itemW / 2;
       const halfH = itemH / 2;
 
-      const isFootballShield = item.category === 'deportes' || /boca|river|racing|independiente|velez|sanlorenzo|talleres|belgrano|afa|estrellas/i.test(item.id || item.graphicId || '');
+      const isFootballShield = !item.isTemplateArtwork && (item.category === 'deportes' || /boca|river|racing|independiente|velez|sanlorenzo|talleres|belgrano|afa|estrellas/i.test(item.id || item.graphicId || ''));
       const filterStyle = isFootballShield
         ? 'none'
-        : 'grayscale(100%) invert(1) contrast(115%)';
+        : 'grayscale(100%) invert(1) contrast(125%)';
 
       const contentHtml = `<image href="${item.file}" x="${-halfW}" y="${-halfH}" width="${itemW}" height="${itemH}" preserveAspectRatio="xMidYMid meet" style="filter: ${filterStyle};" />`;
 

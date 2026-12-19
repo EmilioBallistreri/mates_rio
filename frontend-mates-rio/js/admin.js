@@ -4614,92 +4614,107 @@ const BUILTIN_CUSTOMIZER_ICONS = [
 ];
 
 const ADMIN_TEMPLATE_CATEGORY_LABELS = {
-  deportes: 'Fútbol & Deportes',
-  criollos: 'Criollos & Tradición',
-  religion: 'Religión & Fe',
-  regalos: 'Regalos & Dedicatorias',
-  fauna: 'Fauna & Naturaleza',
-  corporativo: 'Empresas & Institucional'
+  futbol_cordoba: 'Fútbol de Córdoba',
+  futbol_argentino: 'Fútbol Argentino & Selección',
+  pop_urbano: 'Pop & Música Urbana',
+  rock_cuarteto: 'Rock Nacional & Cuarteto',
+  regalos: 'Regalos & Fechas Especiales',
+  signos: 'Signos & Astrología',
+  personajes: 'Anime & Personajes',
+  criollos: 'Argentina & Tradición',
+  naturaleza: 'Naturaleza & Mascotas',
+  religion: 'Religión & Fe'
 };
 
 const BUILTIN_CUSTOMIZER_TEMPLATES = [
-  {
-    id: 'tpl_papa_leon_xiv',
-    product: 'mate',
-    name: 'Papa León XIV',
-    subtitle: 'Virola con Arcos & Cruz',
-    file: 'assets/images/designs/papa_leon/thumb_papa_leon.png',
-    items: [
-      { type: 'text', text: 'PAPA LEÓN XIV', font: 'Cinzel', fontSize: 20, location: 'top', angle: 90, scale: 1.0 },
-      { type: 'icon', graphicId: 'cruz', name: 'Cruz Criolla', file: 'assets/images/designs/cruz.svg', angle: 270, scale: 1.1 }
-    ]
-  },
-  {
-    id: 'tpl_guarda_pampa',
-    product: 'mate',
-    name: 'Guarda Pampa Tradicional',
-    subtitle: 'Guarda Criolla Perimetral',
-    file: 'assets/images/designs/soldemayo.svg',
-    items: [
-      { type: 'text', text: 'TRADICIÓN & COSTUMBRES', font: 'Cinzel', fontSize: 19, location: 'top', angle: 90, scale: 1.0 },
-      { type: 'icon', graphicId: 'soldemayo', name: 'Sol Criollo', file: 'assets/images/designs/soldemayo.svg', angle: 270, scale: 1.05 }
-    ]
-  },
-  {
-    id: 'tpl_campeones_mundo',
-    product: 'mate',
-    name: '3 Estrellas AFA',
-    subtitle: 'Campeones del Mundo',
-    file: 'assets/images/designs/afa.svg',
-    items: [
-      { type: 'text', text: 'CAMPEONES DEL MUNDO', font: 'Cinzel', fontSize: 19, location: 'top', angle: 90, scale: 1.0 },
-      { type: 'icon', graphicId: 'afa', name: 'Escudo AFA 3 Estrellas', file: 'assets/images/designs/afa.svg', angle: 270, scale: 1.15 }
-    ]
-  },
-  {
-    id: 'tpl_caja_mates_rio',
-    product: 'caja',
-    name: 'Tapa Mates Río',
-    subtitle: 'Plantilla de Caja Vertical',
-    file: 'assets/images/designs/guardapampa.svg',
-    items: [
-      { type: 'text', text: 'MATES RÍO', font: 'Cinzel', fontSize: 26, location: 'top', y: 150, scale: 1.0 },
-      { type: 'text', text: 'TRADICIÓN ARGENTINA', font: 'Montserrat', fontSize: 14, location: 'bottom', y: 190, scale: 1.0 }
-    ]
-  },
-  {
-    id: 'tpl_caja_dedicatoria',
-    product: 'caja',
-    name: 'Dedicatoria & Escudo',
-    subtitle: 'Grabado Láser en Madera',
-    file: 'assets/images/designs/soldemayo.svg',
-    items: [
-      { type: 'text', text: 'CON AFECTO Y GRATITUD', font: 'Playfair Display', fontSize: 22, location: 'top', y: 140, scale: 1.0 },
-      { type: 'icon', graphicId: 'soldemayo', name: 'Sol de Mayo', file: 'assets/images/designs/soldemayo.svg', y: 240, scale: 1.2 }
-    ]
-  },
-  {
-    id: 'tpl_termo_franja',
-    product: 'termo',
-    name: 'Franja Gaucha 360°',
-    subtitle: 'Plantilla de Termo 1L',
-    file: 'assets/images/designs/guardapampa.svg',
-    items: [
-      { type: 'text', text: 'MATES RÍO OFICIAL', font: 'Cinzel', fontSize: 22, location: 'top', y: 160, scale: 1.0 },
-      { type: 'icon', graphicId: 'guardapampa', name: 'Guarda Pampa', file: 'assets/images/designs/guardapampa.svg', y: 260, scale: 1.3 }
-    ]
-  },
-  {
-    id: 'tpl_termo_escudo',
-    product: 'termo',
-    name: 'Escudo Nacional Argentino',
-    subtitle: 'Grabado sobre Acero Inox',
-    file: 'assets/images/designs/soldemayo.svg',
-    items: [
-      { type: 'icon', graphicId: 'soldemayo', name: 'Sol Criollo', file: 'assets/images/designs/soldemayo.svg', y: 220, scale: 1.4 },
-      { type: 'text', text: 'REPÚBLICA ARGENTINA', font: 'Cinzel', fontSize: 18, location: 'bottom', y: 310, scale: 1.0 }
-    ]
-  }
+  // --- MATES (49: 48 finales + Papa León XIV) ---
+  { id: 'tpl_mate_belgrano_gigante', product: 'mate', category: 'futbol_cordoba', name: 'Belgrano — El Gigante de Alberdi', subtitle: 'Escudo, estadio y la única hinchada de Córdoba', file: 'assets/images/templates/mate/mate_belgrano_gigante.png', items: [] },
+  { id: 'tpl_mate_belgrano_apertura_2026', product: 'mate', category: 'futbol_cordoba', name: 'Belgrano — Campeón Apertura 2026', subtitle: 'Escudo CAB, 1905, figuras y campeonato 2026', file: 'assets/images/templates/mate/mate_belgrano_apertura_2026.png', items: [] },
+  { id: 'tpl_mate_belgrano_popular_2026', product: 'mate', category: 'futbol_cordoba', name: 'Belgrano — El Más Popular 2026', subtitle: 'Collage pirata con estadio, copa y calavera', file: 'assets/images/templates/mate/mate_belgrano_popular_2026.png', items: [] },
+  { id: 'tpl_mate_belgrano_piratas_alberdi', product: 'mate', category: 'futbol_cordoba', name: 'Belgrano — Los Piratas de Alberdi', subtitle: 'Campeón Apertura 2026, 1905 y jugadores', file: 'assets/images/templates/mate/mate_belgrano_piratas_alberdi.png', items: [] },
+  { id: 'tpl_mate_belgrano_dia_padre', product: 'mate', category: 'futbol_cordoba', name: 'Belgrano — Feliz Día Papá', subtitle: 'Dedicatoria para papá pirata + estadio y escudos', file: 'assets/images/templates/mate/mate_belgrano_dia_padre.png', items: [] },
+  { id: 'tpl_mate_belgrano_campeon_copas', product: 'mate', category: 'futbol_cordoba', name: 'Belgrano — Campeón 24/05/2026 (Copas)', subtitle: 'Calavera, estadio, escudo y festejos con la copa', file: 'assets/images/templates/mate/mate_belgrano_campeon_copas.png', items: [] },
+  { id: 'tpl_mate_belgrano_campeon_idolos', product: 'mate', category: 'futbol_cordoba', name: 'Belgrano — Campeón 24/05/2026 (Ídolos)', subtitle: 'Letra B, estadio, escudo CAB y figuras piratas', file: 'assets/images/templates/mate/mate_belgrano_campeon_idolos.png', items: [] },
+  { id: 'tpl_mate_belgrano_mi_vida', product: 'mate', category: 'futbol_cordoba', name: 'Belgrano — La Vida me Hizo de Belgrano', subtitle: 'Frase icónica, ancla pirata y escudo CAB', file: 'assets/images/templates/mate/mate_belgrano_mi_vida.png', items: [] },
+  { id: 'tpl_mate_belgrano_1905_clasico', product: 'mate', category: 'futbol_cordoba', name: 'Belgrano — CAB 1905 Clásico', subtitle: 'Minimalista con escudo, calavera y 1905', file: 'assets/images/templates/mate/mate_belgrano_1905_clasico.png', items: [] },
+  { id: 'tpl_mate_talleres_1913_collage', product: 'mate', category: 'futbol_cordoba', name: 'Talleres — Collage 1913 & 1999', subtitle: 'Escudos, historia, estrellas y estadio', file: 'assets/images/templates/mate/mate_talleres_1913_collage.png', items: [] },
+  { id: 'tpl_mate_talleres_historia_1913', product: 'mate', category: 'futbol_cordoba', name: 'Talleres — Grande por su Historia 1913', subtitle: 'Diseño sobrio con frase, escudo y año 1913', file: 'assets/images/templates/mate/mate_talleres_historia_1913.png', items: [] },
+  { id: 'tpl_mate_talleres_matador', product: 'mate', category: 'futbol_cordoba', name: 'Talleres — Club Atlético Matador', subtitle: 'Copa 1999, escudos, figuras y título Matador', file: 'assets/images/templates/mate/mate_talleres_matador.png', items: [] },
+  { id: 'tpl_mate_talleres_idolos', product: 'mate', category: 'futbol_cordoba', name: 'Talleres — Ídolos Albiazules', subtitle: 'Collage con ídolos, escudo CAT y estadio', file: 'assets/images/templates/mate/mate_talleres_idolos.png', items: [] },
+  { id: 'tpl_mate_instituto_gloria', product: 'mate', category: 'futbol_cordoba', name: 'Instituto ACC — La Gloria 1918', subtitle: 'El único club de la ciudad, Monumental y escudos', file: 'assets/images/templates/mate/mate_instituto_gloria.png', items: [] },
+  { id: 'tpl_mate_instituto_albirrojo', product: 'mate', category: 'futbol_cordoba', name: 'Instituto ACC — Albirrojo 1918', subtitle: 'Ascenso 19/11/22, estadio y frase albirroja', file: 'assets/images/templates/mate/mate_instituto_albirrojo.png', items: [] },
+  { id: 'tpl_mate_instituto_minimal', product: 'mate', category: 'futbol_cordoba', name: 'Instituto ACC — Clásico Minimalista', subtitle: 'Diseño sobrio con siglas IACC, 1918 y escudo', file: 'assets/images/templates/mate/mate_instituto_minimal.png', items: [] },
+  { id: 'tpl_mate_seleccion_argentina', product: 'mate', category: 'futbol_argentino', name: 'Selección Argentina — Campeones 18-12-22', subtitle: 'Messi, D10S, 3 estrellas, copas y fecha histórica', file: 'assets/images/templates/mate/mate_seleccion_argentina.png', items: [] },
+  { id: 'tpl_mate_boca_mitad_mas_uno', product: 'mate', category: 'futbol_argentino', name: 'Boca Juniors — La Mitad Más Uno', subtitle: 'Collage con ídolos, escudo CABJ y copas', file: 'assets/images/templates/mate/mate_boca_mitad_mas_uno.png', items: [] },
+  { id: 'tpl_mate_boca_escudos', product: 'mate', category: 'futbol_argentino', name: 'Boca Juniors — Escudos Históricos', subtitle: 'Evolución de escudos de Boca (personalizable)', file: 'assets/images/templates/mate/mate_boca_escudos.png', items: [] },
+  { id: 'tpl_mate_river_plate', product: 'mate', category: 'futbol_argentino', name: 'River Plate — CARP 9/12/18', subtitle: 'El Monumental, Libertadores, escudos e ídolos', file: 'assets/images/templates/mate/mate_river_plate.png', items: [] },
+  { id: 'tpl_mate_independiente', product: 'mate', category: 'futbol_argentino', name: 'Independiente — Rey de Copas', subtitle: 'Escudo CAI, 7 Libertadores y títulos', file: 'assets/images/templates/mate/mate_independiente.png', items: [] },
+  { id: 'tpl_mate_racing_academia', product: 'mate', category: 'futbol_argentino', name: 'Racing Club — La Academia', subtitle: 'El Cilindro de Avellaneda y escudos históricos', file: 'assets/images/templates/mate/mate_racing_academia.png', items: [] },
+  { id: 'tpl_mate_san_lorenzo', product: 'mate', category: 'futbol_argentino', name: 'San Lorenzo — Los Cuervos 1908', subtitle: 'Escudos de Boedo, campeones de América y detalles', file: 'assets/images/templates/mate/mate_san_lorenzo.png', items: [] },
+  { id: 'tpl_mate_estudiantes_lp', product: 'mate', category: 'futbol_argentino', name: 'Estudiantes de La Plata — El Pincha', subtitle: 'Zubeldía, Verón, Estadio UNO y mística pincha', file: 'assets/images/templates/mate/mate_estudiantes_lp.png', items: [] },
+  { id: 'tpl_mate_velez_sarsfield', product: 'mate', category: 'futbol_argentino', name: 'Vélez Sarsfield — El Fortín', subtitle: 'Escudos clásicos del Club Atlético Vélez Sarsfield', file: 'assets/images/templates/mate/mate_velez_sarsfield.png', items: [] },
+  { id: 'tpl_mate_tini_collage', product: 'mate', category: 'pop_urbano', name: 'Tini — Collage & Retratos', subtitle: 'Futttura, retratos e íconos de Tini', file: 'assets/images/templates/mate/mate_tini_collage.png', items: [] },
+  { id: 'tpl_mate_tini_futttura', product: 'mate', category: 'pop_urbano', name: 'Tini — Futttura & Canciones', subtitle: 'Frases, mariposas, 22 y símbolos de Futttura', file: 'assets/images/templates/mate/mate_tini_futttura.png', items: [] },
+  { id: 'tpl_mate_taylor_swift', product: 'mate', category: 'pop_urbano', name: 'Taylor Swift — 1989 & Red', subtitle: 'Retrato, Shake It Off, 13 y eras icónicas', file: 'assets/images/templates/mate/mate_taylor_swift.png', items: [] },
+  { id: 'tpl_mate_lali', product: 'mate', category: 'pop_urbano', name: 'Lali — Disciplina & Soy', subtitle: 'Símbolos, frases y estética pop de Lali', file: 'assets/images/templates/mate/mate_lali.png', items: [] },
+  { id: 'tpl_mate_maria_becerra', product: 'mate', category: 'pop_urbano', name: 'María Becerra — La Nena de Argentina', subtitle: 'Retratos, frases y firmas de María Becerra', file: 'assets/images/templates/mate/mate_maria_becerra.png', items: [] },
+  { id: 'tpl_mate_karol_g_bichota', product: 'mate', category: 'pop_urbano', name: 'Karol G — La Bichota TQG', subtitle: 'Retratos, flores, corazón y siglas KG', file: 'assets/images/templates/mate/mate_karol_g_bichota.png', items: [] },
+  { id: 'tpl_mate_duki', product: 'mate', category: 'pop_urbano', name: 'Duki — Modo Diablo & 24/7', subtitle: 'Ameri, Rockstar, 5202 y tatuajes icónicos', file: 'assets/images/templates/mate/mate_duki.png', items: [] },
+  { id: 'tpl_mate_trueno', product: 'mate', category: 'pop_urbano', name: 'Trueno — Real Gangsta Love', subtitle: 'Retratos, Feel Me y estética urbana', file: 'assets/images/templates/mate/mate_trueno.png', items: [] },
+  { id: 'tpl_mate_morat', product: 'mate', category: 'pop_urbano', name: 'Morat — Banda & Símbolos', subtitle: 'Integrantes, guitarra, letras y logo Morat', file: 'assets/images/templates/mate/mate_morat.png', items: [] },
+  { id: 'tpl_mate_louis_tomlinson', product: 'mate', category: 'pop_urbano', name: 'Louis Tomlinson — LT1 & FITF', subtitle: 'Retratos, 28, Doncaster y Two of Us', file: 'assets/images/templates/mate/mate_louis_tomlinson.png', items: [] },
+  { id: 'tpl_mate_airbag_collage', product: 'mate', category: 'rock_cuarteto', name: 'Airbag — The Sardellis Collage', subtitle: 'Collage completo con guitarras, títulos y letras', file: 'assets/images/templates/mate/mate_airbag_collage.png', items: [] },
+  { id: 'tpl_mate_airbag_frases', product: 'mate', category: 'rock_cuarteto', name: 'Airbag — Frases & Guitarras', subtitle: 'Retratos, guitarras eléctricas y frases', file: 'assets/images/templates/mate/mate_airbag_frases.png', items: [] },
+  { id: 'tpl_mate_airbag_callejeros', product: 'mate', category: 'rock_cuarteto', name: 'Airbag x Callejeros', subtitle: 'Fusión rockera con Airbag y CJS', file: 'assets/images/templates/mate/mate_airbag_callejeros.png', items: [] },
+  { id: 'tpl_mate_calamaro', product: 'mate', category: 'rock_cuarteto', name: 'Andrés Calamaro — Rock & Letras', subtitle: 'Retratos y frases inolvidables de El Salmón', file: 'assets/images/templates/mate/mate_calamaro.png', items: [] },
+  { id: 'tpl_mate_indio_solari', product: 'mate', category: 'rock_cuarteto', name: 'Indio Solari — Los Redondos', subtitle: 'Retrato del Indio y frases ricoteras', file: 'assets/images/templates/mate/mate_indio_solari.png', items: [] },
+  { id: 'tpl_mate_tan_bionica', product: 'mate', category: 'rock_cuarteto', name: 'Tan Biónica — La Melodía de Dios', subtitle: 'Chano, Ciudad Mágica y símbolos de la banda', file: 'assets/images/templates/mate/mate_tan_bionica.png', items: [] },
+  { id: 'tpl_mate_ulises_bueno', product: 'mate', category: 'rock_cuarteto', name: 'Ulises Bueno — Puro Cuarteto', subtitle: 'Retratos, firma y escudo cuartetero cordobés', file: 'assets/images/templates/mate/mate_ulises_bueno.png', items: [] },
+  { id: 'tpl_mate_signo_aries_luna', product: 'mate', category: 'signos', name: 'Aries & Fases Lunares', subtitle: 'Signo de Aries, ciclos de la luna, sol y estrellas', file: 'assets/images/templates/mate/mate_signo_aries_luna.png', items: [] },
+  { id: 'tpl_mate_signo_capricornio', product: 'mate', category: 'signos', name: 'Signo Capricornio', subtitle: 'Constelación, Saturno y rasgos de Capricornio', file: 'assets/images/templates/mate/mate_signo_capricornio.png', items: [] },
+  { id: 'tpl_mate_signo_escorpio', product: 'mate', category: 'signos', name: 'Signo Escorpio', subtitle: 'Constelación, elemento agua, Plutón y escorpión', file: 'assets/images/templates/mate/mate_signo_escorpio.png', items: [] },
+  { id: 'tpl_mate_dragon_ball', product: 'mate', category: 'personajes', name: 'Dragon Ball — Shenlong & Gokú', subtitle: 'Dragón Shenlong, esferas del dragón, Gokú y Freezer', file: 'assets/images/templates/mate/mate_dragon_ball.png', items: [] },
+  { id: 'tpl_mate_argentina_malvinas', product: 'mate', category: 'criollos', name: 'Argentina — Mi Tierra Querida', subtitle: 'Islas Malvinas 2 de Abril 1982, Sol de Mayo y laureles', file: 'assets/images/templates/mate/mate_argentina_malvinas.png', items: [] },
+  { id: 'tpl_mate_hojitas_salchicha', product: 'mate', category: 'naturaleza', name: 'Hojitas Botánicas & Perro Salchicha', subtitle: 'Corona de ramas delicadas con perrito salchicha', file: 'assets/images/templates/mate/mate_hojitas_salchicha.png', items: [] },
+  { id: 'tpl_papa_leon_xiv', product: 'mate', category: 'religion', name: 'Papa León XIV', subtitle: 'Virola con arcos, cruz y símbolos 100% editables', file: 'assets/images/designs/papa_leon/thumb_papa_leon.png', items: [] },
+
+  // --- TERMOS (11) ---
+  { id: 'tpl_termo_belgrano_campeones', product: 'termo', category: 'futbol_cordoba', name: 'Belgrano — Campeones 2026', subtitle: 'Escudo CAB, calavera pirata y festejos (Vertical)', file: 'assets/images/templates/termo/termo_belgrano_campeones.png', items: [] },
+  { id: 'tpl_termo_belgrano_1905', product: 'termo', category: 'futbol_cordoba', name: 'Belgrano — Pirata 1905', subtitle: 'Ídolo, calavera, escudo CAB y año 1905 (Vertical)', file: 'assets/images/templates/termo/termo_belgrano_1905.png', items: [] },
+  { id: 'tpl_termo_talleres_cuna', product: 'termo', category: 'futbol_cordoba', name: 'Talleres — Desde la Cuna 1913', subtitle: 'Frase vertical, escudos, copa y figura (Vertical)', file: 'assets/images/templates/termo/termo_talleres_cuna.png', items: [] },
+  { id: 'tpl_termo_talleres_1913', product: 'termo', category: 'futbol_cordoba', name: 'Talleres — Escudos 1913 Clásico', subtitle: 'Escudos históricos albiazules y La Boutique (Vertical)', file: 'assets/images/templates/termo/termo_talleres_1913.png', items: [] },
+  { id: 'tpl_termo_instituto_acc', product: 'termo', category: 'futbol_cordoba', name: 'Instituto ACC — Escudos Históricos', subtitle: 'Cuatro escudos históricos de La Gloria (Vertical)', file: 'assets/images/templates/termo/termo_instituto_acc.png', items: [] },
+  { id: 'tpl_termo_360_argentina', product: 'termo', category: 'futbol_argentino', name: 'Selección Argentina — Grabado 360°', subtitle: 'Envolvente completo: Messi, Diego, 3 estrellas y copas', file: 'assets/images/templates/termo/termo_360_argentina.png', items: [] },
+  { id: 'tpl_termo_argentina', product: 'termo', category: 'futbol_argentino', name: 'Selección Argentina — Vertical', subtitle: 'Messi con la Copa, escudo AFA y D10S (Vertical)', file: 'assets/images/templates/termo/termo_argentina.png', items: [] },
+  { id: 'tpl_termo_360_river', product: 'termo', category: 'futbol_argentino', name: 'River Plate — Grabado 360°', subtitle: 'Envolvente completo: El Monumental, 9/12/18 y copas', file: 'assets/images/templates/termo/termo_360_river.png', items: [] },
+  { id: 'tpl_termo_river_vertical', product: 'termo', category: 'futbol_argentino', name: 'River Plate — CARP 9/12/18', subtitle: 'Escudos, Gallardo, Libertadores y festejos (Vertical)', file: 'assets/images/templates/termo/termo_river_vertical.png', items: [] },
+  { id: 'tpl_termo_taylor_swift', product: 'termo', category: 'pop_urbano', name: 'Taylor Swift — 1989 & Shake It Off', subtitle: 'Retrato, lentes, corazón y bola disco (Vertical)', file: 'assets/images/templates/termo/termo_taylor_swift.png', items: [] },
+  { id: 'tpl_termo_tini_futttura', product: 'termo', category: 'pop_urbano', name: 'Tini — Futttura Collage', subtitle: 'Frases, símbolos y éxitos de Futttura (Vertical)', file: 'assets/images/templates/termo/termo_tini_futttura.png', items: [] },
+
+  // --- CAJAS (23) ---
+  { id: 'tpl_caja_seleccion_gloria', product: 'caja', category: 'futbol_argentino', name: 'Selección — Coronados de Gloria', subtitle: 'Messi, Diego, Copa del Mundo y equipo campeón', file: 'assets/images/templates/caja/caja_seleccion_gloria.png', items: [] },
+  { id: 'tpl_caja_messi_campeon', product: 'caja', category: 'futbol_argentino', name: 'Lionel Messi — Argentina Campeón', subtitle: 'Messi besando la Copa, firma y 3 estrellas', file: 'assets/images/templates/caja/caja_messi_campeon.png', items: [] },
+  { id: 'tpl_caja_mates_eternos_afa', product: 'caja', category: 'futbol_argentino', name: 'Que tus Mates sean Eternos — AFA', subtitle: 'Frase matera con escudo AFA, 3 estrellas y trofeos', file: 'assets/images/templates/caja/caja_mates_eternos_afa.png', items: [] },
+  { id: 'tpl_caja_boca_mitad_mas_uno', product: 'caja', category: 'futbol_argentino', name: 'Boca Juniors — La Mitad Más Uno', subtitle: 'Escudo CABJ e ídolos históricos xeneizes', file: 'assets/images/templates/caja/caja_boca_mitad_mas_uno.png', items: [] },
+  { id: 'tpl_caja_boca_escudo_idolo', product: 'caja', category: 'futbol_argentino', name: 'Boca Juniors — Escudo & Festejo', subtitle: 'Diseño limpio con escudo CABJ y festejo clásico', file: 'assets/images/templates/caja/caja_boca_escudo_idolo.png', items: [] },
+  { id: 'tpl_caja_river_monumental', product: 'caja', category: 'futbol_argentino', name: 'River Plate — El Monumental & Copas', subtitle: 'Estadio Monumental, Copa Libertadores e ídolos', file: 'assets/images/templates/caja/caja_river_monumental.png', items: [] },
+  { id: 'tpl_caja_mama_mejor_mundo', product: 'caja', category: 'regalos', name: 'Día de la Madre — La Mejor Mamá del Mundo', subtitle: 'Tipografía clásica elegante con flores silvestres', file: 'assets/images/templates/caja/caja_mama_mejor_mundo.png', items: [] },
+  { id: 'tpl_caja_mama_eres_mi_todo', product: 'caja', category: 'regalos', name: 'Día de la Madre — Eres Mi Todo', subtitle: 'Corona, lettering moderno y corazones', file: 'assets/images/templates/caja/caja_mama_eres_mi_todo.png', items: [] },
+  { id: 'tpl_caja_mama_te_amo_floral', product: 'caja', category: 'regalos', name: 'Día de la Madre — Te Amo Mamá Floral', subtitle: 'Ilustración floral con mariposas, corazones y regalo', file: 'assets/images/templates/caja/caja_mama_te_amo_floral.png', items: [] },
+  { id: 'tpl_caja_mama_fuerte_emprendedora', product: 'caja', category: 'regalos', name: 'Día de la Madre — Mamá Fuerte y Emprendedora', subtitle: 'Diseño ilustrado con flores, corona y mariposas', file: 'assets/images/templates/caja/caja_mama_fuerte_emprendedora.png', items: [] },
+  { id: 'tpl_caja_dia_del_padre', product: 'caja', category: 'regalos', name: 'Día del Padre — La Vida es Mejor con un Papá como Vos', subtitle: 'Dedicatoria Feliz Día Papá con lettering y estrellas', file: 'assets/images/templates/caja/caja_dia_del_padre.png', items: [] },
+  { id: 'tpl_caja_regalo_incondicional', product: 'caja', category: 'regalos', name: 'Regalo Especial — Gracias por Ser Incondicional', subtitle: 'Dedicatoria emotiva ideal para mamá, papá o seres queridos', file: 'assets/images/templates/caja/caja_regalo_incondicional.png', items: [] },
+  { id: 'tpl_caja_belgrano_pirata', product: 'caja', category: 'futbol_cordoba', name: 'Belgrano — El Pirata Cordobés 1905', subtitle: 'Marco ornamental, calavera pirata, barco y escudo CAB', file: 'assets/images/templates/caja/caja_belgrano_pirata.png', items: [] },
+  { id: 'tpl_caja_belgrano_campeon', product: 'caja', category: 'futbol_cordoba', name: 'Belgrano — Campeón Apertura 2026', subtitle: 'Collage de festejos, estrella y escudo CAB', file: 'assets/images/templates/caja/caja_belgrano_campeon.png', items: [] },
+  { id: 'tpl_caja_belgrano_mona', product: 'caja', category: 'futbol_cordoba', name: 'Belgrano & La Mona Jiménez', subtitle: 'Escudo CAB, La Mona y "¿Quién se ha tomado todo el vino?"', file: 'assets/images/templates/caja/caja_belgrano_mona.png', items: [] },
+  { id: 'tpl_caja_instituto_acc', product: 'caja', category: 'futbol_cordoba', name: 'Instituto ACC — Monumental 1918', subtitle: 'Estadio de Alta Córdoba, escudos y 1918', file: 'assets/images/templates/caja/caja_instituto_acc.png', items: [] },
+  { id: 'tpl_caja_milo_j', product: 'caja', category: 'pop_urbano', name: 'Milo J — Morocho Color Lodo', subtitle: 'Desde Morón, retrato e inscripción de Milo J', file: 'assets/images/templates/caja/caja_milo_j.png', items: [] },
+  { id: 'tpl_caja_tini_futttura', product: 'caja', category: 'pop_urbano', name: 'Tini — Futttura & Letras', subtitle: 'Letras de canciones, firma y símbolos de Tini', file: 'assets/images/templates/caja/caja_tini_futttura.png', items: [] },
+  { id: 'tpl_caja_tini_retrato', product: 'caja', category: 'pop_urbano', name: 'Tini — Retrato Artístico', subtitle: 'Retrato de alto contraste con tipografía TINI', file: 'assets/images/templates/caja/caja_tini_retrato.png', items: [] },
+  { id: 'tpl_caja_diarios_apotecaria', product: 'caja', category: 'personajes', name: 'Diarios de una Apotecaria', subtitle: 'Ilustración estilo manga de Maomao y Jinshi', file: 'assets/images/templates/caja/caja_diarios_apotecaria.png', items: [] },
+  { id: 'tpl_caja_stitch_gorro', product: 'caja', category: 'personajes', name: 'Stitch — Gorro Navideño', subtitle: 'Ilustración de Stitch festejando con gorro de Navidad', file: 'assets/images/templates/caja/caja_stitch_gorro.png', items: [] },
+  { id: 'tpl_caja_stitch_luces', product: 'caja', category: 'personajes', name: 'Stitch — Luces Navideñas', subtitle: 'Ilustración divertida de Stitch con guirnalda de luces', file: 'assets/images/templates/caja/caja_stitch_luces.png', items: [] },
+  { id: 'tpl_caja_callejeros_airbag', product: 'caja', category: 'rock_cuarteto', name: 'Callejeros x Airbag', subtitle: 'Collage rockero con CJS y Airbag en vivo', file: 'assets/images/templates/caja/caja_callejeros_airbag.png', items: [] }
 ];
 
 let currentCustAdminTab = 'icons';
