@@ -56,6 +56,8 @@ const studio = {
   viewMode: '2d', // '2d' | '360'
   flowStep: 'product', // 'product' | 'model' | 'mode' | 'template-categories' | 'template-gallery' | 'editor'
   flowMode: null, // null | 'custom' | 'templates'
+  flowOrder: 'product-first', // 'product-first' | 'template-first'
+  pendingTemplate: null, // { prodKey, tplId, name, file, subtitle, is360, isImageTemplate }
   activeModelSubcat: 'all',
   selectedTemplateCategory: null,
   activeTemplateId: null,
@@ -325,18 +327,24 @@ function initStudioEngine() {
   updatePriceDisplay();
 
   // 6. Inicializar flujo guiado (Producto -> Modelo [Mate/Termo] -> Modalidad -> Plantillas / Estudio)
-  const modeFromUrl = urlParams.get('mode');
+  const modeFromUrl = urlParams.get('mode') || urlParams.get('modo');
   if (modeFromUrl === 'editor' || modeFromUrl === 'custom') {
+    studio.flowOrder = 'product-first';
     studio.flowMode = 'custom';
     goToStudioFlowStep('editor', { skipScroll: true });
-  } else if (modeFromUrl === 'templates') {
+  } else if (modeFromUrl === 'templates' || modeFromUrl === 'plantillas') {
+    studio.flowOrder = 'template-first';
     studio.flowMode = 'templates';
+    studio.pendingTemplate = null;
     goToStudioFlowStep('template-categories', { skipScroll: true });
   } else if (mateFromUrl) {
+    studio.flowOrder = 'product-first';
     goToStudioFlowStep('mode', { skipScroll: true });
   } else if (prodFromUrl) {
+    studio.flowOrder = 'product-first';
     goToStudioFlowStep(productHasModelStep(studio.activeProduct) ? 'model' : 'mode', { skipScroll: true });
   } else {
+    studio.flowOrder = 'product-first';
     goToStudioFlowStep('product', { skipScroll: true });
   }
 }
@@ -2756,9 +2764,38 @@ function renderCatalogModelsStep() {
     PRODUCTS_CATALOG[prodKey].defaultModel = models[0].id;
   }
 
-  if (headingEl) headingEl.textContent = `Paso 2: Elegí qué ${singular} querés personalizar`;
+  const isInverseFlow = studio.flowOrder === 'template-first' && studio.pendingTemplate && studio.pendingTemplate.prodKey === prodKey;
+  const backBtnTextEl = document.getElementById('model-back-btn-text');
+  const chosenBannerEl = document.getElementById('model-selected-template-banner');
+  const chosenThumbEl = document.getElementById('model-chosen-tpl-thumb');
+  const chosenNameEl = document.getElementById('model-chosen-tpl-name');
+  const chosenHintEl = document.getElementById('model-chosen-tpl-hint');
+
+  if (backBtnTextEl) {
+    backBtnTextEl.textContent = isInverseFlow ? 'Cambiar diseño' : 'Cambiar producto';
+  }
+  if (chosenBannerEl) {
+    if (isInverseFlow) {
+      chosenBannerEl.style.display = 'flex';
+      if (chosenThumbEl) {
+        chosenThumbEl.innerHTML = renderTemplateMiniPreviewSvg(studio.pendingTemplate, prodKey);
+      }
+      if (chosenNameEl) chosenNameEl.textContent = studio.pendingTemplate.name;
+      if (chosenHintEl) chosenHintEl.textContent = `Ahora elegí en qué ${singular} del catálogo querés grabar este diseño`;
+    } else {
+      chosenBannerEl.style.display = 'none';
+    }
+  }
+
+  if (headingEl) {
+    headingEl.textContent = isInverseFlow
+      ? `Paso 2: Elegí tu ${singular} para grabar este diseño`
+      : `Paso 2: Elegí qué ${singular} querés personalizar`;
+  }
   if (descEl) {
-    descEl.textContent = `Estos son los ${plural} disponibles actualmente en nuestro catálogo. Elegí el tuyo para continuar con la personalización.`;
+    descEl.textContent = isInverseFlow
+      ? `Tocá el ${singular.toLowerCase()} que quieras de nuestro catálogo y se abrirá directamente con el diseño "${studio.pendingTemplate.name}" ya aplicado.`
+      : `Estos son los ${plural} disponibles actualmente en nuestro catálogo. Elegí el tuyo para continuar con la personalización.`;
   }
   if (countPillEl) {
     countPillEl.textContent = `${models.length} ${models.length === 1 ? singular.toLowerCase() + ' disponible' : plural + ' disponibles'}`;
@@ -2838,7 +2875,7 @@ function renderCatalogModelsStep() {
               <span class="catalog-model-price">${priceStr}</span>
             </div>
             <button type="button" class="catalog-model-cta-btn" onclick="event.stopPropagation(); selectCatalogModelInFlow('${escapeHtml(m.id)}')">
-              Personalizar <i class="fas fa-arrow-right"></i>
+              ${isInverseFlow ? `Grabar en este ${singular}` : 'Personalizar'} <i class="fas fa-arrow-right"></i>
             </button>
           </div>
         </div>
@@ -2859,7 +2896,81 @@ function selectCatalogModelInFlow(modelId) {
   updatePriceDisplay();
   updateModeStepCopy();
   updateEditorContextBar();
+
+  // Flujo inverso: el cliente ya eligió primero el diseño/plantilla -> aplicar directo y abrir el estudio
+  if (studio.flowOrder === 'template-first' && studio.pendingTemplate && studio.pendingTemplate.prodKey === prodKey) {
+    applyProductTemplate(prodKey, studio.pendingTemplate.tplId);
+    goToStudioFlowStep('editor');
+    return;
+  }
+
   goToStudioFlowStep('mode');
+}
+
+function goBackFromModelStep() {
+  if (studio.flowOrder === 'template-first') {
+    if (studio.selectedTemplateCategory) {
+      goToStudioFlowStep('template-gallery');
+    } else {
+      goToStudioFlowStep('template-categories');
+    }
+    return;
+  }
+  goToStudioFlowStep('product');
+}
+
+function goBackFromTemplateCategories() {
+  if (studio.flowOrder === 'template-first') {
+    goToStudioFlowStep('product');
+    return;
+  }
+  goToStudioFlowStep('mode');
+}
+
+function startTemplateFirstFlow(prodKey = 'mate') {
+  syncCatalogModelsIntoStudio();
+  studio.flowOrder = 'template-first';
+  studio.flowMode = 'templates';
+  studio.pendingTemplate = null;
+  studio.selectedTemplateCategory = null;
+  if (PRODUCTS_CATALOG[prodKey]) {
+    studio.activeProduct = prodKey;
+    const prodDef = PRODUCTS_CATALOG[prodKey];
+    if (prodDef && (!prodDef.models.some(m => m.id === studio.selectedMateId))) {
+      studio.selectedMateId = prodDef.defaultModel;
+    }
+  }
+  const catSearchInput = document.getElementById('tpl-cat-search-input');
+  if (catSearchInput) catSearchInput.value = '';
+  const galSearchInput = document.getElementById('tpl-gallery-search-input');
+  if (galSearchInput) galSearchInput.value = '';
+  if (typeof _gallerySearchQuery !== 'undefined') _gallerySearchQuery = '';
+  goToStudioFlowStep('template-categories');
+}
+
+function switchTemplateBrowseProduct(prodKey) {
+  if (!PRODUCTS_CATALOG[prodKey]) return;
+  syncCatalogModelsIntoStudio();
+  studio.activeProduct = prodKey;
+  const prodDef = PRODUCTS_CATALOG[prodKey];
+  if (prodDef) studio.selectedMateId = prodDef.defaultModel;
+  studio.selectedTemplateCategory = null;
+  studio.pendingTemplate = null;
+
+  const catSearchInput = document.getElementById('tpl-cat-search-input');
+  if (catSearchInput) catSearchInput.value = '';
+  const galSearchInput = document.getElementById('tpl-gallery-search-input');
+  if (galSearchInput) galSearchInput.value = '';
+  if (typeof _gallerySearchQuery !== 'undefined') _gallerySearchQuery = '';
+
+  renderProductSelectorCardsUI();
+  renderModelsDropdown();
+  updateStageBadge();
+  updatePriceDisplay();
+  renderRibbonTemplatesForActiveProduct();
+  if (typeof syncCurvatureControlsVisibility === 'function') syncCurvatureControlsVisibility();
+
+  renderTemplateCategoriesGrid();
 }
 
 function goBackFromMode() {
@@ -2873,6 +2984,8 @@ function goBackFromMode() {
 function selectProductInFlow(prodKey) {
   if (!PRODUCTS_CATALOG[prodKey]) return;
   syncCatalogModelsIntoStudio();
+  studio.flowOrder = 'product-first';
+  studio.pendingTemplate = null;
   studio.activeProduct = prodKey;
   const prodDef = PRODUCTS_CATALOG[prodKey];
   studio.selectedMateId = prodDef.defaultModel;
@@ -2925,12 +3038,38 @@ function selectTemplateCategory(catId) {
 
 function selectTemplateAndOpenEditor(prodKey, tplId) {
   studio.flowMode = 'templates';
+  // En flujo inverso (eligió primero el diseño), si es Mate o Termo pasa ahora a elegir el modelo del catálogo
+  if (studio.flowOrder === 'template-first' && productHasModelStep(prodKey)) {
+    const list = PRODUCT_TEMPLATES[prodKey] || [];
+    const tpl = list.find(t => t.id === tplId);
+    if (tpl) {
+      studio.activeProduct = prodKey;
+      studio.activeModelSubcat = 'all';
+      studio.pendingTemplate = {
+        prodKey,
+        tplId,
+        id: tpl.id,
+        name: tpl.name,
+        subtitle: tpl.subtitle || '',
+        file: tpl.file,
+        useImagePreview: tpl.useImagePreview !== false,
+        isImageTemplate: !!tpl.isImageTemplate,
+        is360: !!tpl.is360,
+        items: tpl.items || []
+      };
+      syncCatalogModelsIntoStudio();
+      goToStudioFlowStep('model');
+      return;
+    }
+  }
   applyProductTemplate(prodKey, tplId);
   goToStudioFlowStep('editor');
 }
 
 function goBackFromEditor() {
-  if (studio.flowMode === 'templates' && studio.selectedTemplateCategory) {
+  if (studio.flowOrder === 'template-first' && productHasModelStep(studio.activeProduct)) {
+    goToStudioFlowStep('model');
+  } else if (studio.flowMode === 'templates' && studio.selectedTemplateCategory) {
     goToStudioFlowStep('template-gallery');
   } else if (studio.flowMode === 'templates') {
     goToStudioFlowStep('template-categories');
@@ -2983,7 +3122,7 @@ function renderTemplateGalleryCardHtml(tpl, prodKey, showCategoryTag = false) {
           <span><i class="fas fa-pen"></i> ${escapeHtml(hintText)}</span>
         </div>
         <button type="button" class="tpl-gallery-use-btn" onclick="event.stopPropagation(); selectTemplateAndOpenEditor('${prodKey}', '${tpl.id}')">
-          Usar plantilla <i class="fas fa-arrow-right"></i>
+          ${(studio.flowOrder === 'template-first' && productHasModelStep(prodKey)) ? `Elegir diseño` : 'Usar plantilla'} <i class="fas fa-arrow-right"></i>
         </button>
       </div>
     </article>
@@ -3012,6 +3151,13 @@ function openTemplatePreviewModal(prodKey, tplId) {
   }
   if (titleEl) titleEl.textContent = tpl.name;
   if (subEl) subEl.textContent = tpl.subtitle || 'Podés usar esta plantilla y sumar tu nombre, frases o íconos en el estudio.';
+  const useBtnEl = document.getElementById('tpl-preview-modal-use-btn');
+  if (useBtnEl) {
+    const isInversePick = studio.flowOrder === 'template-first' && productHasModelStep(prodKey);
+    useBtnEl.innerHTML = isInversePick
+      ? `<i class="fas fa-check"></i> Elegir diseño y luego ${getShortProductName(prodKey)}`
+      : '<i class="fas fa-check"></i> Usar esta plantilla';
+  }
 
   if (modal) {
     modal.classList.add('open');
@@ -3136,10 +3282,31 @@ function renderTemplateCategoriesGrid() {
   const prodName = getShortProductName(prodKey);
   const categories = getTemplateCategoriesForProduct(prodKey);
 
+  // Actualizar botón volver y selector rápido de pieza (Mates / Termos / Cajas)
+  const backTextEl = document.getElementById('tpl-cats-back-btn-text');
+  if (backTextEl) {
+    backTextEl.textContent = studio.flowOrder === 'template-first' ? 'Volver a Personalización' : 'Volver a modalidades';
+  }
+  const switcherEl = document.getElementById('tpl-cats-product-switcher');
+  if (switcherEl) {
+    switcherEl.style.display = studio.flowOrder === 'template-first' ? 'flex' : 'none';
+    switcherEl.querySelectorAll('.tpl-piece-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-tpl-piece') === prodKey);
+    });
+    ['mate', 'termo', 'caja'].forEach(pk => {
+      const cntEl = document.getElementById(`tpl-piece-count-${pk}`);
+      if (cntEl) cntEl.textContent = String((PRODUCT_TEMPLATES[pk] || []).length);
+    });
+  }
+
   const prodNameEl = document.getElementById('tpl-cats-product-name');
   const headingEl = document.getElementById('tpl-cats-heading');
   if (prodNameEl) prodNameEl.textContent = prodName;
-  if (headingEl) headingEl.textContent = `Categorías de Plantillas para ${prodName}`;
+  if (headingEl) {
+    headingEl.textContent = studio.flowOrder === 'template-first'
+      ? `Elegí tu Diseño para ${prodName}`
+      : `Categorías de Plantillas para ${prodName}`;
+  }
 
   if (categories.length === 0) {
     grid.innerHTML = `
@@ -3424,11 +3591,14 @@ function updateStudioFlowUI() {
     }
   }
 
-  // Actualizar indicador de pasos (Stepper) con numeración dinámica según Producto y Modalidad
+  // Actualizar indicador de pasos (Stepper) con numeración dinámica según Flujo (Clásico vs Inverso Plantillas-Primero)
   const stepper = document.getElementById('studio-flow-stepper');
   if (stepper) {
+    const isTemplateFirst = studio.flowOrder === 'template-first';
     const showModelStep = hasModelStep;
-    const showTemplatesStep = studio.flowMode !== 'custom' || step === 'template-categories' || step === 'template-gallery';
+    const showTemplatesStep = isTemplateFirst || studio.flowMode !== 'custom' || step === 'template-categories' || step === 'template-gallery';
+
+    stepper.classList.toggle('stepper-template-first', isTemplateFirst);
 
     stepper.querySelectorAll('.flow-step-model-only').forEach(el => {
       el.style.display = showModelStep ? '' : 'none';
@@ -3437,21 +3607,37 @@ function updateStudioFlowUI() {
       el.style.display = showTemplatesStep ? '' : 'none';
     });
 
+    const prodPill = stepper.querySelector('[data-flow-step="product"]');
+    const modePill = stepper.querySelector('[data-flow-step="mode"]');
+    if (prodPill) prodPill.style.display = isTemplateFirst ? 'none' : '';
+    if (modePill) modePill.style.display = isTemplateFirst ? 'none' : '';
+    // Ocultar separadores sobrantes en flujo inverso
+    stepper.querySelectorAll('.flow-step-sep').forEach(sep => {
+      sep.style.display = isTemplateFirst ? 'none' : '';
+    });
+
     const modelLabelEl = document.getElementById('flow-step-model-label');
     if (modelLabelEl) {
-      modelLabelEl.textContent = studio.activeProduct === 'termo' ? 'Termo' : 'Mate';
+      modelLabelEl.textContent = studio.activeProduct === 'termo' ? 'Elegir Termo' : 'Elegir Mate';
     }
 
-    const order = ['product'];
-    if (showModelStep) order.push('model');
-    order.push('mode');
-    if (showTemplatesStep) order.push('templates');
-    order.push('editor');
+    const order = isTemplateFirst
+      ? (showModelStep ? ['templates', 'model', 'editor'] : ['templates', 'editor'])
+      : (() => {
+          const arr = ['product'];
+          if (showModelStep) arr.push('model');
+          arr.push('mode');
+          if (showTemplatesStep) arr.push('templates');
+          arr.push('editor');
+          return arr;
+        })();
 
+    const modelNum = document.getElementById('flow-step-model-num');
     const modeNum = document.getElementById('flow-step-mode-num');
     const templatesNum = document.getElementById('flow-step-templates-num');
     const editorNum = document.getElementById('flow-step-editor-num');
-    if (modeNum) modeNum.textContent = String(order.indexOf('mode') + 1);
+    if (modelNum && showModelStep) modelNum.textContent = String(order.indexOf('model') + 1);
+    if (modeNum && !isTemplateFirst) modeNum.textContent = String(order.indexOf('mode') + 1);
     if (templatesNum && showTemplatesStep) templatesNum.textContent = String(order.indexOf('templates') + 1);
     if (editorNum) editorNum.textContent = String(order.indexOf('editor') + 1);
 
@@ -3463,6 +3649,7 @@ function updateStudioFlowUI() {
       const idx = order.indexOf(pStep);
       pill.classList.toggle('active', pStep === normalizedStep);
       pill.classList.toggle('completed', idx !== -1 && idx < activeIdx);
+      pill.style.order = isTemplateFirst && idx !== -1 ? String(idx + 1) : '';
     });
   }
 
@@ -3512,6 +3699,10 @@ window.selectProductInFlow = selectProductInFlow;
 window.selectCatalogModelInFlow = selectCatalogModelInFlow;
 window.filterCatalogModelsBySubcat = filterCatalogModelsBySubcat;
 window.goBackFromMode = goBackFromMode;
+window.goBackFromModelStep = goBackFromModelStep;
+window.goBackFromTemplateCategories = goBackFromTemplateCategories;
+window.startTemplateFirstFlow = startTemplateFirstFlow;
+window.switchTemplateBrowseProduct = switchTemplateBrowseProduct;
 window.syncCatalogModelsIntoStudio = syncCatalogModelsIntoStudio;
 window.selectCustomizationMode = selectCustomizationMode;
 window.selectTemplateCategory = selectTemplateCategory;

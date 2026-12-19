@@ -306,9 +306,26 @@
            PASO 1: ELECCIÓN DEL PRODUCTO (MATE, TERMO O CAJA)
            ==================================================================== -->
       <section class="studio-flow-section active" id="flow-step-product" aria-label="Elegir producto a personalizar">
+        <!-- Acceso directo bien visible a Plantillas con Diseños (Flujo inverso: elegí primero el diseño y después el mate) -->
+        <div class="templates-direct-banner" id="flow-templates-shortcut-banner" onclick="startTemplateFirstFlow('mate')" role="button" tabindex="0">
+          <div class="templates-direct-thumbs" aria-hidden="true">
+            <span class="templates-direct-thumb"><img src="assets/images/templates/mate/mate_seleccion_argentina.png" alt="" /></span>
+            <span class="templates-direct-thumb"><img src="assets/images/templates/mate/mate_belgrano_gigante.png" alt="" /></span>
+            <span class="templates-direct-thumb is-dark"><img src="assets/images/templates/caja/caja_mama_eres_mi_todo.png" alt="" /></span>
+          </div>
+          <div class="templates-direct-body">
+            <span class="templates-direct-badge"><i class="fas fa-sparkles"></i> ACCESO DIRECTO A DISEÑOS</span>
+            <h2 class="templates-direct-title">¿Querés elegir primero el diseño? Mirá nuestras Plantillas</h2>
+            <p class="templates-direct-desc">Explorá los diseños ya armados por categoría (clubes, música, signos, regalos y más), elegí el que te guste y después elegí tu Mate o Termo.</p>
+          </div>
+          <button type="button" class="templates-direct-btn" onclick="event.stopPropagation(); startTemplateFirstFlow('mate')">
+            <i class="fas fa-layer-group"></i> Ver Plantillas <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+
         <div class="flow-section-header">
-          <h2 class="flow-section-title">Paso 1: Elegí qué producto querés personalizar</h2>
-          <p class="flow-section-desc">Seleccioná tu pieza para ver las opciones de diseño propio o plantillas prediseñadas.</p>
+          <h2 class="flow-section-title">O elegí primero qué producto querés personalizar</h2>
+          <p class="flow-section-desc">Seleccioná tu pieza para crear tu diseño propio desde cero o combinarlo con nuestras plantillas.</p>
         </div>
 
         <div class="product-selector-cards-wrap" id="product-selection-cards">
@@ -360,13 +377,26 @@
            ==================================================================== -->
       <section class="studio-flow-section" id="flow-step-model" style="display: none;" aria-label="Elegir modelo del catálogo">
         <div class="flow-topbar">
-          <button type="button" class="flow-back-btn" onclick="goToStudioFlowStep('product')">
-            <i class="fas fa-arrow-left"></i> Cambiar producto
+          <button type="button" class="flow-back-btn" id="model-back-btn" onclick="goBackFromModelStep()">
+            <i class="fas fa-arrow-left"></i> <span id="model-back-btn-text">Cambiar producto</span>
           </button>
           <div class="flow-selected-product-pill">
             <i class="fas fa-store"></i>
             <span id="model-step-count-pill">Catálogo disponible</span>
           </div>
+        </div>
+
+        <!-- Banner visible únicamente en flujo inverso (cuando el cliente eligió primero su diseño/plantilla) -->
+        <div class="model-chosen-template-banner" id="model-selected-template-banner" style="display: none;">
+          <div class="chosen-tpl-preview" id="model-chosen-tpl-thumb"></div>
+          <div class="chosen-tpl-info">
+            <span class="chosen-tpl-tag"><i class="fas fa-check-circle"></i> Diseño seleccionado</span>
+            <strong class="chosen-tpl-name" id="model-chosen-tpl-name">Plantilla elegida</strong>
+            <span class="chosen-tpl-hint" id="model-chosen-tpl-hint">Ahora elegí el Mate donde querés grabar este diseño</span>
+          </div>
+          <button type="button" class="chosen-tpl-change-btn" onclick="goBackFromModelStep()">
+            <i class="fas fa-repeat"></i> Cambiar diseño
+          </button>
         </div>
 
         <div class="flow-section-header">
@@ -448,13 +478,26 @@
            ==================================================================== -->
       <section class="studio-flow-section" id="flow-step-template-categories" style="display: none;" aria-label="Categorías de plantillas">
         <div class="flow-topbar">
-          <button type="button" class="flow-back-btn" onclick="goToStudioFlowStep('mode')">
-            <i class="fas fa-arrow-left"></i> Volver a modalidades
+          <button type="button" class="flow-back-btn" id="tpl-cats-back-btn" onclick="goBackFromTemplateCategories()">
+            <i class="fas fa-arrow-left"></i> <span id="tpl-cats-back-btn-text">Volver a modalidades</span>
           </button>
           <div class="flow-selected-product-pill">
             <i class="fas fa-layer-group"></i>
             <span>Plantillas para: <strong id="tpl-cats-product-name">Mate</strong></span>
           </div>
+        </div>
+
+        <!-- Selector rápido de pieza (Mate / Termo / Caja) para explorar todos los diseños directo -->
+        <div class="tpl-piece-switcher-bar" id="tpl-cats-product-switcher" role="tablist" aria-label="Elegir tipo de pieza">
+          <button type="button" class="tpl-piece-pill active" data-tpl-piece="mate" onclick="switchTemplateBrowseProduct('mate')">
+            <span>Mates</span> <small id="tpl-piece-count-mate">49</small>
+          </button>
+          <button type="button" class="tpl-piece-pill" data-tpl-piece="termo" onclick="switchTemplateBrowseProduct('termo')">
+            <span>Termos</span> <small id="tpl-piece-count-termo">11</small>
+          </button>
+          <button type="button" class="tpl-piece-pill" data-tpl-piece="caja" onclick="switchTemplateBrowseProduct('caja')">
+            <span>Cajas</span> <small id="tpl-piece-count-caja">23</small>
+          </button>
         </div>
 
         <div class="flow-section-header">

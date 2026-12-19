@@ -20825,3 +20825,352 @@ body.page-customizer:not(.studio-in-editor) .mobile-sticky-action-bar {
     grid-column: 1 / -1;
   }
 }
+
+/* ==========================================================================
+   ACCESO DIRECTO A PLANTILLAS & FLUJO INVERSO (DISEÑO PRIMERO -> MATE DESPUÉS)
+   ========================================================================== */
+.btn-pers-templates {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 12px;
+  border: 1.5px solid #09090b;
+  background: #ffffff;
+  color: #09090b !important;
+  font-weight: 800;
+  font-size: 0.92rem;
+  text-decoration: none;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.btn-pers-templates:hover {
+  background: #09090b;
+  color: #ffffff !important;
+  transform: translateY(-2px);
+}
+
+.btn-pers-templates:hover i {
+  color: #ffffff !important;
+}
+
+/* Tarjeta destacada de acceso directo a Plantillas en Paso 1 */
+.templates-direct-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 24px;
+  margin-bottom: 28px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #111113 0%, #222226 100%);
+  border: 1.5px solid #27272a;
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.templates-direct-banner:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-gold, #c5a059);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.2);
+}
+
+.templates-direct-thumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.templates-direct-thumb {
+  width: 62px;
+  height: 62px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  overflow: hidden;
+}
+
+.templates-direct-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.templates-direct-thumb.is-dark {
+  background: #141416;
+}
+
+.templates-direct-thumb.is-dark img {
+  filter: grayscale(100%) invert(1) contrast(125%);
+}
+
+.templates-direct-body {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.templates-direct-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(197, 160, 89, 0.2);
+  color: #e5c98b;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  margin-bottom: 6px;
+}
+
+.templates-direct-title {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #ffffff !important;
+  margin: 0 0 5px;
+  line-height: 1.25;
+}
+
+.templates-direct-desc {
+  font-size: 0.86rem;
+  color: #d4d4d8 !important;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.templates-direct-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 12px;
+  border: none;
+  background: #ffffff;
+  color: #09090b;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.templates-direct-btn i {
+  color: #09090b;
+}
+
+.templates-direct-banner:hover .templates-direct-btn {
+  transform: scale(1.03);
+}
+
+/* Selector rápido de pieza (Mates / Termos / Cajas) en flujo de plantillas */
+.tpl-piece-switcher-bar {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 20px;
+  padding: 5px;
+  background: #f4f4f5;
+  border: 1.5px solid #d4d4d8;
+  border-radius: 999px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.tpl-piece-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #3f3f46;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.tpl-piece-pill small {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e4e4e7;
+  color: #3f3f46;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.tpl-piece-pill.active {
+  background: #09090b;
+  color: #ffffff;
+}
+
+.tpl-piece-pill.active small {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* Banner del diseño ya elegido cuando el cliente pasa a elegir su Mate / Termo */
+.model-chosen-template-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  margin: 0 auto 20px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1.5px solid #09090b;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+}
+
+.chosen-tpl-preview {
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  background: #faf8f5;
+  border: 1px solid #e4e4e7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.chosen-tpl-preview .tpl-mini-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.chosen-tpl-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.chosen-tpl-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #16a34a;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chosen-tpl-name {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #09090b;
+  line-height: 1.25;
+}
+
+.chosen-tpl-hint {
+  font-size: 0.82rem;
+  color: #52525b;
+}
+
+.chosen-tpl-change-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #d4d4d8;
+  background: #ffffff;
+  color: #09090b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.chosen-tpl-change-btn:hover {
+  border-color: #09090b;
+  background: #f4f4f5;
+}
+
+.studio-flow-stepper.stepper-template-first {
+  gap: 10px !important;
+  justify-content: center !important;
+}
+
+@media (max-width: 820px) {
+  .templates-direct-banner {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    gap: 14px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  .templates-direct-thumbs {
+    justify-content: flex-start;
+  }
+
+  .templates-direct-thumb {
+    width: 52px;
+    height: 52px;
+  }
+
+  .templates-direct-title {
+    font-size: 1.05rem;
+  }
+
+  .templates-direct-desc {
+    font-size: 0.82rem;
+  }
+
+  .templates-direct-btn {
+    width: 100%;
+    padding: 12px 16px;
+  }
+
+  .tpl-piece-switcher-bar {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .tpl-piece-pill {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+
+  .model-chosen-template-banner {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    gap: 12px;
+  }
+
+  .chosen-tpl-preview {
+    width: 56px;
+    height: 56px;
+  }
+
+  .chosen-tpl-change-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
