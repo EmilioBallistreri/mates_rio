@@ -20799,3 +20799,32 @@ body.page-customizer:not(.studio-in-editor) .mobile-sticky-action-bar {
     height: 195px !important;
   }
 }
+
+/* ==========================================================================
+   PORTADAS DE CATEGORÍAS (7 CATEGORÍAS EQUILIBRADAS EN ESCRITORIO Y CELULAR)
+   ========================================================================== */
+@media (min-width: 993px) {
+  .categories-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 22px;
+  }
+
+  .categories-grid .category-card {
+    flex: 0 1 calc((100% - 66px) / 4);
+    min-width: 220px;
+    height: 295px;
+    background-color: #ffffff;
+  }
+}
+
+.category-card-bg {
+  object-position: center center;
+}
+
+@media (max-width: 992px) {
+  .categories-grid .category-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

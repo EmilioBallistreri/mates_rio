@@ -305,19 +305,19 @@ const PRODUCTS_DATA = [
   },
 
   // ==========================================================================
-  // 4. ACCESORIOS (BOMBILLAS, CAJA DE PRESENTACIÓN, YERBERAS)
+  // 4. BOMBILLAS Y CANASTAS / MATERAS
   // ==========================================================================
   {
     "id": "acc-1",
     "name": "Bombilla Pico de Loro Alpaca Maciza Cincelada",
-    "category": "accesorios",
-    "subcategory": "Bombillas",
-    "categoryName": "Accesorios",
+    "category": "bombillas",
+    "subcategory": "Alpaca",
+    "categoryName": "Bombillas",
     "price": 18900,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_accesorios.jpg",
+    "image": "assets/images/cat_bombillas.jpg",
     "description": "Bombilla artesanal de alpaca maciza con curvatura Pico de Loro, caño grueso cincelado y filtro tipo cuchara.",
     "specs": [
       "Alpaca maciza 100% artesanal",
@@ -334,14 +334,14 @@ const PRODUCTS_DATA = [
   {
     "id": "acc-2",
     "name": "Caja de Presentación Personalizable",
-    "category": "accesorios",
+    "category": "canastas",
     "subcategory": "Cajas de Presentación",
-    "categoryName": "Accesorios",
+    "categoryName": "Canastas & Materas",
     "price": 24900,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_accesorios.jpg",
+    "image": "assets/images/cat_promos.jpg",
     "description": "Caja de presentación rectangular con interior acolchado y tapa frontal apta para grabado láser en blanco invertido.",
     "specs": [
       "Formato rectangular rígido",
@@ -358,14 +358,14 @@ const PRODUCTS_DATA = [
   {
     "id": "acc-3",
     "name": "Set Yerbera y Azucarera en Cuero",
-    "category": "accesorios",
+    "category": "canastas",
     "subcategory": "Yerberas",
-    "categoryName": "Accesorios",
+    "categoryName": "Canastas & Materas",
     "price": 24500,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_accesorios.jpg",
+    "image": "assets/images/cat_canastas.jpg",
     "description": "Dúo de envases rígidos forrados en cuero vacuno con pico vertedor plástico rebatible.",
     "specs": [
       "Capacidad 350g yerba / 250g azúcar",
@@ -433,19 +433,19 @@ const PRODUCTS_DATA = [
   },
 
   // ==========================================================================
-  // 6. EQUIPOS DE MATE (CANASTAS Y MOCHILAS)
+  // 6. CANASTAS & EQUIPOS DE MATE
   // ==========================================================================
   {
     "id": "equipo-1",
     "name": "Canasta Matera Rígida Cuero Vacuno Legítimo",
-    "category": "equipos",
+    "category": "canastas",
     "subcategory": "Canastas",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Canastas & Materas",
     "price": 36900,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/prod_canasta_matera.jpg",
+    "image": "assets/images/cat_canastas.jpg",
     "description": "Canasta matera artesanal confeccionada en cuero vacuno grueso con separador interno para cuatro piezas.",
     "specs": [
       "100% Cuero vacuno legítimo",
@@ -461,25 +461,25 @@ const PRODUCTS_DATA = [
   },
   {
     "id": "equipo-2",
-    "name": "Bolso Mochila Matero Impermeable Urbano",
+    "name": "Equipo de Mate Completo (Termo + Canasta + Mate + Bombilla)",
     "category": "equipos",
-    "subcategory": "Mochilas",
+    "subcategory": "Equipos Completos",
     "categoryName": "Equipos de Mate",
-    "price": 45900,
+    "price": 98900,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
     "image": "assets/images/cat_equipos.jpg",
-    "description": "Mochila matera con interior térmico impermeable, sujetadores elásticos para termo de hasta 1.3L y bolsillo para notebook.",
+    "description": "Equipo matero completo con termo negro media manija, canasta matera de cuero, mate de algarrobo y bombilla de acero.",
     "specs": [
-      "Tela Cordura impermeable + detalles en cuero",
-      "Compartimento térmico para equipo completo",
-      "Bolsillo acolchado para notebook"
+      "Termo negro media manija 1 Litro",
+      "Canasta matera rígida en cuero",
+      "Mate de algarrobo + bombilla"
     ],
-    "featured": false,
+    "featured": true,
     "inStock": true,
-    "cost": 25245,
-    "wholesalePrice": 32130,
+    "cost": 54395,
+    "wholesalePrice": 69230,
     "sku": "MR-EQU-002",
     "stock": 14
   }
@@ -514,12 +514,20 @@ const CATEGORIES_DATA = [
     subcategories: ['Media Manija', '1.2 Litros', '1 Litro']
   },
   {
-    id: 'accesorios',
-    name: 'Accesorios',
-    subtitle: 'Bombillas, cajas de presentación y yerberas',
+    id: 'bombillas',
+    name: 'Bombillas',
+    subtitle: 'Alpaca maciza, bronce y acero inoxidable',
     badge: '',
-    image: 'assets/images/cat_accesorios.jpg',
-    subcategories: ['Bombillas', 'Cajas de Presentación', 'Yerberas']
+    image: 'assets/images/cat_bombillas.jpg',
+    subcategories: ['Alpaca', 'Bronce', 'Acero Inoxidable']
+  },
+  {
+    id: 'canastas',
+    name: 'Canastas & Materas',
+    subtitle: 'Canastas de cuero, cajas y yerberas',
+    badge: '',
+    image: 'assets/images/cat_canastas.jpg',
+    subcategories: ['Canastas', 'Cajas de Presentación', 'Yerberas']
   },
   {
     id: 'yerbas',
@@ -532,10 +540,10 @@ const CATEGORIES_DATA = [
   {
     id: 'equipos',
     name: 'Equipos de Mate',
-    subtitle: 'Canastas de cuero y mochilas materas',
+    subtitle: 'Sets completos con termo, mate, canasta y bombilla',
     badge: '',
     image: 'assets/images/cat_equipos.jpg',
-    subcategories: ['Canastas', 'Mochilas']
+    subcategories: ['Equipos Completos', 'Mochilas']
   }
 ];
 
