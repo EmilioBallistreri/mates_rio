@@ -334,9 +334,9 @@ const PRODUCTS_DATA = [
   {
     "id": "acc-2",
     "name": "Caja de Presentación Personalizable",
-    "category": "canastas",
+    "category": "equipos",
     "subcategory": "Cajas de Presentación",
-    "categoryName": "Canastas & Materas",
+    "categoryName": "Equipos de Mate",
     "price": 24900,
     "originalPrice": null,
     "badge": "",
@@ -358,14 +358,14 @@ const PRODUCTS_DATA = [
   {
     "id": "acc-3",
     "name": "Set Yerbera y Azucarera en Cuero",
-    "category": "canastas",
+    "category": "equipos",
     "subcategory": "Yerberas",
-    "categoryName": "Canastas & Materas",
+    "categoryName": "Equipos de Mate",
     "price": 24500,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_canastas.jpg",
+    "image": "assets/images/cat_equipos.jpg",
     "description": "Dúo de envases rígidos forrados en cuero vacuno con pico vertedor plástico rebatible.",
     "specs": [
       "Capacidad 350g yerba / 250g azúcar",
@@ -433,19 +433,19 @@ const PRODUCTS_DATA = [
   },
 
   // ==========================================================================
-  // 6. CANASTAS & EQUIPOS DE MATE
+  // 6. EQUIPOS DE MATE (EQUIPOS COMPLETOS, CANASTAS Y ACCESORIOS)
   // ==========================================================================
   {
     "id": "equipo-1",
     "name": "Canasta Matera Rígida Cuero Vacuno Legítimo",
-    "category": "canastas",
+    "category": "equipos",
     "subcategory": "Canastas",
-    "categoryName": "Canastas & Materas",
+    "categoryName": "Equipos de Mate",
     "price": 36900,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_canastas.jpg",
+    "image": "assets/images/cat_equipos.jpg",
     "description": "Canasta matera artesanal confeccionada en cuero vacuno grueso con separador interno para cuatro piezas.",
     "specs": [
       "100% Cuero vacuno legítimo",
@@ -522,14 +522,6 @@ const CATEGORIES_DATA = [
     subcategories: ['Alpaca', 'Bronce', 'Acero Inoxidable']
   },
   {
-    id: 'canastas',
-    name: 'Canastas & Materas',
-    subtitle: 'Canastas de cuero, cajas y yerberas',
-    badge: '',
-    image: 'assets/images/cat_canastas.jpg',
-    subcategories: ['Canastas', 'Cajas de Presentación', 'Yerberas']
-  },
-  {
     id: 'yerbas',
     name: 'Yerbas',
     subtitle: 'Uruguaya despalada y orgánica',
@@ -540,10 +532,10 @@ const CATEGORIES_DATA = [
   {
     id: 'equipos',
     name: 'Equipos de Mate',
-    subtitle: 'Sets completos con termo, mate, canasta y bombilla',
+    subtitle: 'Sets completos, canastas de cuero y yerberas',
     badge: '',
     image: 'assets/images/cat_equipos.jpg',
-    subcategories: ['Equipos Completos', 'Mochilas']
+    subcategories: ['Equipos Completos', 'Canastas', 'Cajas de Presentación', 'Yerberas']
   }
 ];
 

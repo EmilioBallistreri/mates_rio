@@ -1082,7 +1082,6 @@ function saveProductEdits() {
     'promos': 'PROMOS',
     'termos': 'TERMOS',
     'bombillas': 'BOMBILLAS',
-    'canastas': 'CANASTAS & MATERAS',
     'accesorios': 'ACCESORIOS',
     'yerbas': 'YERBAS',
     'equipos': 'EQUIPOS DE MATE'
@@ -1289,7 +1288,6 @@ function handleCreateProduct() {
     'promos': 'PROMOS',
     'termos': 'TERMOS',
     'bombillas': 'BOMBILLAS',
-    'canastas': 'CANASTAS & MATERAS',
     'accesorios': 'ACCESORIOS',
     'yerbas': 'YERBAS',
     'equipos': 'EQUIPOS DE MATE'
@@ -3968,7 +3966,6 @@ saveProductEdits = function() {
     'promos': 'Promos',
     'termos': 'Termos',
     'bombillas': 'Bombillas',
-    'canastas': 'Canastas & Materas',
     'accesorios': 'Accesorios',
     'yerbas': 'Yerbas',
     'equipos': 'Equipos de Mate'
@@ -4097,7 +4094,6 @@ handleCreateProduct = function() {
     'promos': 'Promos',
     'termos': 'Termos',
     'bombillas': 'Bombillas',
-    'canastas': 'Canastas & Materas',
     'accesorios': 'Accesorios',
     'yerbas': 'Yerbas',
     'equipos': 'Equipos de Mate'

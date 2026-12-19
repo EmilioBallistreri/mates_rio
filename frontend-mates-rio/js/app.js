@@ -381,7 +381,6 @@ const CATEGORY_MONO_ICONS = {
   mates: 'https://api.iconify.design/lucide/cup-soda.svg',
   termos: 'https://api.iconify.design/lucide/thermometer.svg',
   bombillas: 'https://api.iconify.design/lucide/sparkles.svg',
-  canastas: 'https://api.iconify.design/lucide/shopping-bag.svg',
   accesorios: 'https://api.iconify.design/lucide/sparkles.svg',
   yerbas: 'https://api.iconify.design/lucide/leaf.svg',
   equipos: 'https://api.iconify.design/lucide/briefcase.svg'
@@ -484,7 +483,6 @@ function renderCatalogCategoryPills() {
     mates: 'assets/images/icons-cat/cat_mates.svg',
     termos: 'assets/images/icons-cat/cat_termos.svg',
     bombillas: 'assets/images/icons-cat/cat_bombillas.svg',
-    canastas: 'assets/images/icons-cat/cat_canastas.svg',
     accesorios: 'assets/images/icons-cat/cat_accesorios.svg',
     yerbas: 'assets/images/icons-cat/cat_yerbas.svg',
     equipos: 'assets/images/icons-cat/cat_equipos.svg'
@@ -3590,7 +3588,6 @@ function handleAdminCreateProductWeb(e) {
     'promos': 'PROMOS',
     'termos': 'TERMOS',
     'bombillas': 'BOMBILLAS',
-    'canastas': 'CANASTAS & MATERAS',
     'accesorios': 'ACCESORIOS',
     'yerbas': 'YERBAS',
     'equipos': 'EQUIPOS DE MATE'
