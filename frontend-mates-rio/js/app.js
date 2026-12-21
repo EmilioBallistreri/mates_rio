@@ -1066,35 +1066,39 @@ function updateCartUI() {
     const unitPrice = item.price;
     const itemTotal = item.price * item.quantity;
 
-    const isCustomizable = item.categoryName === 'MATES' || item.id.startsWith('mate-') || (typeof PRODUCTS_DATA !== 'undefined' && PRODUCTS_DATA.find(p => p.id === item.id)?.specs?.virola);
+    const isCustomizable = item.categoryName === 'MATES' || item.id.startsWith('mate-') || (typeof PRODUCTS_DATA !== 'undefined' && PRODUCTS_DATA.find(p => p.id === (item.productId || item.id))?.specs?.virola);
+    const baseModelId = String(item.productId || item.id || '').replace(/_custom_\d+$/, '').replace(/__[a-z0-9_-]+$/i, '');
     let customCtaHtml = '';
-    if (isCustomizable) {
-      if (item.customization) {
-        const custSummary = item.customization.summary ? `<div>• ${escapeHtml(item.customization.summary)}</div>` : '';
-        customCtaHtml = `
-          <div class="cart-item-custom-badge">
-            <div class="custom-badge-header">
-              <span class="custom-badge-title"><i class="fas fa-magic"></i> ${escapeHtml(item.customization.productType ? `Personalizado (${item.customization.productType})` : `Virola: ${item.customization.typeName || 'Personalizada'}`)}</span>
-              <button type="button" class="btn-cart-edit-custom" onclick="goToPersonalizarMate('${escapeHtml(item.productId || item.id)}')" title="Modificar diseño"><i class="fas fa-edit"></i> Editar</button>
-            </div>
-            <div class="custom-badge-desc">
-              ${custSummary}
-              ${item.customization.text ? `<div>• Texto: "<b>${escapeHtml(item.customization.text)}</b>" <small>(${escapeHtml(item.customization.fontName || '')})</small></div>` : ''}
-              ${item.customization.graphicName ? `<div>• Motivo: <b>${escapeHtml(item.customization.graphicName)}</b></div>` : ''}
-              ${item.customization.uploadedFile ? `<div>• Logo: <b>${escapeHtml(item.customization.uploadedFile)}</b></div>` : ''}
-              ${item.customization.locationName ? `<div>• Ubicación: ${escapeHtml(item.customization.locationName)}</div>` : ''}
-            </div>
+    if (item.customization) {
+      const custSummary = item.customization.summary ? `<div>• ${escapeHtml(item.customization.summary)}</div>` : '';
+      const tplLine = item.customization.activeTemplateName ? `<div>• Plantilla: <b>${escapeHtml(item.customization.activeTemplateName)}</b></div>` : '';
+      const prodLabel = item.customization.productType
+        ? `Personalizado (${item.customization.productType})`
+        : `Virola: ${item.customization.typeName || 'Personalizada'}`;
+      customCtaHtml = `
+        <div class="cart-item-custom-badge">
+          <div class="custom-badge-header">
+            <span class="custom-badge-title"><i class="fas fa-magic"></i> ${escapeHtml(prodLabel)}</span>
+            <button type="button" class="btn-cart-edit-custom" onclick="goToPersonalizarMate('${escapeHtml(baseModelId)}')" title="Modificar diseño"><i class="fas fa-edit"></i> Editar</button>
           </div>
-        `;
-      } else {
-        customCtaHtml = `
-          <div class="cart-item-custom-cta">
-            <button type="button" class="btn-cart-customize" onclick="goToPersonalizarMate('${item.id}')" title="Personalizá la virola de este mate">
-              <i class="fas fa-magic"></i> Personalizar Virola <span class="badge-mini-gold">¡Bonificado!</span>
-            </button>
+          <div class="custom-badge-desc">
+            ${tplLine}
+            ${custSummary}
+            ${!custSummary && item.customization.text ? `<div>• Texto: "<b>${escapeHtml(item.customization.text)}</b>" <small>(${escapeHtml(item.customization.fontName || '')})</small></div>` : ''}
+            ${!custSummary && item.customization.graphicName ? `<div>• Motivo: <b>${escapeHtml(item.customization.graphicName)}</b></div>` : ''}
+            ${item.customization.uploadedFile ? `<div>• Logo: <b>${escapeHtml(item.customization.uploadedFile)}</b></div>` : ''}
+            ${item.customization.locationName ? `<div>• Ubicación: ${escapeHtml(item.customization.locationName)}</div>` : ''}
           </div>
-        `;
-      }
+        </div>
+      `;
+    } else if (isCustomizable) {
+      customCtaHtml = `
+        <div class="cart-item-custom-cta">
+          <button type="button" class="btn-cart-customize" onclick="goToPersonalizarMate('${escapeHtml(baseModelId)}')" title="Personalizá la virola de este mate">
+            <i class="fas fa-magic"></i> Personalizar Virola <span class="badge-mini-gold">¡Bonificado!</span>
+          </button>
+        </div>
+      `;
     }
 
     return `
@@ -1368,15 +1372,22 @@ function checkoutWhatsApp(bypassUpsell = false) {
   let msg = `🧉 *¡HOLA MATES RÍO! Quiero confirmar mi pedido desde la Tienda Online:*\n\n`;
   msg += `📦 *DETALLE DEL PEDIDO:*\n`;
 
-  state.cart.forEach((item, idx) => {
+  state.cart.forEach((item) => {
     msg += `• ${item.quantity}x ${item.name} (${formatARS(item.price * item.quantity)})\n`;
     if (item.customization) {
-      msg += `  ✨ *Grabado en Virola:* ${item.customization.typeName}\n`;
-      if (item.customization.text) msg += `     - Texto: "${item.customization.text}" (${item.customization.fontName})\n`;
-      if (item.customization.graphicName) msg += `     - Motivo: ${item.customization.graphicName}\n`;
-      if (item.customization.uploadedFile) msg += `     - Logo/Archivo: ${item.customization.uploadedFile}\n`;
-      msg += `     - Ubicación: ${item.customization.locationName}\n`;
-      if (item.customization.notes) msg += `     - Nota: ${item.customization.notes}\n`;
+      const c = item.customization;
+      const titleType = c.productType || c.typeName || 'Grabado Personalizado';
+      msg += `  ✨ *Personalización (${titleType}):*\n`;
+      if (c.activeTemplateName) msg += `     - Plantilla: ${c.activeTemplateName}\n`;
+      if (c.summary) {
+        msg += `     - Detalle: ${c.summary}\n`;
+      } else {
+        if (c.text) msg += `     - Texto: "${c.text}"${c.fontName ? ` (${c.fontName})` : ''}\n`;
+        if (c.graphicName) msg += `     - Motivo: ${c.graphicName}\n`;
+      }
+      if (c.uploadedFile) msg += `     - Logo/Archivo: ${c.uploadedFile}\n`;
+      if (c.locationName) msg += `     - Ubicación: ${c.locationName}\n`;
+      if (c.notes) msg += `     - Nota: ${c.notes}\n`;
     }
   });
 
@@ -1441,10 +1452,10 @@ function openWebCheckout(bypassUpsell = false) {
     if (phoneInput) phoneInput.value = state.currentUser.phone || '';
     if (dniInput && state.currentUser.dni) dniInput.value = state.currentUser.dni;
 
-    const addr = state.currentUser.address || {};
+    const addr = state.currentUser.address || state.currentUser.location || {};
     if (provinceSelect && addr.province) provinceSelect.value = addr.province;
     if (cityInput && addr.city) cityInput.value = addr.city;
-    if (addressInput && addr.street) addressInput.value = addr.street;
+    if (addressInput && (addr.street || addr.address)) addressInput.value = addr.street || addr.address;
     if (zipInput && addr.zip) zipInput.value = addr.zip;
   }
 
@@ -1742,6 +1753,7 @@ function processWebCheckout(e) {
   const isMercadoPago = paymentMethod === 'mercadopago';
   const cartSnapshot = state.cart.map(i => ({
     id: i.id,
+    productId: i.productId || String(i.id || '').replace(/_custom_\d+$/, '').replace(/__[a-z0-9_-]+$/i, ''),
     name: i.name,
     title: i.name,
     quantity: i.quantity,
@@ -1749,6 +1761,7 @@ function processWebCheckout(e) {
     unit_price: i.price
   }));
 
+  const firstCust = firstCustomItem && firstCustomItem.customization ? firstCustomItem.customization : null;
   const newOrder = {
     id: orderId,
     date: new Date().toLocaleDateString('es-AR'),
@@ -1757,6 +1770,7 @@ function processWebCheckout(e) {
     customerPhone: phone || (state.currentUser?.phone || ''),
     customerEmail: email || (state.currentUser?.email || ''),
     items: state.cart.map(i => `${i.quantity}x ${i.name}`).join(', '),
+    itemsDetail: cartSnapshot,
     total: total,
     status: isMercadoPago ? "Pendiente de pago (Mercado Pago)" : "Confirmado - En preparación artesanal",
     address: `${address}, ${city}, ${province} (CP ${zip})`,
@@ -1766,37 +1780,46 @@ function processWebCheckout(e) {
     shippingCost: shippingAmount,
     paymentMethod: isMercadoPago ? 'Mercado Pago (Tarjetas/Dinero)' : 'Transferencia Bancaria (10% OFF)',
     hasCustomEngraving: hasCustomization,
-    engravingDetails: firstCustomItem ? {
-      text: firstCustomItem.customization.text || 'Sin texto',
-      technique: firstCustomItem.customization.typeName || 'Láser HD',
-      font: firstCustomItem.customization.fontName || 'Gauchesca',
-      location: firstCustomItem.customization.location || 'Frente'
+    engravingDetails: firstCust ? {
+      summary: firstCust.summary || '',
+      productType: firstCust.productType || '',
+      template: firstCust.activeTemplateName || '',
+      text: firstCust.text || '',
+      technique: firstCust.typeName || 'Láser CNC HD',
+      metalFinish: firstCust.metalFinish || '',
+      font: firstCust.fontName || '',
+      location: firstCust.locationName || firstCust.location || '',
+      uploadedFile: firstCust.uploadedFile || '',
+      notes: firstCust.notes || ''
     } : null
   };
 
   state.orders.unshift(newOrder);
   localStorage.setItem('mates_rio_orders', JSON.stringify(state.orders));
 
-  // Decrement inventory stock
-  try {
-    const inv = JSON.parse(localStorage.getItem('mates_rio_inventory'));
-    if (inv) {
-      state.cart.forEach(item => {
-        if (inv[item.id]) {
-          inv[item.id].stock = Math.max(0, inv[item.id].stock - item.quantity);
-          inv[item.id].inStock = inv[item.id].stock > 0;
-        }
-      });
-      localStorage.setItem('mates_rio_inventory', JSON.stringify(inv));
+  // Decrement local inventory stock (para pagos por transferencia; en MP lo descuenta el webhook oficial)
+  if (!isMercadoPago) {
+    try {
+      const inv = JSON.parse(localStorage.getItem('mates_rio_inventory'));
+      if (inv) {
+        state.cart.forEach(item => {
+          const baseId = String(item.productId || item.id || '').replace(/_custom_\d+$/, '').replace(/__[a-z0-9_-]+$/i, '');
+          if (baseId && inv[baseId]) {
+            inv[baseId].stock = Math.max(0, inv[baseId].stock - item.quantity);
+            inv[baseId].inStock = inv[baseId].stock > 0;
+          }
+        });
+        localStorage.setItem('mates_rio_inventory', JSON.stringify(inv));
+      }
+    } catch (err) {
+      console.error('Error updating inventory stock:', err);
     }
-  } catch (err) {
-    console.error('Error updating inventory stock:', err);
-  }
 
-  // Reset cart
-  state.cart = [];
-  saveCart();
-  updateCartUI();
+    // Vaciar carrito inmediatamente solo en Transferencia (en Mercado Pago se vacía al obtener initPoint)
+    state.cart = [];
+    saveCart();
+    updateCartUI();
+  }
 
   closeWebCheckout();
 
@@ -1872,8 +1895,12 @@ function processWebCheckout(e) {
           zip: zip
         }).then(pref => {
           const mpBtn = document.getElementById('success-mp-button');
-          if (pref && pref.initPoint && mpBtn) {
-            mpBtn.href = pref.initPoint;
+          if (pref && pref.initPoint) {
+            if (mpBtn) mpBtn.href = pref.initPoint;
+            // Vaciar el carrito únicamente cuando Mercado Pago generó la orden correctamente
+            state.cart = [];
+            saveCart();
+            updateCartUI();
           }
         }).catch(err => {
           console.warn('Error iniciando Mercado Pago:', err);
@@ -2290,26 +2317,6 @@ function openProfileModal(initialTab = 'profile') {
     }
   }
 
-  if (ordersListEl) {
-    if (state.orders.length === 0) {
-      ordersListEl.innerHTML = `<p style="color: var(--text-muted); font-size: 0.88rem; text-align: center; padding: 20px;">Aún no realizaste ningún pedido.</p>`;
-    } else {
-      ordersListEl.innerHTML = state.orders.map(ord => `
-        <div style="background: var(--bg-main); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 14px; margin-bottom: 10px;">
-          <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 0.88rem;">
-            <span>Pedido #${ord.id}</span>
-            <span style="color: var(--accent-leather); font-size: 0.95rem;">${formatARS(ord.total)}</span>
-          </div>
-          <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 6px 0;">${ord.items}</p>
-          <div style="display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--text-muted); margin-top: 6px; border-top: 1px dashed var(--border-light); padding-top: 6px;">
-            <span>Fecha: ${ord.date}</span>
-            <span style="color: #27ae60; font-weight: 700;"><i class="fas fa-truck"></i> ${ord.status}</span>
-          </div>
-        </div>
-      `).join('');
-    }
-  }
-
   // Populate Orders List for this specific user
   renderProfileOrders();
 
@@ -2344,30 +2351,36 @@ function renderProfileOrders() {
   const retailOrders = (state.orders || []).filter(ord => {
     if (isAdmin) return true;
     const oEmail = (ord.customerEmail || '').toLowerCase();
-    const oName = (ord.customerName || '').toLowerCase();
-    return oEmail === currentEmail || oName === currentName || (!ord.customerEmail && currentEmail.includes('juan'));
+    return Boolean(currentEmail && oEmail && oEmail === currentEmail);
   });
 
   // Include Wholesale (Mayorista) orders from localStorage
   let wholesaleOrders = [];
   try {
     const rawB2B = JSON.parse(localStorage.getItem('mates_rio_wholesale_orders') || '[]');
-    const b2bSession = JSON.parse(localStorage.getItem('mates_rio_b2b_user_session') || 'null');
-    const b2bName = b2bSession && b2bSession.businessName ? b2bSession.businessName.toLowerCase() : '';
+    const b2bSession = JSON.parse(
+      localStorage.getItem('mates_rio_wholesale_session') ||
+      localStorage.getItem('mates_rio_b2b_user_session') ||
+      'null'
+    );
+    const b2bEmail = b2bSession && b2bSession.email ? b2bSession.email.toLowerCase() : '';
+    const b2bPhone = b2bSession && b2bSession.phone ? String(b2bSession.phone).replace(/\D/g, '') : '';
     wholesaleOrders = rawB2B.filter(ord => {
       if (isAdmin) return true;
-      const cName = (ord.businessName || '').toLowerCase();
+      const oEmail = (ord.email || '').toLowerCase();
       const cPhone = (ord.phone || '').replace(/\D/g, '');
-      return (currentName && cName.includes(currentName)) ||
-             (b2bName && cName === b2bName) ||
-             (currentPhone && cPhone && cPhone.includes(currentPhone));
+      if (currentEmail && oEmail && oEmail === currentEmail) return true;
+      if (b2bEmail && oEmail && oEmail === b2bEmail) return true;
+      if (b2bPhone && cPhone && cPhone === b2bPhone) return true;
+      if (currentPhone && currentPhone.length >= 8 && cPhone && cPhone === currentPhone) return true;
+      return false;
     }).map(ord => ({
       id: ord.id,
       date: ord.date || '-',
-      items: Array.isArray(ord.items) ? ord.items.map(i => `${i.qty}x ${i.name}`).join(', ') : (ord.items || 'Pedido Mayorista'),
+      items: Array.isArray(ord.items) ? ord.items.map(i => `${i.qty || i.quantity || 1}x ${i.name}`).join(', ') : (ord.itemsSummary || ord.items || 'Pedido Mayorista'),
       total: ord.totalWholesale || ord.total || 0,
       status: ord.status || 'Pendiente',
-      address: ord.city || '',
+      address: ord.location || ord.city || '',
       isWholesale: true
     }));
   } catch (e) {}

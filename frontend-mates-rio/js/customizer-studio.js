@@ -280,17 +280,20 @@ function initStudioEngine() {
   // 1. Sincronizar modelos reales (Mates y Termos) desde el catálogo de la tienda
   syncCatalogModelsIntoStudio();
 
-  // 1.2 Detectar producto y/o modelo de URL si existe (?product=termo o ?mate=mate-2)
+  // 1.2 Detectar producto y/o modelo de URL si existe (?producto=termo, ?product=termo o ?mate=mate-imp-liso)
   const urlParams = new URLSearchParams(window.location.search);
-  const prodFromUrl = urlParams.get('product') || urlParams.get('categoria') || urlParams.get('tipo');
-  const mateFromUrl = urlParams.get('mate') || urlParams.get('id');
+  const prodFromUrl = (urlParams.get('producto') || urlParams.get('product') || urlParams.get('categoria') || urlParams.get('tipo') || '').toLowerCase();
+  const rawMateFromUrl = urlParams.get('mate') || urlParams.get('id') || '';
+  const mateFromUrl = rawMateFromUrl.replace(/_custom_\d+$/, '').replace(/__[a-z0-9_-]+$/i, '');
   if (prodFromUrl && PRODUCTS_CATALOG[prodFromUrl]) {
     studio.activeProduct = prodFromUrl;
   }
   if (mateFromUrl) {
-    // Detectar automáticamente si el ID corresponde a un Termo o a un Mate del catálogo
+    // Detectar automáticamente si el ID corresponde a un Termo, Caja o Mate del catálogo
     if (PRODUCTS_CATALOG.termo.models.some(m => m.id === mateFromUrl)) {
       studio.activeProduct = 'termo';
+    } else if (PRODUCTS_CATALOG.caja.models.some(m => m.id === mateFromUrl)) {
+      studio.activeProduct = 'caja';
     } else if (PRODUCTS_CATALOG.mate.models.some(m => m.id === mateFromUrl)) {
       studio.activeProduct = 'mate';
     }
@@ -540,7 +543,9 @@ function updatePriceDisplay() {
   const prod = PRODUCTS_CATALOG[studio.activeProduct];
   if (!prod) return;
   const currentModel = prod.models.find(m => m.id === studio.selectedMateId) || prod.models[0];
-  const priceStr = `$ ${currentModel.price.toLocaleString('es-AR')}`;
+  const engravingFee = studio.items.length > 0 ? Math.max(0, Number(studio.retailEngravingFee) || 0) : 0;
+  const totalUnitPrice = (Number(currentModel.price) || 0) + engravingFee;
+  const priceStr = `$ ${totalUnitPrice.toLocaleString('es-AR')}`;
 
   const priceEl = document.getElementById('confirm-mate-price');
   if (priceEl) priceEl.textContent = priceStr;
@@ -2546,7 +2551,8 @@ function applyGenericCustomTemplate(tpl) {
         calcY = elem.y || (isTop ? 180 : (isBottom ? 320 : 250));
       }
 
-      const defaultScale = elem.type === 'image' ? (targetProduct === 'mate' ? 4.2 : 2.8) : 1.15;
+      const isMateFullImage = elem.type === 'image' && targetProduct === 'mate';
+      const defaultScale = elem.type === 'image' ? (targetProduct === 'mate' ? 10.2 : 3.2) : 1.15;
       return {
         id: itemId,
         type: 'icon',
@@ -2560,7 +2566,9 @@ function applyGenericCustomTemplate(tpl) {
         radius: iconRadius,
         rotation: elem.rotation || 0,
         x: calcX,
-        y: calcY
+        y: calcY,
+        isFullVirolaTemplate: isMateFullImage,
+        isTemplateArtwork: elem.type === 'image'
       };
     }
   });
@@ -2683,18 +2691,25 @@ function loadDynamicCustomizerAssets() {
     }
 
     const existingIdx = PRODUCT_TEMPLATES[prod].findIndex(t => t.id === tpl.id);
+    const existingBuiltin = existingIdx !== -1 ? PRODUCT_TEMPLATES[prod][existingIdx] : null;
+    const keepBuiltinApply = Boolean(
+      existingBuiltin &&
+      typeof existingBuiltin.apply === 'function' &&
+      (!tpl.items || tpl.items.length === 0 || (tpl.file && tpl.file === existingBuiltin.file))
+    );
     const tplObj = {
+      ...(existingBuiltin || {}),
       id: tpl.id,
-      name: tpl.name,
-      subtitle: tpl.subtitle || 'Plantilla de Grabado',
+      name: tpl.name || (existingBuiltin && existingBuiltin.name) || 'Plantilla',
+      subtitle: tpl.subtitle || (existingBuiltin && existingBuiltin.subtitle) || 'Plantilla de Grabado',
       category: catKey,
       categoryName: TEMPLATE_CATEGORIES[catKey].name,
-      file: tpl.file || 'assets/images/designs/soldemayo.svg',
+      file: tpl.file || (existingBuiltin && existingBuiltin.file) || 'assets/images/designs/soldemayo.svg',
       useImagePreview: true,
       product: prod,
-      items: tpl.items || [],
-      isCustom: true,
-      apply: () => applyGenericCustomTemplate(tpl)
+      items: tpl.items || (existingBuiltin && existingBuiltin.items) || [],
+      isCustom: !keepBuiltinApply,
+      apply: keepBuiltinApply ? existingBuiltin.apply : () => applyGenericCustomTemplate(tpl)
     };
     if (existingIdx !== -1) {
       PRODUCT_TEMPLATES[prod][existingIdx] = tplObj;
@@ -2737,14 +2752,19 @@ window.addEventListener('storage', (e) => {
   if (e.key === 'mates_rio_custom_products' ||
       e.key === 'mates_rio_edited_products' ||
       e.key === 'mates_rio_deleted_products' ||
-      e.key === 'mates_rio_inventory') {
-    if (typeof syncCatalogModelsIntoStudio === 'function') syncCatalogModelsIntoStudio();
+      e.key === 'mates_rio_inventory' ||
+      e.key === 'mates_rio_customization_pricing') {
+    if (typeof syncStudioPricingFromAdmin === 'function') syncStudioPricingFromAdmin();
+    else if (typeof syncCatalogModelsIntoStudio === 'function') syncCatalogModelsIntoStudio();
+    if (typeof updatePriceDisplay === 'function') updatePriceDisplay();
   }
 });
 
 window.addEventListener('storeStateUpdated', () => {
   loadDynamicCustomizerAssets();
-  if (typeof syncCatalogModelsIntoStudio === 'function') syncCatalogModelsIntoStudio();
+  if (typeof syncStudioPricingFromAdmin === 'function') syncStudioPricingFromAdmin();
+  else if (typeof syncCatalogModelsIntoStudio === 'function') syncCatalogModelsIntoStudio();
+  if (typeof updatePriceDisplay === 'function') updatePriceDisplay();
 });
 
 function renderRibbonTemplatesForActiveProduct() {
@@ -6139,13 +6159,18 @@ function onCanvasPointerMove(e) {
     const currentDist = Math.hypot(coords.x - itemX, coords.y - itemY);
     const startDist = studio.dragStart.initialDist || 28;
     const ratio = Math.max(0.15, currentDist / Math.max(12, startDist));
-    let newScale = (studio.dragStart.itemScale || 1.0) * ratio;
-    newScale = Math.max(STUDIO_CONFIG.minScale || 0.25, Math.min(STUDIO_CONFIG.maxScale || 3.5, newScale));
-
-    item.scale = parseFloat(newScale.toFixed(2));
     if (item.type === 'text') {
+      // En textos escalar únicamente fontSize (manteniendo scale = 1) para evitar escalado cuadrático en Termo/Caja
       const baseFs = studio.dragStart.itemFontSize || item.fontSize || 22;
-      item.fontSize = Math.max(12, Math.min(65, Math.round(baseFs * ratio)));
+      item.fontSize = Math.max(10, Math.min(140, Math.round(baseFs * ratio)));
+      item.scale = 1.0;
+      if (typeof updateActiveTextControls === 'function') {
+        updateActiveTextControls(item);
+      }
+    } else {
+      let newScale = (studio.dragStart.itemScale || 1.0) * ratio;
+      newScale = Math.max(STUDIO_CONFIG.minScale || 0.25, Math.min(STUDIO_CONFIG.maxScale || 12.0, newScale));
+      item.scale = parseFloat(newScale.toFixed(2));
     }
     renderVirolaCanvas();
   }
@@ -6527,46 +6552,71 @@ function finalizeAndAddToCart() {
   const prod = PRODUCTS_CATALOG[studio.activeProduct];
   const model = prod.models.find(m => m.id === studio.selectedMateId) || prod.models[0];
 
-  const customSummary = studio.items.map(i => {
-    if (i.type === 'text') return `Texto: "${i.text}" (${i.font})`;
-    return `Diseño: ${i.name}`;
-  }).join(' | ');
+  const textItems = studio.items.filter(i => i.type === 'text' && (i.text || '').trim());
+  const iconItems = studio.items.filter(i => i.type === 'icon' || i.type === 'image');
+  const uploadedItem = iconItems.find(i => i.graphicId === 'custom_upload');
+
+  const summaryParts = [];
+  if (studio.activeTemplateName) summaryParts.push(`Plantilla: ${studio.activeTemplateName}`);
+  studio.items.forEach(i => {
+    if (i.type === 'text' && (i.text || '').trim()) {
+      summaryParts.push(`Texto: "${i.text}" (${i.font || 'Cinzel'})`);
+    } else if (i.type === 'icon' || i.type === 'image') {
+      summaryParts.push(`Diseño: ${i.name || 'Grabado'}`);
+    }
+  });
+  const customSummary = summaryParts.join(' | ') || 'Diseño personalizado CNC';
+
+  const engravingFee = studio.items.length > 0 ? Math.max(0, Number(studio.retailEngravingFee) || 0) : 0;
+  const finalPrice = (Number(model.price) || 0) + engravingFee;
+  const locationLabel = studio.activeProduct === 'mate'
+    ? 'Virola 360°'
+    : (studio.activeProduct === 'termo' ? (studio.termo360Active ? 'Termo 360°' : 'Cuerpo de Termo') : 'Tapa de Caja');
 
   const cartItem = {
     id: `${model.id}_custom_${Date.now()}`,
     productId: model.id,
     name: `${model.name} (Personalizado en Vivo)`,
-    price: model.price,
+    price: finalPrice,
     quantity: 1,
     image: model.image,
+    categoryName: studio.activeProduct === 'mate' ? 'MATES' : (studio.activeProduct === 'termo' ? 'TERMOS' : 'CAJAS'),
     customization: {
       productType: prod.name,
+      typeName: `Láser CNC HD (${prod.name})`,
       modelName: model.name,
       metalFinish: studio.metalFinish,
       circularLines: studio.circularLines,
+      activeTemplateId: studio.activeTemplateId || null,
+      activeTemplateName: studio.activeTemplateName || null,
       summary: customSummary,
+      text: textItems.map(t => t.text).join(' / '),
+      fontName: textItems[0] ? (textItems[0].font || 'Cinzel') : '',
+      graphicName: iconItems.map(ic => ic.name).filter(Boolean).join(', '),
+      uploadedFile: uploadedItem ? (uploadedItem.name || 'Imagen personalizada') : '',
+      location: locationLabel,
+      locationName: locationLabel,
       itemsCount: studio.items.length,
       purchaseType: studio.purchaseType,
-      engravingFee: 0 // Bonificado
+      engravingFee: engravingFee
     }
   };
 
-  // Agregar al carrito global si existe la función en app.js
+  // Agregar al carrito global si existe la función en app.js (ya muestra toast y abre el carrito)
   if (typeof addToCart === 'function') {
     addToCart(cartItem);
   } else {
     let cart = [];
     try {
       cart = JSON.parse(localStorage.getItem('mates_rio_cart')) || [];
-    } catch(e) { cart = []; }
+    } catch (e) { cart = []; }
     cart.push(cartItem);
     localStorage.setItem('mates_rio_cart', JSON.stringify(cart));
     if (typeof updateCartBadge === 'function') updateCartBadge();
-  }
-
-  showNotificationToast(`¡${model.name} personalizado agregado al carrito!`, 'fa-shopping-bag');
-  if (typeof openCartDrawer === 'function') {
-    setTimeout(openCartDrawer, 600);
+    showNotificationToast(`¡${model.name} personalizado agregado al carrito!`, 'fa-shopping-bag');
+    if (typeof openCartDrawer === 'function') {
+      setTimeout(openCartDrawer, 400);
+    }
   }
 }
 
@@ -6749,7 +6799,7 @@ function escapeHtml(str) {
     }
   });
 
-  // 2. Sincronizar modelos reales del catálogo y precio de Caja desde el Panel Admin
+  // 2. Sincronizar modelos reales del catálogo y precios configurados desde el Panel Admin
   window.syncStudioPricingFromAdmin = function() {
     PRODUCTS_CATALOG.mate.name = 'Mate';
     PRODUCTS_CATALOG.termo.name = 'Termo';
@@ -6763,24 +6813,34 @@ function escapeHtml(str) {
 
     if (typeof getCustomizationPricingConfig === 'function') {
       const cfg = getCustomizationPricingConfig();
-      if (cfg && cfg.baseProducts) {
-        if (cfg.baseProducts.caja) {
-          const pCaja = Number(cfg.baseProducts.caja.price) || 32000;
-          PRODUCTS_CATALOG.caja.models[0].price = pCaja;
+      if (cfg) {
+        studio.retailEngravingFee = Math.max(0, Number(cfg.retailEngravingFee) || 0);
+
+        const cfgCajaPrice = Number((cfg.baseProducts && cfg.baseProducts.caja && cfg.baseProducts.caja.price) || cfg.cajaPrice || 0);
+        if (cfgCajaPrice > 0 && PRODUCTS_CATALOG.caja.models[0]) {
+          PRODUCTS_CATALOG.caja.models[0].price = cfgCajaPrice;
           PRODUCTS_CATALOG.caja.models[0].name = 'Caja de Presentación Personalizable';
         }
-        // Solo usar precios base del admin en Mate/Termo si no hay modelos del catálogo
-        if (!PRODUCTS_CATALOG.mate.models[0]?.fromCatalog && cfg.baseProducts.mate) {
-          PRODUCTS_CATALOG.mate.models[0].price = Number(cfg.baseProducts.mate.price) || 46500;
+
+        const cfgMatePrice = Number((cfg.baseProducts && cfg.baseProducts.mate && cfg.baseProducts.mate.price) || cfg.matePrice || 0);
+        if (cfgMatePrice > 0 && PRODUCTS_CATALOG.mate.models[0] && !PRODUCTS_CATALOG.mate.models[0].fromCatalog) {
+          PRODUCTS_CATALOG.mate.models[0].price = cfgMatePrice;
         }
-        if (!PRODUCTS_CATALOG.termo.models[0]?.fromCatalog && cfg.baseProducts.termo) {
-          PRODUCTS_CATALOG.termo.models[0].price = Number(cfg.baseProducts.termo.price) || 42900;
+
+        const cfgTermoPrice = Number((cfg.baseProducts && cfg.baseProducts.termo && cfg.baseProducts.termo.price) || cfg.termoPrice || 0);
+        if (cfgTermoPrice > 0 && PRODUCTS_CATALOG.termo.models[0] && !PRODUCTS_CATALOG.termo.models[0].fromCatalog) {
+          PRODUCTS_CATALOG.termo.models[0].price = cfgTermoPrice;
         }
       }
     }
 
     const cajaPriceEl = document.getElementById('card-price-caja');
-    if (cajaPriceEl) cajaPriceEl.textContent = `$ ${PRODUCTS_CATALOG.caja.models[0].price.toLocaleString('es-AR')}`;
+    if (cajaPriceEl && PRODUCTS_CATALOG.caja.models[0]) {
+      cajaPriceEl.textContent = `$ ${PRODUCTS_CATALOG.caja.models[0].price.toLocaleString('es-AR')}`;
+    }
+    if (typeof updatePriceDisplay === 'function') {
+      updatePriceDisplay();
+    }
   };
 
   // 3. Algoritmo anti-superposición para íconos, escudos y textos
@@ -8068,8 +8128,13 @@ function escapeHtml(str) {
       const halfW = itemW / 2;
       const halfH = itemH / 2;
 
-      const isFootballShield = !item.isTemplateArtwork && (item.category === 'deportes' || /boca|river|racing|independiente|velez|sanlorenzo|talleres|belgrano|afa|estrellas/i.test(item.id || item.graphicId || ''));
-      const filterStyle = isFootballShield
+      const identStr = `${item.graphicId || ''} ${item.id || ''}`;
+      const isAlreadyWhiteAsset = Boolean(
+        (item.fileWhite && item.file === item.fileWhite && item.fileWhite !== item.fileBlack) ||
+        /_white\.(png|svg|webp)$/i.test(item.file || '')
+      );
+      const isFootballShield = !item.isTemplateArtwork && (item.category === 'deportes' || /boca|river|racing|independiente|velez|sanlorenzo|talleres|belgrano|afa|estrellas/i.test(identStr));
+      const filterStyle = (isAlreadyWhiteAsset || isFootballShield)
         ? 'none'
         : 'grayscale(100%) invert(1) contrast(125%)';
 

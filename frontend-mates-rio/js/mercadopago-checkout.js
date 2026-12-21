@@ -31,15 +31,19 @@
     const list = [];
     if (typeof window !== 'undefined' && window.location) {
       const origin = window.location.origin;
+      const protocol = window.location.protocol;
       const hostname = window.location.hostname || 'localhost';
 
       list.push(`${origin}/api/create-preference`);
       list.push(`${origin}/api/mercadopago/create-preference`);
-      if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
-        list.push(`http://${hostname}:5000/api/mercadopago/create-preference`);
+      // Solo intentar fallback local HTTP cuando estamos en entorno HTTP (evita Mixed Content en HTTPS producción)
+      if (protocol === 'http:') {
+        if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
+          list.push(`http://${hostname}:5000/api/mercadopago/create-preference`);
+        }
+        list.push('http://localhost:5000/api/mercadopago/create-preference');
+        list.push('http://127.0.0.1:5000/api/mercadopago/create-preference');
       }
-      list.push('http://localhost:5000/api/mercadopago/create-preference');
-      list.push('http://127.0.0.1:5000/api/mercadopago/create-preference');
     }
     return [...new Set(list)];
   }
@@ -53,10 +57,13 @@
     const cleanOrigin = origin.replace(/\/$/, '');
     const isLocalhost = cleanOrigin.includes('localhost') || cleanOrigin.includes('127.0.0.1');
     const autoReturnVal = isLocalhost ? undefined : 'approved';
+    const isWholesaleFlag = Boolean(orderData.isB2B || orderData.isWholesale);
+    const payerSrc = orderData.payer || {};
 
     const payload = {
       items: (orderData.items || []).map((item, idx) => ({
-        id: String(item.id || `item_${idx + 1}`),
+        id: String(item.id || item.productId || `item_${idx + 1}`),
+        productId: String(item.productId || item.id || `item_${idx + 1}`),
         title: String(item.title || item.name || 'Producto Mates Río'),
         quantity: Math.max(1, parseInt(item.quantity || item.qty, 10) || 1),
         unit_price: Math.max(1, Math.round(Number(item.price || item.unit_price || 0))),
@@ -64,12 +71,12 @@
       })),
       shipping_cost: Math.max(0, Math.round(Number(orderData.shippingCost || orderData.shipping_cost || 0))),
       payer: {
-        name: orderData.customerName || orderData.contactName || orderData.name || 'Cliente Mates Río',
-        email: orderData.customerEmail || orderData.email || 'ventas@matesrio.com.ar',
-        phone: orderData.customerPhone || orderData.phone || '',
-        dni: orderData.customerDni || orderData.cuit || '',
-        address: orderData.address || orderData.location || '',
-        zip: orderData.zip || ''
+        name: orderData.customerName || orderData.contactName || orderData.name || payerSrc.name || 'Cliente Mates Río',
+        email: orderData.customerEmail || orderData.email || payerSrc.email || 'ventas@matesrio.com.ar',
+        phone: orderData.customerPhone || orderData.phone || payerSrc.phone || '',
+        dni: orderData.customerDni || orderData.cuit || payerSrc.dni || '',
+        address: orderData.address || orderData.location || payerSrc.address || '',
+        zip: orderData.zip || payerSrc.zip || ''
       },
       external_reference: orderId,
       back_urls: {
@@ -79,7 +86,9 @@
       },
       ...(autoReturnVal ? { auto_return: autoReturnVal } : {}),
       metadata: {
-        isB2B: Boolean(orderData.isB2B),
+        isB2B: isWholesaleFlag,
+        isWholesale: isWholesaleFlag,
+        channel: isWholesaleFlag ? 'mayorista' : 'minorista',
         orderId: orderId
       }
     };

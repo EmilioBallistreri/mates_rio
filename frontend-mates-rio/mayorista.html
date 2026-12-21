@@ -2328,6 +2328,12 @@
       const address = document.getElementById('b2b-checkout-address')?.value.trim();
       const zip = document.getElementById('b2b-checkout-zip')?.value.trim();
 
+      if (!name || !phone || !email || !city || !address) {
+        alert('Por favor completá todos los datos obligatorios (nombre, teléfono, email, ciudad y dirección) antes de confirmar el pedido.');
+        goToB2BCheckoutStep(!name || !phone || !email ? 1 : 2);
+        return;
+      }
+
       const shippingChoice = document.querySelector('input[name="b2b_shipping_choice"]:checked')?.value || 'paqueteria_expreso';
       const paymentMethod = document.querySelector('input[name="b2b_payment_method"]:checked')?.value || 'transferencia';
 
@@ -2378,9 +2384,13 @@
         businessType: 'Mayorista',
         itemsSummary,
         items: b2bCart.map(i => ({
+          id: i.productId || i.id,
+          productId: i.productId || i.id,
           name: i.name,
           qty: i.quantity,
+          quantity: i.quantity,
           price: i.price,
+          colorBreakdown: i.colorBreakdown || null,
           cost: i.cost || Math.round(i.price * 0.75)
         })),
         totalUnits,
@@ -2389,6 +2399,7 @@
         shippingMethod: shippingLabel,
         discount: transferDiscount,
         paymentMethod: (paymentMethod === 'transferencia') ? 'Transferencia Bancaria (10% OFF EXTRA)' : 'Mercado Pago Mayorista',
+        total: totalFinal,
         totalWholesale: totalFinal,
         totalCost,
         status: (paymentMethod === 'transferencia') ? 'Pendiente de Aprobación' : 'Pendiente de pago (Mercado Pago Mayorista)',
@@ -2431,30 +2442,37 @@
       if (isMP && window.MatesRioMP) {
         const mpOrderData = {
           orderId: newOrder.id,
-          total: totalFinal,
-          title: `Pedido Mayorista Mates Río #${orderId} (${totalUnits} u.)`,
+          isB2B: true,
+          isWholesale: true,
+          shippingCost: shippingCost,
+          customerName: name,
+          customerEmail: email || 'ventas@matesrio.com.ar',
+          customerPhone: phone || '',
+          customerDni: cuit || '',
+          address: `${address}, ${city}, ${province}`,
+          zip: zip || '',
           items: newOrder.items.map(i => ({
+            id: i.id,
+            productId: i.productId || i.id,
             name: i.name,
             quantity: i.qty || 1,
             price: i.price
-          })),
-          payer: {
-            name: name,
-            email: email || 'cliente@matesrio.com',
-            phone: phone || ''
-          }
+          }))
+        };
+
+        const launchMp = () => {
+          window.MatesRioMP.initiatePayment(mpOrderData).then(pref => {
+            if (pref && pref.initPoint) {
+              clearB2BCart();
+            }
+          });
         };
 
         if (btnPayMp) {
-          btnPayMp.onclick = () => {
-            window.MatesRioMP.initiatePayment(mpOrderData);
-          };
+          btnPayMp.onclick = launchMp;
         }
 
-        // Auto iniciar pasarela de Mercado Pago tras breve timeout
-        setTimeout(() => {
-          window.MatesRioMP.initiatePayment(mpOrderData);
-        }, 1200);
+        setTimeout(launchMp, 1000);
       }
 
       // WhatsApp receipt
@@ -2479,7 +2497,9 @@
         };
       }
 
-      clearB2BCart();
+      if (!isMP) {
+        clearB2BCart();
+      }
       closeB2BCheckoutWizard();
 
       const successModal = document.getElementById('b2b-order-success-modal');
@@ -2862,7 +2882,7 @@
         </div>
       </div>
 
-      <form id="b2b-checkout-form" onsubmit="processB2BCheckoutWizard(event)">
+      <form id="b2b-checkout-form" novalidate onsubmit="processB2BCheckoutWizard(event)">
         <!-- PASO 1: DATOS DE LA EMPRESA O TITULAR -->
         <div class="checkout-step-pane" id="b2b-step-pane-1">
           <div style="background: #fafafa; border: 1px solid #e4e4e7; border-radius: 12px; padding: 16px; margin-bottom: 16px; color: #111111;">
