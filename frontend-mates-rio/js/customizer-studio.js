@@ -355,6 +355,7 @@ function initStudioEngine() {
 // 2. NAVEGACIÓN Y TABS DEL RIBBON (WORD / PAINT CAD)
 // ==========================================================================
 function switchRibbonTab(tabKey) {
+  if (typeof closeRibbonCategoryDropdown === 'function') closeRibbonCategoryDropdown();
   studio.activeRibbonTab = tabKey;
   
   // Actualizar botones de pestaña
@@ -788,21 +789,70 @@ function filterRibbonDesigns(catKey) {
   renderRibbonQuickDesigns(catKey);
 }
 
+function positionRibbonCategoryDropdown() {
+  const dropdown = document.getElementById('ribbon-category-dropdown');
+  const btn = document.getElementById('ribbon-category-folder-btn');
+  if (!dropdown || !btn || dropdown.style.display === 'none') return;
+
+  const rect = btn.getBoundingClientRect();
+  const dropW = Math.min(248, Math.max(210, window.innerWidth - 24));
+  const left = Math.max(12, Math.min(rect.left, window.innerWidth - dropW - 12));
+  const spaceBelow = window.innerHeight - rect.bottom - 14;
+  const maxH = Math.max(180, Math.min(360, spaceBelow));
+
+  dropdown.style.width = `${dropW}px`;
+  dropdown.style.left = `${left}px`;
+  dropdown.style.top = `${rect.bottom + 8}px`;
+  dropdown.style.maxHeight = `${maxH}px`;
+}
+
+function closeRibbonCategoryDropdown() {
+  const dropdown = document.getElementById('ribbon-category-dropdown');
+  const btn = document.getElementById('ribbon-category-folder-btn');
+  if (dropdown) {
+    dropdown.style.display = 'none';
+    dropdown.classList.remove('open');
+  }
+  if (btn) btn.classList.remove('open');
+}
+
 function toggleRibbonCategoryDropdown() {
   const dropdown = document.getElementById('ribbon-category-dropdown');
+  const btn = document.getElementById('ribbon-category-folder-btn');
   if (!dropdown) return;
+
   const isHidden = dropdown.style.display === 'none' || !dropdown.style.display;
-  dropdown.style.display = isHidden ? 'block' : 'none';
-  if (isHidden) {
-    renderRibbonCategoryDropdown();
+  if (!isHidden) {
+    closeRibbonCategoryDropdown();
+    return;
+  }
+
+  // Montar en document.body para evitar cualquier recorte por overflow o z-index del Ribbon
+  if (dropdown.parentNode !== document.body) {
+    document.body.appendChild(dropdown);
+  }
+
+  renderRibbonCategoryDropdown();
+  dropdown.style.display = 'block';
+  dropdown.classList.add('open');
+  if (btn) btn.classList.add('open');
+  positionRibbonCategoryDropdown();
+
+  if (!window._ribbonCatDropdownListenersBound) {
+    window._ribbonCatDropdownListenersBound = true;
+    window.addEventListener('resize', positionRibbonCategoryDropdown, { passive: true });
+    window.addEventListener('scroll', closeRibbonCategoryDropdown, { passive: true });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeRibbonCategoryDropdown();
+    });
   }
 }
 window.toggleRibbonCategoryDropdown = toggleRibbonCategoryDropdown;
+window.closeRibbonCategoryDropdown = closeRibbonCategoryDropdown;
 
 function selectRibbonCategory(catKey) {
   filterRibbonDesigns(catKey);
-  const dropdown = document.getElementById('ribbon-category-dropdown');
-  if (dropdown) dropdown.style.display = 'none';
+  closeRibbonCategoryDropdown();
 }
 window.selectRibbonCategory = selectRibbonCategory;
 
@@ -813,27 +863,36 @@ function renderRibbonCategoryDropdown() {
 
   const currentCat = studio.activeCategory || 'deportes';
   const currentCatObj = VECTOR_CATEGORIES[currentCat];
+  const cleanCatLabel = (str) => String(str || '').replace(/^[^\p{L}\p{N}]+/u, '').trim() || String(str || '');
   if (labelEl) {
-    labelEl.textContent = currentCatObj ? currentCatObj.name : 'Categorías';
+    labelEl.textContent = currentCatObj ? cleanCatLabel(currentCatObj.name) : 'Categorías';
   }
 
   const categoryKeys = Object.keys(VECTOR_CATEGORIES).filter(k => k !== 'plantillas');
-  dropdown.innerHTML = categoryKeys.map(catKey => {
-    const cat = VECTOR_CATEGORIES[catKey];
-    const iconClass = catKey === 'deportes' ? 'fa-futbol' :
-                      catKey === 'criollo' ? 'fa-sun' :
-                      catKey === 'fauna' ? 'fa-feather' :
-                      catKey === 'simbolos' ? 'fa-star' :
-                      catKey === 'emojis' ? 'fa-face-smile' : 'fa-shapes';
-    const isActive = catKey === currentCat;
-    return `
-      <div class="ribbon-cat-dropdown-item ${isActive ? 'active' : ''}" onclick="selectRibbonCategory('${catKey}')">
-        <i class="fas ${iconClass}" style="width: 18px; text-align: center; color: ${isActive ? '#09090b' : 'var(--accent-gold)'};"></i>
-        <span>${cat.name || catKey}</span>
-        ${isActive ? '<i class="fas fa-check" style="margin-left: auto; font-size: 0.75rem;"></i>' : ''}
-      </div>
-    `;
-  }).join('');
+  dropdown.innerHTML = `
+    <div class="ribbon-cat-dropdown-header">Categorías de diseños</div>
+    <div class="ribbon-cat-dropdown-list">
+      ${categoryKeys.map(catKey => {
+        const cat = VECTOR_CATEGORIES[catKey];
+        const iconClass = catKey === 'deportes' ? 'fa-futbol' :
+                          catKey === 'criollo' ? 'fa-sun' :
+                          catKey === 'fauna' ? 'fa-feather' :
+                          catKey === 'simbolos' ? 'fa-star' :
+                          catKey === 'emojis' ? 'fa-face-smile' : 'fa-shapes';
+        const isActive = catKey === currentCat;
+        const itemCount = Array.isArray(cat?.items) ? cat.items.length : 0;
+        const displayName = cleanCatLabel(cat?.name || catKey);
+        return `
+          <button type="button" class="ribbon-cat-dropdown-item ${isActive ? 'active' : ''}" onclick="selectRibbonCategory('${catKey}')">
+            <span class="ribbon-cat-item-icon"><i class="fas ${iconClass}"></i></span>
+            <span class="ribbon-cat-item-name">${displayName}</span>
+            ${itemCount > 0 ? `<span class="ribbon-cat-item-count">${itemCount}</span>` : ''}
+            ${isActive ? '<i class="fas fa-check ribbon-cat-item-check"></i>' : ''}
+          </button>
+        `;
+      }).join('')}
+    </div>
+  `;
 }
 window.renderRibbonCategoryDropdown = renderRibbonCategoryDropdown;
 
@@ -3302,6 +3361,7 @@ function selectProductInFlow(prodKey) {
 }
 
 function switchEditorSection(section, opts = {}) {
+  if (typeof closeRibbonCategoryDropdown === 'function') closeRibbonCategoryDropdown();
   const target = section === 'templates' ? 'templates' : 'custom';
   studio.editorSection = target;
   if (target === 'templates' && !opts.keepGallery) {
@@ -5968,7 +6028,7 @@ function initCanvasInteraction() {
     // Cerrar dropdowns abiertos (categorías y tipografías) si se toca fuera
     const catDropdown = document.getElementById('ribbon-category-dropdown');
     if (catDropdown && catDropdown.style.display !== 'none' && !e.target.closest('#ribbon-category-dropdown') && !e.target.closest('#ribbon-category-folder-btn')) {
-      catDropdown.style.display = 'none';
+      closeRibbonCategoryDropdown();
     }
     const fontDropdown = document.getElementById('ribbon-font-dropdown');
     if (fontDropdown && fontDropdown.classList.contains('open') && !e.target.closest('#ribbon-font-dropdown') && !e.target.closest('#ribbon-font-select-btn')) {
