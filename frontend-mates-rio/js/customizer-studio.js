@@ -962,7 +962,7 @@ const DEFAULT_TEMPLATE_CATEGORIES = {
     id: 'rock_cuarteto',
     name: 'Rock Nacional & Cuarteto',
     icon: 'fa-guitar',
-    description: 'Airbag, Callejeros, Indio Solari, Andrés Calamaro, Tan Biónica y Ulises Bueno.'
+    description: 'Airbag, Callejeros, Indio Solari, La Renga, Los Piojos, Charly García, Intoxicados, Las Pastillas, Abel Pintos y más.'
   },
   regalos: {
     id: 'regalos',
@@ -974,19 +974,25 @@ const DEFAULT_TEMPLATE_CATEGORIES = {
     id: 'signos',
     name: 'Signos & Astrología',
     icon: 'fa-moon',
-    description: 'Signos del zodíaco, fases lunares, constelaciones y energía astral.'
+    description: 'Signos del zodíaco (Aries, Tauro, Leo, Escorpio, Capricornio), 11:11, fases lunares y energía astral.'
   },
   personajes: {
     id: 'personajes',
     name: 'Anime & Personajes',
     icon: 'fa-wand-magic-sparkles',
-    description: 'Dragon Ball, Stitch, Diarios de una Apotecaria y diseños ilustrados.'
+    description: 'Dragon Ball Z, Stranger Things, Stitch, Diarios de una Apotecaria y diseños ilustrados.'
   },
   criollos: {
     id: 'criollos',
     name: 'Argentina & Tradición',
     icon: 'fa-sun',
-    description: 'Islas Malvinas, Sol de Mayo y emblemas patrios argentinos.'
+    description: 'Islas Malvinas, Ruta 40, Patagonia, Sol de Mayo y emblemas argentinos.'
+  },
+  automovilismo: {
+    id: 'automovilismo',
+    name: 'Fórmula 1 & Automovilismo',
+    icon: 'fa-flag-checkered',
+    description: 'Escuderías de Fórmula 1, autos y pasión por la velocidad.'
   },
   naturaleza: {
     id: 'naturaleza',
@@ -1437,7 +1443,7 @@ const PRODUCT_TEMPLATES = {
       itemsCountHint: 'Estilo clásico • Sumá tu nombre'
     },
 
-    // --- FÚTBOL ARGENTINO & SELECCIÓN (9) ---
+    // --- FÚTBOL ARGENTINO & SELECCIÓN (12) ---
     {
       id: 'tpl_mate_seleccion_argentina',
       category: 'futbol_argentino',
@@ -1528,8 +1534,38 @@ const PRODUCT_TEMPLATES = {
       isImageTemplate: true,
       itemsCountHint: 'Estilo clásico • Sumá tu nombre'
     },
+    {
+      id: 'tpl_mate_boca_1905_clasico',
+      category: 'futbol_argentino',
+      name: 'Boca Juniors — Club Atlético 1905',
+      subtitle: 'Escudos históricos CABJ, estrellas y año 1905',
+      file: 'assets/images/templates/mate/mate_boca_1905_clasico.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Estilo clásico • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_river_madrid_2018',
+      category: 'futbol_argentino',
+      name: 'River Plate — 9/12/2018 & El Monumental',
+      subtitle: '3-1, Pity, Quintero, Enzo, Gallardo, corbata Labruna y escudos',
+      file: 'assets/images/templates/mate/mate_river_madrid_2018.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_messi_ultimo_tango',
+      category: 'futbol_argentino',
+      name: 'Messi — El Último Tango (2006–2022)',
+      subtitle: 'Evolución mundialista de Messi: 2006, 2010, 2014, 2018 y Campeón 2022',
+      file: 'assets/images/templates/mate/mate_messi_ultimo_tango.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
 
-    // --- POP & MÚSICA URBANA (10) ---
+    // --- POP & MÚSICA URBANA (13) ---
     {
       id: 'tpl_mate_tini_collage',
       category: 'pop_urbano',
@@ -1630,8 +1666,38 @@ const PRODUCT_TEMPLATES = {
       isImageTemplate: true,
       itemsCountHint: 'Diseño completo • Sumá tu nombre'
     },
+    {
+      id: 'tpl_mate_milo_j_111',
+      category: 'pop_urbano',
+      name: 'Milo J — La Vida es Corta (111)',
+      subtitle: 'Logo Milo J, 111 y frases de sus canciones',
+      file: 'assets/images/templates/mate/mate_milo_j_111.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_tini_cupido',
+      category: 'pop_urbano',
+      name: 'Tini — I Love Tini & Cupido',
+      subtitle: 'Logo Tini, Futttura, Martina Stoessel, Cupido y corazones',
+      file: 'assets/images/templates/mate/mate_tini_cupido.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_lali_fanatico',
+      category: 'pop_urbano',
+      name: 'Lali — Fanático & Obsesión',
+      subtitle: 'Retratos de Lali, Disciplina, ¿Quiénes Son?, 33 y letras',
+      file: 'assets/images/templates/mate/mate_lali_fanatico.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
 
-    // --- ROCK NACIONAL & CUARTETO (7) ---
+    // --- ROCK NACIONAL & CUARTETO (14) ---
     {
       id: 'tpl_mate_airbag_collage',
       category: 'rock_cuarteto',
@@ -1702,8 +1768,78 @@ const PRODUCT_TEMPLATES = {
       isImageTemplate: true,
       itemsCountHint: 'Diseño completo • Sumá tu nombre'
     },
+    {
+      id: 'tpl_mate_la_renga_73',
+      category: 'rock_cuarteto',
+      name: 'La Renga — Ponerle Alas a mi Destino (73)',
+      subtitle: 'Logo La Renga, 73, estrellas y frases rockeras',
+      file: 'assets/images/templates/mate/mate_la_renga_73.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_intoxicados',
+      category: 'rock_cuarteto',
+      name: 'Intoxicados — Frases & Rock',
+      subtitle: 'Logo Intoxicados, "Todo esto va a pasar" y letras clásicas',
+      file: 'assets/images/templates/mate/mate_intoxicados.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_charly_garcia',
+      category: 'rock_cuarteto',
+      name: 'Charly García — Say No More',
+      subtitle: 'Retrato de Charly, 1951, Say No More y letras icónicas',
+      file: 'assets/images/templates/mate/mate_charly_garcia.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_los_piojos_87',
+      category: 'rock_cuarteto',
+      name: 'Los Piojos — 87 & Ritual Piojoso',
+      subtitle: 'Logo Los Piojos, 87, Civilización, Ciro y letras clásicas',
+      file: 'assets/images/templates/mate/mate_los_piojos_87.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_indio_vivir_solo',
+      category: 'rock_cuarteto',
+      name: 'Indio Solari — Vivir Solo Cuesta Vida',
+      subtitle: 'Retratos, PR, "A brillar mi amor" y "El lujo es vulgaridad"',
+      file: 'assets/images/templates/mate/mate_indio_vivir_solo.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_abel_pintos',
+      category: 'rock_cuarteto',
+      name: 'Abel Pintos — Letras & Guitarra',
+      subtitle: 'Retrato de Abel Pintos, guitarra y frases de sus canciones',
+      file: 'assets/images/templates/mate/mate_abel_pintos.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_callejeros_alma',
+      category: 'rock_cuarteto',
+      name: 'Callejeros — Con Vos mi Alma se Volvió a Iluminar',
+      subtitle: 'Logo Callejeros, CJS y frases clásicas del rock nacional',
+      file: 'assets/images/templates/mate/mate_callejeros_alma.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
 
-    // --- SIGNOS & ASTROLOGÍA (3) ---
+    // --- SIGNOS & ASTROLOGÍA (6) ---
     {
       id: 'tpl_mate_signo_aries_luna',
       category: 'signos',
@@ -1734,8 +1870,38 @@ const PRODUCT_TEMPLATES = {
       isImageTemplate: true,
       itemsCountHint: 'Diseño astral • Sumá tu nombre'
     },
+    {
+      id: 'tpl_mate_signo_leo',
+      category: 'signos',
+      name: 'Signo Leo — Corazón de León',
+      subtitle: 'León, constelación, "Corazón de león, alma de fuego" y lealtad',
+      file: 'assets/images/templates/mate/mate_signo_leo.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño astral • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_signo_tauro',
+      category: 'signos',
+      name: 'Signo Tauro — Constante y Leal',
+      subtitle: 'Venus, constelación de Tauro, "Cuando quiero algo, lo construyo"',
+      file: 'assets/images/templates/mate/mate_signo_tauro.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño astral • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_11_11_suenos',
+      category: 'signos',
+      name: '11:11 — Hasta que Sea Como lo Soñamos',
+      subtitle: 'Frase manifestación, 11:11, fases lunares, ojo turco y loto',
+      file: 'assets/images/templates/mate/mate_11_11_suenos.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño astral • Sumá tu nombre'
+    },
 
-    // --- ANIME & PERSONAJES (1) ---
+    // --- ANIME & PERSONAJES (3) ---
     {
       id: 'tpl_mate_dragon_ball',
       category: 'personajes',
@@ -1746,8 +1912,28 @@ const PRODUCT_TEMPLATES = {
       isImageTemplate: true,
       itemsCountHint: 'Diseño completo • Sumá tu nombre'
     },
+    {
+      id: 'tpl_mate_dragon_ball_z_guerreros',
+      category: 'personajes',
+      name: 'Dragon Ball Z — Guerreros Z & Villanos',
+      subtitle: 'Logo DBZ, Gokú, Vegeta, Gohan, Cell y Freezer',
+      file: 'assets/images/templates/mate/mate_dragon_ball_z_guerreros.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_stranger_things',
+      category: 'personajes',
+      name: 'Stranger Things — Hellfire Club',
+      subtitle: "Logo Stranger Things, Demogorgon, bicicletas y Friends Don't Lie",
+      file: 'assets/images/templates/mate/mate_stranger_things.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
+    },
 
-    // --- ARGENTINA & TRADICIÓN (1) ---
+    // --- ARGENTINA & TRADICIÓN (2) ---
     {
       id: 'tpl_mate_argentina_malvinas',
       category: 'criollos',
@@ -1757,6 +1943,28 @@ const PRODUCT_TEMPLATES = {
       useImagePreview: true,
       isImageTemplate: true,
       itemsCountHint: 'Diseño patrio • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_mate_argentina_ruta40',
+      category: 'criollos',
+      name: 'Argentina — Ruta 40 & Patagonia',
+      subtitle: 'Cordillera, faro del Fin del Mundo, Ruta 40, carpincho y yerba',
+      file: 'assets/images/templates/mate/mate_argentina_ruta40.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño patrio • Sumá tu nombre'
+    },
+
+    // --- FÓRMULA 1 & AUTOMOVILISMO (1) ---
+    {
+      id: 'tpl_mate_formula_1',
+      category: 'automovilismo',
+      name: 'Fórmula 1 — Escuderías F1',
+      subtitle: 'Logo F1 con Ferrari, Red Bull, Mercedes, Williams, Audi y Aston Martin',
+      file: 'assets/images/templates/mate/mate_formula_1.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Diseño completo • Sumá tu nombre'
     },
 
     // --- NATURALEZA & MASCOTAS (1) ---
@@ -1902,11 +2110,55 @@ const PRODUCT_TEMPLATES = {
       useImagePreview: true,
       isImageTemplate: true,
       itemsCountHint: 'Grabado vertical • Sumá tu nombre'
+    },
+
+    // --- ROCK NACIONAL & CUARTETO (2) ---
+    {
+      id: 'tpl_termo_la_renga_73',
+      category: 'rock_cuarteto',
+      name: 'La Renga — 73 & Ponerle Alas a mi Destino',
+      subtitle: 'Logo La Renga, 73, símbolos y frase (Vertical)',
+      file: 'assets/images/templates/termo/termo_la_renga_73.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado vertical • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_termo_airbag_calaveras',
+      category: 'rock_cuarteto',
+      name: 'Airbag — Logo & Calaveras en Llamas',
+      subtitle: 'Logo vertical de Airbag con calaveras flameantes (Vertical)',
+      file: 'assets/images/templates/termo/termo_airbag_calaveras.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado vertical • Sumá tu nombre'
+    },
+
+    // --- ANIME & PERSONAJES (2) ---
+    {
+      id: 'tpl_termo_dragon_ball_z_goku',
+      category: 'personajes',
+      name: 'Dragon Ball Z — Gokú & Esferas del Dragón',
+      subtitle: 'Logo DBZ, Gokú con esferas y Super Saiyajin (Vertical)',
+      file: 'assets/images/templates/termo/termo_dragon_ball_z_goku.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado vertical • Sumá tu nombre'
+    },
+    {
+      id: 'tpl_termo_dragon_ball_shenlong',
+      category: 'personajes',
+      name: 'Dragon Ball — Gokú Niño & Shenlong',
+      subtitle: 'Gokú en la nube voladora, dragón Shenlong y esferas (Vertical)',
+      file: 'assets/images/templates/termo/termo_dragon_ball_shenlong.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado vertical • Sumá tu nombre'
     }
   ],
 
   caja: [
-    // --- FÚTBOL ARGENTINO & SELECCIÓN (6) ---
+    // --- FÚTBOL ARGENTINO & SELECCIÓN (8) ---
     {
       id: 'tpl_caja_seleccion_gloria',
       category: 'futbol_argentino',
@@ -1963,6 +2215,26 @@ const PRODUCT_TEMPLATES = {
       name: 'River Plate — El Monumental & Copas',
       subtitle: 'Estadio Monumental, Copa Libertadores e ídolos',
       file: 'assets/images/templates/caja/caja_river_monumental.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+    {
+      id: 'tpl_caja_river_el_mas_grande',
+      category: 'futbol_argentino',
+      name: 'River Plate — El Más Grande & Estadio',
+      subtitle: 'Escudo CARP clásico, "El Más Grande" y El Monumental',
+      file: 'assets/images/templates/caja/caja_river_el_mas_grande.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+    {
+      id: 'tpl_caja_messi_festejo',
+      category: 'futbol_argentino',
+      name: 'Lionel Messi — Festejo Selección',
+      subtitle: 'Retrato de alto contraste de Messi celebrando con la celeste y blanca',
+      file: 'assets/images/templates/caja/caja_messi_festejo.png',
       useImagePreview: true,
       isImageTemplate: true,
       itemsCountHint: 'Grabado en tapa • Sumá tu texto'
@@ -2104,7 +2376,7 @@ const PRODUCT_TEMPLATES = {
       itemsCountHint: 'Grabado en tapa • Sumá tu texto'
     },
 
-    // --- ANIME & PERSONAJES (3) ---
+    // --- ANIME & PERSONAJES (5) ---
     {
       id: 'tpl_caja_diarios_apotecaria',
       category: 'personajes',
@@ -2135,14 +2407,54 @@ const PRODUCT_TEMPLATES = {
       isImageTemplate: true,
       itemsCountHint: 'Grabado en tapa • Sumá tu texto'
     },
+    {
+      id: 'tpl_caja_dragon_ball_z_collage',
+      category: 'personajes',
+      name: 'Dragon Ball Z — Collage Guerreros Z',
+      subtitle: 'Gokú, Vegeta, Gohan, Cell, Freezer y Majin Boo',
+      file: 'assets/images/templates/caja/caja_dragon_ball_z_collage.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+    {
+      id: 'tpl_caja_dragon_ball_z_goku',
+      category: 'personajes',
+      name: 'Dragon Ball Z — Gokú Super Saiyajin',
+      subtitle: 'Ilustración de Gokú y logo oficial Dragon Ball Z',
+      file: 'assets/images/templates/caja/caja_dragon_ball_z_goku.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
 
-    // --- ROCK NACIONAL & CUARTETO (1) ---
+    // --- ROCK NACIONAL & CUARTETO (3) ---
     {
       id: 'tpl_caja_callejeros_airbag',
       category: 'rock_cuarteto',
       name: 'Callejeros x Airbag',
       subtitle: 'Collage rockero con CJS y Airbag en vivo',
       file: 'assets/images/templates/caja/caja_callejeros_airbag.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+    {
+      id: 'tpl_caja_pastillas_del_abuelo',
+      category: 'rock_cuarteto',
+      name: 'Las Pastillas del Abuelo',
+      subtitle: 'Logo clásico y símbolos musicales de Las Pastillas',
+      file: 'assets/images/templates/caja/caja_pastillas_del_abuelo.png',
+      useImagePreview: true,
+      isImageTemplate: true,
+      itemsCountHint: 'Grabado en tapa • Sumá tu texto'
+    },
+    {
+      id: 'tpl_caja_airbag_calaveras',
+      category: 'rock_cuarteto',
+      name: 'Airbag — Calaveras & 96',
+      subtitle: 'Logo Airbag, 96, calaveras en llamas y bandera argentina',
+      file: 'assets/images/templates/caja/caja_airbag_calaveras.png',
       useImagePreview: true,
       isImageTemplate: true,
       itemsCountHint: 'Grabado en tapa • Sumá tu texto'
