@@ -234,141 +234,405 @@
       border-color: #ffffff;
     }
 
+    /* Grilla Mayorista: Desktop 3-4 cols y Mobile 2 cols estilo ficha limpia */
+    #wholesale-products-grid.products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
     .ws-product-card {
-      background: #111111;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-      color: #ffffff;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      color: #111111;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
     }
 
     .ws-product-card:hover {
-      transform: translateY(-3px);
-      border-color: #ffffff;
+      transform: translateY(-2px);
+      border-color: #cbd5e1;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
     }
 
     .ws-product-img-wrap {
       position: relative;
-      height: 220px;
-      background: #ffffff;
+      aspect-ratio: 1 / 1;
+      margin: 12px 12px 0;
+      border-radius: 12px;
+      background: #f6f6f5;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 10px;
+      overflow: hidden;
     }
 
     .ws-product-img-wrap img {
       width: 100%;
       height: 100%;
       object-fit: contain;
+      transition: opacity 0.18s ease, transform 0.22s ease;
+    }
+
+    .ws-product-img-wrap img.ws-img-swapping {
+      opacity: 0.35;
+      transform: scale(0.96);
+    }
+
+    .ws-img-color-tag {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #18181b;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .ws-img-color-tag .ws-color-dot {
+      width: 9px;
+      height: 9px;
     }
 
     .ws-product-body {
-      padding: 18px;
+      padding: 12px 14px 14px;
       display: flex;
       flex-direction: column;
       flex: 1;
-      color: #ffffff;
+      color: #111111;
     }
 
     .ws-product-title {
       font-family: var(--font-heading);
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 12px;
-      line-height: 1.3;
+      color: #111111;
+      margin: 0 0 8px;
+      line-height: 1.25;
+      min-height: 2.5em;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
-    .ws-price-box {
-      background: #000000;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: auto;
-      margin-bottom: 14px;
+    .ws-price-header-block {
+      margin-bottom: 10px;
     }
 
-    .ws-retail-ref {
-      font-size: 0.76rem;
-      color: rgba(255, 255, 255, 0.7);
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 4px;
-    }
-
-    .ws-main-price-row {
+    .ws-price-caption-row {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .ws-price-caption {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #52525b;
+    }
+
+    .ws-pvp-ref {
+      font-size: 0.7rem;
+      color: #a1a1aa;
+      text-decoration: line-through;
+      white-space: nowrap;
+    }
+
+    .ws-main-price-line {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
     }
 
     .ws-price-val {
       font-family: var(--font-heading);
       font-size: 1.4rem;
       font-weight: 900;
-      color: #ffffff;
+      color: #111111;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
     }
 
-    .ws-qty-row {
+    .ws-price-unit {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #52525b;
+    }
+
+    /* Escala por cantidad compacta (sin porcentajes -X% OFF ni recuadro grande) */
+    .ws-tier-section {
+      margin-bottom: 10px;
+    }
+
+    .ws-tier-label {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #18181b;
+      margin-bottom: 6px;
     }
 
-    .ws-qty-stepper {
+    .ws-tier-label i {
+      color: #c5a059;
+      font-size: 0.78rem;
+    }
+
+    .ws-tier-box {
+      background: #f4f6f8;
+      border-radius: 10px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .ws-tier-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      color: #3f3f46;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .ws-tier-row + .ws-tier-row {
+      border-top: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .ws-tier-row .tier-title {
+      font-weight: 600;
+      color: #3f3f46;
+      white-space: nowrap;
+    }
+
+    .ws-tier-row .tier-price {
+      font-weight: 800;
+      color: #0f766e;
+      white-space: nowrap;
+    }
+
+    .ws-tier-row.is-active {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .ws-tier-row.is-active .tier-title {
+      color: #ffffff;
+    }
+
+    .ws-tier-row.is-active .tier-price {
+      color: #4ade80;
+    }
+
+    /* Selector por color con mini-steppers y cambio automático de foto */
+    .ws-colors-section {
+      margin-bottom: 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ws-colors-hint {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #52525b;
+      margin-bottom: 6px;
+      text-align: right;
+    }
+
+    .ws-color-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ws-color-qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 3px 4px;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .ws-color-qty-row.is-previewing {
+      background: #f4f4f5;
+    }
+
+    .ws-color-label-btn {
       display: inline-flex;
       align-items: center;
-      background: #000000;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 8px;
-      height: 42px;
-    }
-
-    .ws-qty-btn {
-      width: 32px;
-      height: 100%;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 1rem;
-      background: transparent;
-      border: none;
-      cursor: pointer;
-    }
-
-    .ws-qty-input {
-      width: 42px;
-      text-align: center;
-      background: transparent;
-      border: none;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 0.9rem;
-    }
-
-    .btn-ws-add-cart {
+      gap: 7px;
+      min-width: 0;
       flex: 1;
-      height: 42px;
-      background: #ffffff;
-      color: #000000;
+      background: transparent;
+      border: none;
+      padding: 2px 0;
+      cursor: pointer;
+      text-align: left;
+      color: #18181b;
+    }
+
+    .ws-color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid #cbd5e1;
+      display: inline-block;
+    }
+
+    .ws-color-name {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #18181b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ws-color-qty-row.is-previewing .ws-color-name {
       font-weight: 800;
-      font-size: 0.82rem;
-      border-radius: 8px;
-      border: 1.5px solid #ffffff;
+      color: #09090b;
+    }
+
+    .ws-mini-stepper {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 1px solid #d4d4d8;
+      border-radius: 999px;
+      height: 26px;
+      min-width: 72px;
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .ws-mini-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #3f3f46;
+      font-size: 0.85rem;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: all 0.2s;
+      transition: background 0.15s ease, color 0.15s ease;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .ws-mini-btn:hover {
+      background: #f4f4f5;
+      color: #09090b;
+    }
+
+    .ws-mini-input {
+      width: 26px;
+      text-align: center;
+      border: none;
+      background: transparent;
+      color: #111111;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 0;
+      -moz-appearance: textfield;
+    }
+
+    .ws-mini-input::-webkit-outer-spin-button,
+    .ws-mini-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .ws-card-footer-block {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid #f4f4f5;
+    }
+
+    .ws-card-total-line {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #111111;
+      margin-bottom: 5px;
+      line-height: 1.25;
+    }
+
+    .ws-min-status-wrap {
+      margin-bottom: 10px;
+    }
+
+    .ws-min-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .ws-min-pill.ok {
+      background: #ecfdf5;
+      color: #15803d;
+    }
+
+    .ws-min-pill.warn {
+      background: #fffbeb;
+      color: #b45309;
+    }
+
+    .btn-ws-add-cart {
+      width: 100%;
+      height: 40px;
+      background: #111111;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.86rem;
+      border-radius: 10px;
+      border: 1.5px solid #111111;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.2s ease;
     }
 
     .btn-ws-add-cart:hover {
-      background: #000000;
-      color: #ffffff;
+      background: #27272a;
+      border-color: #27272a;
     }
 
     @media (max-width: 768px) {
@@ -442,35 +706,125 @@
         font-size: 0.78rem !important;
       }
 
+      #wholesale-products-grid.products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+      }
+
+      .ws-product-card {
+        border-radius: 14px !important;
+      }
+
       .ws-product-img-wrap {
-        height: 185px !important;
+        margin: 8px 8px 0 !important;
+        padding: 6px !important;
+        border-radius: 10px !important;
+      }
+
+      .ws-img-color-tag {
+        left: 5px;
+        bottom: 5px;
+        padding: 2px 6px;
+        font-size: 0.6rem;
       }
 
       .ws-product-body {
-        padding: 14px !important;
+        padding: 9px 9px 11px !important;
       }
 
       .ws-product-title {
-        font-size: 0.94rem !important;
+        font-size: 0.84rem !important;
+        margin-bottom: 6px !important;
+        min-height: 2.5em !important;
+      }
+
+      .ws-pvp-ref {
+        display: none !important;
+      }
+
+      .ws-price-caption {
+        font-size: 0.68rem !important;
       }
 
       .ws-price-val {
-        font-size: 1.2rem !important;
+        font-size: 1.08rem !important;
       }
 
-      .ws-qty-row {
-        flex-wrap: wrap !important;
-        gap: 8px !important;
+      .ws-price-unit {
+        font-size: 0.68rem !important;
       }
 
-      .ws-qty-stepper {
-        flex: 0 0 auto !important;
+      .ws-tier-label {
+        font-size: 0.67rem !important;
+        gap: 4px !important;
+      }
+
+      .ws-tier-box {
+        padding: 4px 5px !important;
+        border-radius: 8px !important;
+      }
+
+      .ws-tier-row {
+        padding: 3px 4px !important;
+        font-size: 0.66rem !important;
+      }
+
+      .ws-colors-hint {
+        font-size: 0.62rem !important;
+        margin-bottom: 5px !important;
+      }
+
+      .ws-color-list {
+        gap: 4px !important;
+      }
+
+      .ws-color-qty-row {
+        padding: 2px 2px !important;
+        gap: 3px !important;
+      }
+
+      .ws-color-label-btn {
+        gap: 5px !important;
+      }
+
+      .ws-color-dot {
+        width: 10px !important;
+        height: 10px !important;
+      }
+
+      .ws-color-name {
+        font-size: 0.66rem !important;
+      }
+
+      .ws-mini-stepper {
+        height: 23px !important;
+        min-width: 58px !important;
+      }
+
+      .ws-mini-btn {
+        width: 19px !important;
+        height: 19px !important;
+        font-size: 0.76rem !important;
+      }
+
+      .ws-mini-input {
+        width: 20px !important;
+        font-size: 0.68rem !important;
+      }
+
+      .ws-card-total-line {
+        font-size: 0.71rem !important;
+      }
+
+      .ws-min-pill {
+        font-size: 0.62rem !important;
+        padding: 2px 6px !important;
       }
 
       .btn-ws-add-cart {
-        flex: 1 1 130px !important;
-        font-size: 0.78rem !important;
-        padding: 0 10px !important;
+        height: 36px !important;
+        font-size: 0.76rem !important;
+        border-radius: 9px !important;
       }
     }
 
@@ -1126,75 +1480,186 @@
       return 0;
     }
 
+    function getWholesaleDefaultColorCounts(prod) {
+      const colors = Array.isArray(prod.colors) ? prod.colors.filter(Boolean) : [];
+      if (colors.length <= 1) return null;
+      const counts = {};
+      colors.forEach(c => { counts[c] = 0; });
+      // Distribución inicial inteligente que suma 5 unidades (mínimo mayorista), ej: 5 colores -> 1 c/u, 3 colores -> 2,2,1
+      const base = Math.floor(B2B_MIN_UNITS / colors.length);
+      let rem = B2B_MIN_UNITS - base * colors.length;
+      colors.forEach(c => {
+        counts[c] = base + (rem > 0 ? 1 : 0);
+        if (rem > 0) rem--;
+      });
+      return counts;
+    }
+
+    function formatB2BColorBreakdown(breakdown) {
+      if (!breakdown || typeof breakdown !== 'object') return '';
+      return Object.entries(breakdown)
+        .filter(([, q]) => Number(q) > 0)
+        .map(([c, q]) => `${c}: ${q}`)
+        .join(', ');
+    }
+
+    function previewWholesaleColor(prodId, colorName) {
+      const prod = (typeof PRODUCTS_DATA !== 'undefined' ? PRODUCTS_DATA : []).find(p => p.id === prodId);
+      if (!prod || !colorName) return;
+
+      const card = document.getElementById(`ws-card-${prodId}`);
+      if (card) {
+        card.querySelectorAll('.ws-color-qty-row').forEach(row => {
+          row.classList.toggle('is-previewing', row.getAttribute('data-color') === colorName);
+        });
+      }
+
+      const imgEl = document.getElementById(`ws-img-${prodId}`);
+      const tagEl = document.getElementById(`ws-img-color-tag-${prodId}`);
+      const resolved = typeof window.getProductImageForColor === 'function'
+        ? window.getProductImageForColor(prod, colorName)
+        : { src: prod.image, hasExact: false };
+
+      if (imgEl && resolved.src) {
+        const currentAttr = imgEl.getAttribute('data-current-src') || imgEl.getAttribute('src') || '';
+        if (currentAttr !== resolved.src) {
+          imgEl.classList.add('ws-img-swapping');
+          imgEl.setAttribute('data-current-src', resolved.src);
+          setTimeout(() => {
+            imgEl.src = resolved.src;
+            imgEl.classList.remove('ws-img-swapping');
+          }, 90);
+        }
+      }
+
+      if (tagEl) {
+        const swatch = typeof window.getProductColorSwatch === 'function'
+          ? window.getProductColorSwatch(colorName)
+          : { bg: '#111111', border: '#111111' };
+        tagEl.innerHTML = `<span class="ws-color-dot" style="background: ${swatch.bg}; border-color: ${swatch.border};"></span><span>${colorName}</span>`;
+        tagEl.style.display = 'inline-flex';
+      }
+    }
+
+    function getCardColorQtyState(prodId) {
+      const card = document.getElementById(`ws-card-${prodId}`);
+      if (!card) return { total: 5, breakdown: null };
+      const colorInputs = card.querySelectorAll('.ws-color-qty-input');
+      if (colorInputs.length > 0) {
+        const breakdown = {};
+        let total = 0;
+        colorInputs.forEach(inp => {
+          const color = inp.getAttribute('data-color');
+          const val = Math.max(0, parseInt(inp.value, 10) || 0);
+          if (color) breakdown[color] = val;
+          total += val;
+        });
+        return { total, breakdown };
+      }
+      const singleInp = document.getElementById(`ws-qty-${prodId}`);
+      const val = singleInp ? Math.max(0, parseInt(singleInp.value, 10) || 0) : 5;
+      return { total: val, breakdown: null };
+    }
+
+    function changeCardColorQty(prodId, colorIdx, delta) {
+      const input = document.getElementById(`ws-cqty-${prodId}-${colorIdx}`);
+      if (!input) return;
+      const colorName = input.getAttribute('data-color');
+      const current = Math.max(0, parseInt(input.value, 10) || 0);
+      input.value = Math.max(0, current + delta);
+      if (colorName) previewWholesaleColor(prodId, colorName);
+      updateCardWsLivePreview(prodId);
+    }
+
     function changeCardWsQty(prodId, delta) {
       const input = document.getElementById(`ws-qty-${prodId}`);
       if (!input) return;
-      const current = parseInt(input.value, 10) || 5;
-      input.value = Math.max(1, current + delta);
+      const current = Math.max(0, parseInt(input.value, 10) || 0);
+      input.value = Math.max(0, current + delta);
       updateCardWsLivePreview(prodId);
     }
 
     function updateCardWsLivePreview(prodId) {
       const prod = (typeof PRODUCTS_DATA !== 'undefined' ? PRODUCTS_DATA : []).find(p => p.id === prodId);
       if (!prod) return;
-      const input = document.getElementById(`ws-qty-${prodId}`);
-      const qty = input ? Math.max(1, parseInt(input.value, 10) || 1) : 5;
-      const unitPrice = getWholesaleTierPrice(prod, qty);
-      const subtotal = unitPrice * qty;
-      const discountPct = getWholesaleTierDiscountPct(qty);
+
+      const { total } = getCardColorQtyState(prodId);
+      const effectiveQty = total > 0 ? total : 5;
+      const unitPrice = getWholesaleTierPrice(prod, effectiveQty);
+      const subtotal = unitPrice * total;
 
       const priceValEl = document.getElementById(`ws-price-val-${prodId}`);
       if (priceValEl) priceValEl.textContent = formatB2BARS(unitPrice);
 
-      const subtotalEl = document.getElementById(`ws-subtotal-val-${prodId}`);
-      if (subtotalEl) {
-        subtotalEl.innerHTML = `${qty} u. × ${formatB2BARS(unitPrice)} = <b style="color: #111111;">${formatB2BARS(subtotal)}</b>` +
-          (discountPct > 0 ? ` <span style="background: #111111; color: #ffffff; padding: 1px 6px; border-radius: 4px; font-size: 0.68rem; margin-left: 4px; font-weight: 800;">¡${discountPct}% OFF EXTRA!</span>` : '');
+      const totalLineEl = document.getElementById(`ws-total-line-${prodId}`);
+      if (totalLineEl) {
+        totalLineEl.textContent = `Total: ${total} u. (${formatB2BARS(subtotal)})`;
+      }
+
+      const minBadgeEl = document.getElementById(`ws-min-badge-${prodId}`);
+      if (minBadgeEl) {
+        if (total >= B2B_MIN_UNITS) {
+          minBadgeEl.innerHTML = `<span class="ws-min-pill ok"><i class="fas fa-check"></i> Mín. alcanzado</span>`;
+        } else {
+          const faltan = B2B_MIN_UNITS - total;
+          minBadgeEl.innerHTML = `<span class="ws-min-pill warn">Faltan ${faltan} u. (mín. 5)</span>`;
+        }
       }
 
       // Resaltar escala activa (50 a 100, 100 a 300, +300 u.)
       const chip50 = document.getElementById(`tier-chip-50-${prodId}`);
       const chip100 = document.getElementById(`tier-chip-100-${prodId}`);
       const chip300 = document.getElementById(`tier-chip-300-${prodId}`);
-
-      const setChipStyle = (chip, isAct) => {
-        if (!chip) return;
-        chip.style.background = isAct ? '#111111' : '#f8fafc';
-        chip.style.color = isAct ? '#ffffff' : '#475569';
-        chip.style.borderColor = isAct ? '#111111' : '#e2e8f0';
-        chip.style.boxShadow = isAct ? '0 2px 8px rgba(0,0,0,0.18)' : 'none';
-        const titleEl = chip.querySelector('.tier-title');
-        const priceEl = chip.querySelector('.tier-price');
-        if (titleEl) titleEl.style.color = isAct ? '#ffffff' : '#0f172a';
-        if (priceEl) priceEl.style.color = isAct ? '#4ade80' : '#15803d';
-      };
-
-      setChipStyle(chip50, qty >= 50 && qty <= 100);
-      setChipStyle(chip100, qty > 100 && qty <= 300);
-      setChipStyle(chip300, qty > 300);
+      if (chip50) chip50.classList.toggle('is-active', total >= 50 && total <= 100);
+      if (chip100) chip100.classList.toggle('is-active', total > 100 && total <= 300);
+      if (chip300) chip300.classList.toggle('is-active', total > 300);
     }
 
     function addToB2BCart(prodId) {
       const prod = (typeof PRODUCTS_DATA !== 'undefined' ? PRODUCTS_DATA : []).find(p => p.id === prodId);
       if (!prod) return;
 
-      const qtyInput = document.getElementById(`ws-qty-${prodId}`);
-      const qtyToAdd = qtyInput ? Math.max(1, parseInt(qtyInput.value, 10) || 1) : 5;
+      const { total, breakdown } = getCardColorQtyState(prodId);
+      if (total <= 0) {
+        alert('Seleccioná al menos 1 unidad para agregar al Carrito Mayorista.');
+        return;
+      }
+
+      // Elegir imagen representativa según el color con mayor cantidad o el activo en la tarjeta
+      let chosenImg = prod.image;
+      const cardImg = document.getElementById(`ws-img-${prodId}`);
+      if (cardImg && cardImg.getAttribute('src')) {
+        chosenImg = cardImg.getAttribute('src');
+      }
+
+      const cleanBreakdown = {};
+      if (breakdown) {
+        Object.entries(breakdown).forEach(([c, q]) => {
+          if (Number(q) > 0) cleanBreakdown[c] = Number(q);
+        });
+      }
 
       const existing = b2bCart.find(item => item.id === prod.id);
       if (existing) {
-        existing.quantity += qtyToAdd;
+        existing.quantity += total;
         existing.price = getWholesaleTierPrice(prod, existing.quantity);
+        if (Object.keys(cleanBreakdown).length > 0) {
+          existing.colorBreakdown = existing.colorBreakdown || {};
+          Object.entries(cleanBreakdown).forEach(([c, q]) => {
+            existing.colorBreakdown[c] = (existing.colorBreakdown[c] || 0) + q;
+          });
+        }
       } else {
-        const unitPrice = getWholesaleTierPrice(prod, qtyToAdd);
+        const unitPrice = getWholesaleTierPrice(prod, total);
         b2bCart.push({
           id: prod.id,
           name: prod.name,
           price: unitPrice,
           retailPrice: prod.price,
           cost: prod.cost || Math.round(unitPrice * 0.75),
-          image: prod.image,
-          quantity: qtyToAdd
+          image: chosenImg,
+          quantity: total,
+          colorBreakdown: Object.keys(cleanBreakdown).length > 0 ? cleanBreakdown : null
         });
       }
 
@@ -1313,11 +1778,13 @@
 
       container.innerHTML = b2bCart.map(item => {
         const discountPct = getWholesaleTierDiscountPct(item.quantity);
+        const colorDetail = formatB2BColorBreakdown(item.colorBreakdown);
         return `
           <div style="display: flex; gap: 12px; align-items: center; padding: 12px; background: #f8f9fa; border: 1px solid #e4e4e7; border-radius: 10px; margin-bottom: 10px; color: #111111;">
             <img src="${item.image}" alt="${item.name}" style="width: 56px; height: 56px; object-fit: contain; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 6px; padding: 3px; flex-shrink: 0;" />
             <div style="flex: 1; min-width: 0;">
               <div style="font-size: 0.86rem; font-weight: 800; color: #111111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.name}</div>
+              ${colorDetail ? `<div style="font-size: 0.72rem; color: #3f3f46; font-weight: 600; margin-top: 2px;">Colores: ${colorDetail}</div>` : ''}
               <div style="font-size: 0.78rem; color: #52525b; margin: 2px 0 6px;">
                 ${formatB2BARS(item.price)} c/u • Subtotal: <b style="color: #111111;">${formatB2BARS(item.price * item.quantity)}</b>
                 ${discountPct > 0 ? `<span style="background: #111111; color: #ffffff; padding: 1px 6px; border-radius: 4px; font-size: 0.68rem; margin-left: 4px; font-weight: 800;">${discountPct}% OFF</span>` : ''}
@@ -1462,64 +1929,123 @@
         const tier50Price = getWholesaleTierPrice(p, 50);
         const tier100Price = getWholesaleTierPrice(p, 100);
         const tier300Price = getWholesaleTierPrice(p, 301);
+        const colors = Array.isArray(p.colors) ? p.colors.filter(Boolean) : [];
+        const hasMultiColors = colors.length > 1;
+        const defaultCounts = hasMultiColors ? getWholesaleDefaultColorCounts(p) : null;
+        const firstColor = colors.length > 0 ? colors[0] : null;
+        const initialResolved = firstColor && typeof window.getProductImageForColor === 'function'
+          ? window.getProductImageForColor(p, firstColor)
+          : { src: p.image, hasExact: false };
+        const initialImg = initialResolved.src || p.image;
+        const firstSwatch = firstColor && typeof window.getProductColorSwatch === 'function'
+          ? window.getProductColorSwatch(firstColor)
+          : { bg: '#111111', border: '#111111' };
+
+        let colorControlsHtml = '';
+        if (hasMultiColors) {
+          colorControlsHtml = `
+            <div class="ws-colors-section">
+              <div class="ws-colors-hint">(Mín. 5 u. en total):</div>
+              <div class="ws-color-list">
+                ${colors.map((color, idx) => {
+                  const sw = typeof window.getProductColorSwatch === 'function'
+                    ? window.getProductColorSwatch(color)
+                    : { bg: '#111111', border: '#111111' };
+                  const initVal = defaultCounts[color] || 0;
+                  const safeColorAttr = color.replace(/"/g, '&quot;');
+                  const safeColorJs = color.replace(/'/g, "\\'");
+                  return `
+                    <div class="ws-color-qty-row ${idx === 0 ? 'is-previewing' : ''}" data-color="${safeColorAttr}">
+                      <button type="button" class="ws-color-label-btn" onclick="previewWholesaleColor('${p.id}', '${safeColorJs}')" title="Ver color ${safeColorAttr}">
+                        <span class="ws-color-dot" style="background: ${sw.bg}; border-color: ${sw.border};"></span>
+                        <span class="ws-color-name">${color}</span>
+                      </button>
+                      <div class="ws-mini-stepper">
+                        <button type="button" class="ws-mini-btn" onclick="changeCardColorQty('${p.id}', ${idx}, -1)" aria-label="Restar ${safeColorAttr}">−</button>
+                        <input type="number" id="ws-cqty-${p.id}-${idx}" class="ws-mini-input ws-color-qty-input" data-color="${safeColorAttr}" value="${initVal}" min="0"
+                          onfocus="previewWholesaleColor('${p.id}', '${safeColorJs}')"
+                          oninput="previewWholesaleColor('${p.id}', '${safeColorJs}'); updateCardWsLivePreview('${p.id}')" />
+                        <button type="button" class="ws-mini-btn" onclick="changeCardColorQty('${p.id}', ${idx}, 1)" aria-label="Sumar ${safeColorAttr}">+</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        } else {
+          const singleLabel = firstColor || 'Unidades';
+          colorControlsHtml = `
+            <div class="ws-colors-section">
+              <div class="ws-colors-hint">(Mín. 5 u. en total):</div>
+              <div class="ws-color-list">
+                <div class="ws-color-qty-row is-previewing">
+                  <span class="ws-color-label-btn" style="cursor: default;">
+                    ${firstColor ? `<span class="ws-color-dot" style="background: ${firstSwatch.bg}; border-color: ${firstSwatch.border};"></span>` : ''}
+                    <span class="ws-color-name">${singleLabel}</span>
+                  </span>
+                  <div class="ws-mini-stepper">
+                    <button type="button" class="ws-mini-btn" onclick="changeCardWsQty('${p.id}', -1)" aria-label="Restar cantidad">−</button>
+                    <input type="number" id="ws-qty-${p.id}" class="ws-mini-input" value="5" min="0" oninput="updateCardWsLivePreview('${p.id}')" />
+                    <button type="button" class="ws-mini-btn" onclick="changeCardWsQty('${p.id}', 1)" aria-label="Sumar cantidad">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
 
         return `
           <article class="ws-product-card" id="ws-card-${p.id}">
             <div class="ws-product-img-wrap">
-              <img src="${p.image}" alt="${p.name}" loading="lazy" />
+              <img id="ws-img-${p.id}" src="${initialImg}" data-current-src="${initialImg}" alt="${p.name}" loading="lazy" />
+              ${firstColor ? `<span class="ws-img-color-tag" id="ws-img-color-tag-${p.id}"><span class="ws-color-dot" style="background: ${firstSwatch.bg}; border-color: ${firstSwatch.border};"></span><span>${firstColor}</span></span>` : ''}
             </div>
             <div class="ws-product-body">
-              <h3 class="ws-product-title">${p.name}</h3>
+              <h3 class="ws-product-title" title="${p.name}">${p.name}</h3>
 
-              <!-- Escala Mayorista por Cantidad (Diseño limpio, prolijo y ordenado) -->
-              <div class="ws-tier-pills-bar" style="background: #ffffff; border: 1.5px solid #e4e4e7; border-radius: 10px; padding: 10px 8px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid #f4f4f5;">
-                  <span style="font-size: 0.72rem; font-weight: 800; color: #18181b; text-transform: uppercase; letter-spacing: 0.4px;">
-                    <i class="fas fa-layer-group" style="color: #c5a059; margin-right: 4px;"></i> Escala por Cantidad
-                  </span>
-                  <span style="font-size: 0.68rem; color: #71717a; font-weight: 600;">Mín. 5 u.</span>
+              <div class="ws-price-header-block">
+                <div class="ws-price-caption-row">
+                  <span class="ws-price-caption">Precio Mayorista</span>
+                  <span class="ws-pvp-ref" title="PVP Sugerido Minorista">PVP ${formatB2BARS(p.price)}</span>
                 </div>
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center;">
-                  <div id="tier-chip-50-${p.id}" style="font-size: 0.7rem; padding: 6px 3px; border-radius: 8px; background: #f8fafc; border: 1.5px solid #e2e8f0; color: #475569; transition: all 0.2s ease;">
-                    <div class="tier-title" style="font-weight: 800; font-size: 0.68rem; color: #0f172a; margin-bottom: 2px;">50 a 100 u.</div>
-                    <div class="tier-price" style="font-weight: 900; color: #15803d; font-size: 0.78rem;">${formatB2BARS(tier50Price)}</div>
-                    <div style="font-size: 0.6rem; color: #64748b; font-weight: 700; margin-top: 1px;">-8% OFF</div>
-                  </div>
-                  <div id="tier-chip-100-${p.id}" style="font-size: 0.7rem; padding: 6px 3px; border-radius: 8px; background: #f8fafc; border: 1.5px solid #e2e8f0; color: #475569; transition: all 0.2s ease;">
-                    <div class="tier-title" style="font-weight: 800; font-size: 0.68rem; color: #0f172a; margin-bottom: 2px;">100 a 300 u.</div>
-                    <div class="tier-price" style="font-weight: 900; color: #15803d; font-size: 0.78rem;">${formatB2BARS(tier100Price)}</div>
-                    <div style="font-size: 0.6rem; color: #64748b; font-weight: 700; margin-top: 1px;">-15% OFF</div>
-                  </div>
-                  <div id="tier-chip-300-${p.id}" style="font-size: 0.7rem; padding: 6px 3px; border-radius: 8px; background: #f8fafc; border: 1.5px solid #e2e8f0; color: #475569; transition: all 0.2s ease;">
-                    <div class="tier-title" style="font-weight: 800; font-size: 0.68rem; color: #0f172a; margin-bottom: 2px;">+300 u.</div>
-                    <div class="tier-price" style="font-weight: 900; color: #15803d; font-size: 0.78rem;">${formatB2BARS(tier300Price)}</div>
-                    <div style="font-size: 0.6rem; color: #64748b; font-weight: 700; margin-top: 1px;">-22% OFF</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="ws-price-box">
-                <div class="ws-retail-ref">
-                  <span>PVP Sugerido Minorista:</span>
-                  <span style="text-decoration: line-through;">${formatB2BARS(p.price)}</span>
-                </div>
-                <div class="ws-main-price-row">
-                  <span style="font-size: 0.78rem; font-weight: 700; color: #111111;">Precio Mayorista:</span>
+                <div class="ws-main-price-line">
                   <span class="ws-price-val" id="ws-price-val-${p.id}">${formatB2BARS(basePrice)}</span>
-                </div>
-                <div id="ws-subtotal-val-${p.id}" style="font-size: 0.74rem; color: #52525b; margin-top: 4px; text-align: right;">
-                  5 u. × ${formatB2BARS(basePrice)} = <b style="color: #111111;">${formatB2BARS(basePrice * 5)}</b>
+                  <span class="ws-price-unit">/ u.</span>
                 </div>
               </div>
 
-              <div class="ws-qty-row">
-                <div class="ws-qty-stepper">
-                  <button type="button" class="ws-qty-btn" onclick="changeCardWsQty('${p.id}', -1)">−</button>
-                  <input type="number" id="ws-qty-${p.id}" class="ws-qty-input" value="5" min="1" oninput="updateCardWsLivePreview('${p.id}')" />
-                  <button type="button" class="ws-qty-btn" onclick="changeCardWsQty('${p.id}', 1)">+</button>
+              <!-- Escala por cantidad compacta sin porcentajes -X% OFF -->
+              <div class="ws-tier-section">
+                <div class="ws-tier-label">
+                  <i class="fas fa-layer-group"></i>
+                  <span>Escala por cantidad</span>
+                </div>
+                <div class="ws-tier-box">
+                  <div class="ws-tier-row" id="tier-chip-50-${p.id}">
+                    <span class="tier-title">50 a 100 u.</span>
+                    <span class="tier-price">${formatB2BARS(tier50Price)}</span>
+                  </div>
+                  <div class="ws-tier-row" id="tier-chip-100-${p.id}">
+                    <span class="tier-title">100 a 300 u.</span>
+                    <span class="tier-price">${formatB2BARS(tier100Price)}</span>
+                  </div>
+                  <div class="ws-tier-row" id="tier-chip-300-${p.id}">
+                    <span class="tier-title">+300 u.</span>
+                    <span class="tier-price">${formatB2BARS(tier300Price)}</span>
+                  </div>
+                </div>
+              </div>
+
+              ${colorControlsHtml}
+
+              <div class="ws-card-footer-block">
+                <div class="ws-card-total-line" id="ws-total-line-${p.id}">Total: 5 u. (${formatB2BARS(basePrice * 5)})</div>
+                <div class="ws-min-status-wrap" id="ws-min-badge-${p.id}">
+                  <span class="ws-min-pill ok"><i class="fas fa-check"></i> Mín. alcanzado</span>
                 </div>
                 <button type="button" class="btn-ws-add-cart" onclick="addToB2BCart('${p.id}')">
-                  <i class="fas fa-cart-plus"></i> Agregar
+                  <i class="fas fa-shopping-cart"></i> Agregar
                 </button>
               </div>
             </div>
@@ -1751,10 +2277,11 @@
         <div style="max-height: 120px; overflow-y: auto; margin-bottom: 8px; padding-right: 4px; font-size: 0.8rem; color: #52525b;">
           ${b2bCart.map(i => {
             const disc = getWholesaleTierDiscountPct(i.quantity);
+            const cText = formatB2BColorBreakdown(i.colorBreakdown);
             return `
-              <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                <span>${i.quantity}x ${i.name} ${disc > 0 ? `<b style="color: #16a34a;">(${disc}% OFF)</b>` : ''}</span>
-                <span style="font-weight: 700; color: #111111;">${formatB2BARS(i.price * i.quantity)}</span>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 4px; gap: 8px;">
+                <span>${i.quantity}x ${i.name}${cText ? ` <small style="color:#52525b;">(${cText})</small>` : ''} ${disc > 0 ? `<b style="color: #16a34a;">(${disc}% OFF)</b>` : ''}</span>
+                <span style="font-weight: 700; color: #111111; white-space: nowrap;">${formatB2BARS(i.price * i.quantity)}</span>
               </div>
             `;
           }).join('')}
@@ -1831,7 +2358,10 @@
       const transferDiscount = (paymentMethod === 'transferencia') ? Math.round(subtotalMayorista * 0.10) : 0;
       const totalFinal = Math.max(0, subtotalMayorista - transferDiscount + shippingCost);
       const totalCost = b2bCart.reduce((acc, i) => acc + ((i.cost || Math.round(i.price * 0.75)) * i.quantity), 0);
-      const itemsSummary = b2bCart.map(i => `${i.quantity}x ${i.name}`).join(', ');
+      const itemsSummary = b2bCart.map(i => {
+        const cText = formatB2BColorBreakdown(i.colorBreakdown);
+        return `${i.quantity}x ${i.name}${cText ? ` (${cText})` : ''}`;
+      }).join(', ');
 
       const orderId = 'B2B-MR-' + Math.floor(100000 + Math.random() * 900000);
 
@@ -1930,7 +2460,10 @@
       // WhatsApp receipt
       const waBtn = document.getElementById('b2b-btn-whatsapp-receipt');
       if (waBtn) {
-        const lines = b2bCart.map(i => `• ${i.quantity}x ${i.name} (${formatB2BARS(i.price * i.quantity)})`).join('\n');
+        const lines = b2bCart.map(i => {
+          const cText = formatB2BColorBreakdown(i.colorBreakdown);
+          return `• ${i.quantity}x ${i.name}${cText ? ` [${cText}]` : ''} (${formatB2BARS(i.price * i.quantity)})`;
+        }).join('\n');
         const msg = `¡Hola Mates Río! Acabo de confirmar mi *Pedido Mayorista #${orderId}*:\n\n` +
           `🏢 *Empresa / Comercio:* ${company}\n` +
           `👤 *Responsable:* ${name}\n` +

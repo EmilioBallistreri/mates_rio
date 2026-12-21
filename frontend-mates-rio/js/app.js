@@ -2460,6 +2460,9 @@ function saveUserLocation(event) {
 // QUICK VIEW MODAL
 // ==========================================================================
 let currentQuickViewProduct = null;
+let currentQuickViewColor = null;
+let currentQuickViewGallery = [];
+let currentQuickViewImgIndex = 0;
 
 function openQuickView(productId) {
   if (typeof PRODUCTS_DATA === 'undefined') return;
@@ -2560,13 +2563,32 @@ function addQuickViewToCart() {
   if (!currentQuickViewProduct) return;
   const qtyInput = document.getElementById('qv-qty');
   const qty = parseInt(qtyInput?.value || 1, 10);
-  addToCart(currentQuickViewProduct.id, qty);
+  const colors = Array.isArray(currentQuickViewProduct.colors) ? currentQuickViewProduct.colors.filter(Boolean) : [];
+  if (colors.length > 1 && currentQuickViewColor) {
+    const colorSlug = currentQuickViewColor.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
+    const resolved = typeof window.getProductImageForColor === 'function'
+      ? window.getProductImageForColor(currentQuickViewProduct, currentQuickViewColor)
+      : { src: currentQuickViewProduct.image };
+    window.addToCart({
+      id: `${currentQuickViewProduct.id}__${colorSlug}`,
+      productId: currentQuickViewProduct.id,
+      name: `${currentQuickViewProduct.name} (${currentQuickViewColor})`,
+      price: currentQuickViewProduct.price,
+      image: resolved.src || currentQuickViewProduct.image,
+      categoryName: currentQuickViewProduct.categoryName || '',
+      quantity: qty,
+      selectedColor: currentQuickViewColor
+    });
+  } else {
+    addToCart(currentQuickViewProduct.id, qty);
+  }
   closeQuickView();
 }
 
 function consultProductWhatsApp() {
   if (!currentQuickViewProduct) return;
-  const msg = `¡Hola Mates Río! Quisiera consultar sobre el producto: *${currentQuickViewProduct.name}* (${formatARS(currentQuickViewProduct.price)}). ¿Tienen stock disponible y me asesoran? ¡Muchas gracias!`;
+  const colorNote = currentQuickViewColor ? ` en color *${currentQuickViewColor}*` : '';
+  const msg = `¡Hola Mates Río! Quisiera consultar sobre el producto: *${currentQuickViewProduct.name}*${colorNote} (${formatARS(currentQuickViewProduct.price)}). ¿Tienen stock disponible y me asesoran? ¡Muchas gracias!`;
   const url = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
   window.open(url, '_blank');
 }
@@ -3809,15 +3831,19 @@ function filterPromosLive() {
     }).join('');
   };
 
-  // Simplificación de Vista Rápida: Sin opiniones y ficha técnica concisa
+  // Vista Rápida mejorada: Visor de fotos/ángulos a la izquierda + Selector de Colores en Ficha Técnica a la derecha
   window.openQuickView = function (productId) {
     if (typeof window.syncProductsFromStorage === 'function') {
       window.syncProductsFromStorage();
     }
     if (typeof PRODUCTS_DATA === 'undefined') return;
-    const product = PRODUCTS_DATA.find(p => p.id === productId);
+    const baseProductId = String(productId || '').split('__')[0];
+    const product = PRODUCTS_DATA.find(p => p.id === productId || p.id === baseProductId);
     if (!product) return;
     currentQuickViewProduct = product;
+
+    const colors = Array.isArray(product.colors) ? product.colors.filter(Boolean) : [];
+    currentQuickViewColor = colors.length > 0 ? colors[0] : null;
 
     const modal = document.getElementById('quick-view-modal');
     if (!modal) return;
@@ -3833,43 +3859,159 @@ function filterPromosLive() {
     const badgeEl = document.getElementById('qv-badge');
     const qtyInput = document.getElementById('qv-qty');
 
-    if (imgEl) {
-      imgEl.src = product.image;
-      imgEl.style.objectFit = 'contain';
+    // Construir lista única de fotos disponibles (galería de vistas/ángulos)
+    const rawGallery = Array.isArray(product.images) && product.images.length > 0
+      ? product.images.filter(Boolean)
+      : (product.image ? [product.image] : []);
+    currentQuickViewGallery = Array.from(new Set(rawGallery));
+    currentQuickViewImgIndex = 0;
 
-      // Galería de miniaturas si el producto tiene múltiples fotos/colores reales
-      const imgWrap = imgEl.parentElement;
-      if (imgWrap) {
-        let thumbsBar = imgWrap.querySelector('.qv-thumbs-bar');
-        const galleryImgs = Array.isArray(product.images) && product.images.length > 1 ? product.images : [];
-        if (galleryImgs.length > 1) {
-          if (!thumbsBar) {
-            thumbsBar = document.createElement('div');
-            thumbsBar.className = 'qv-thumbs-bar';
-            thumbsBar.style.cssText = 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px 8px 4px;width:100%;';
-            imgWrap.appendChild(thumbsBar);
+    // Helpers internos para sincronizar galería izquierda <-> selector de colores derecho
+    let syncColorButtonsUI = () => {};
+    let renderGalleryState = () => {};
+
+    if (imgEl) {
+      imgEl.style.objectFit = 'contain';
+      const mediaCol = imgEl.closest('.qv-media-col') || imgEl.parentElement;
+      if (mediaCol) {
+        mediaCol.classList.add('qv-media-col');
+
+        // Eliminar vieja barra de miniaturas si existía
+        const oldThumbs = mediaCol.querySelector('.qv-thumbs-bar');
+        if (oldThumbs) oldThumbs.remove();
+
+        // Envolver imgEl en .qv-stage si aún no está envuelto
+        let stage = mediaCol.querySelector('.qv-stage');
+        if (!stage) {
+          stage = document.createElement('div');
+          stage.className = 'qv-stage';
+          mediaCol.insertBefore(stage, imgEl);
+          stage.appendChild(imgEl);
+
+          const prevBtn = document.createElement('button');
+          prevBtn.type = 'button';
+          prevBtn.className = 'qv-nav-btn qv-nav-prev';
+          prevBtn.setAttribute('aria-label', 'Foto anterior');
+          prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+          stage.appendChild(prevBtn);
+
+          const nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.className = 'qv-nav-btn qv-nav-next';
+          nextBtn.setAttribute('aria-label', 'Foto siguiente');
+          nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+          stage.appendChild(nextBtn);
+
+          const counterBadge = document.createElement('span');
+          counterBadge.className = 'qv-counter-badge';
+          stage.appendChild(counterBadge);
+
+          // Soporte gestos swipe táctil en celular
+          let touchStartX = 0;
+          stage.addEventListener('touchstart', (ev) => {
+            if (ev.touches && ev.touches.length === 1) touchStartX = ev.touches[0].clientX;
+          }, { passive: true });
+          stage.addEventListener('touchend', (ev) => {
+            if (!ev.changedTouches || currentQuickViewGallery.length <= 1) return;
+            const dx = ev.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(dx) > 36) {
+              const step = dx < 0 ? 1 : -1;
+              if (typeof stage._stepGallery === 'function') stage._stepGallery(step);
+            }
+          }, { passive: true });
+        }
+
+        let angleStrip = mediaCol.querySelector('.qv-angle-strip');
+        if (!angleStrip) {
+          angleStrip = document.createElement('div');
+          angleStrip.className = 'qv-angle-strip';
+          mediaCol.appendChild(angleStrip);
+        }
+
+        const prevBtn = stage.querySelector('.qv-nav-prev');
+        const nextBtn = stage.querySelector('.qv-nav-next');
+        const counterBadge = stage.querySelector('.qv-counter-badge');
+        const hasMultiplePhotos = currentQuickViewGallery.length > 1;
+
+        renderGalleryState = (syncColorFromImg = false) => {
+          const src = currentQuickViewGallery[currentQuickViewImgIndex] || product.image;
+          if (src) {
+            imgEl.classList.add('qv-img-swapping');
+            setTimeout(() => {
+              imgEl.src = src;
+              imgEl.classList.remove('qv-img-swapping');
+            }, 60);
           }
-          thumbsBar.style.display = 'flex';
-          thumbsBar.innerHTML = galleryImgs.map((src, i) => `
-            <button type="button" class="qv-thumb-btn ${i === 0 ? 'active' : ''}" data-src="${src}"
-              style="width:52px;height:52px;padding:2px;border-radius:8px;border:2px solid ${i === 0 ? '#09090b' : '#d4d4d8'};background:#fff;cursor:pointer;overflow:hidden;">
-              <img src="${src}" alt="${product.name} vista ${i + 1}" style="width:100%;height:100%;object-fit:cover;border-radius:5px;" />
+          if (counterBadge) {
+            counterBadge.style.display = hasMultiplePhotos ? 'inline-flex' : 'none';
+            counterBadge.textContent = `${currentQuickViewImgIndex + 1} / ${currentQuickViewGallery.length}`;
+          }
+          if (prevBtn) prevBtn.style.display = hasMultiplePhotos ? 'flex' : 'none';
+          if (nextBtn) nextBtn.style.display = hasMultiplePhotos ? 'flex' : 'none';
+
+          angleStrip.querySelectorAll('.qv-angle-thumb').forEach((b, idx) => {
+            b.classList.toggle('active', idx === currentQuickViewImgIndex);
+          });
+
+          if (syncColorFromImg && typeof window.getColorForProductImage === 'function') {
+            const matchedColor = window.getColorForProductImage(product, src);
+            if (matchedColor) {
+              currentQuickViewColor = matchedColor;
+              syncColorButtonsUI();
+            }
+          }
+        };
+
+        const stepGallery = (delta) => {
+          if (currentQuickViewGallery.length <= 1) return;
+          currentQuickViewImgIndex = (currentQuickViewImgIndex + delta + currentQuickViewGallery.length) % currentQuickViewGallery.length;
+          renderGalleryState(true);
+        };
+        stage._stepGallery = stepGallery;
+
+        if (prevBtn) prevBtn.onclick = () => stepGallery(-1);
+        if (nextBtn) nextBtn.onclick = () => stepGallery(1);
+
+        if (hasMultiplePhotos) {
+          angleStrip.style.display = 'flex';
+          angleStrip.innerHTML = currentQuickViewGallery.map((src, i) => `
+            <button type="button" class="qv-angle-thumb ${i === 0 ? 'active' : ''}" data-idx="${i}" aria-label="Ver foto ${i + 1}">
+              <img src="${src}" alt="${product.name} foto ${i + 1}" />
+              <span class="qv-angle-num">${i + 1}</span>
             </button>
           `).join('');
-          thumbsBar.querySelectorAll('.qv-thumb-btn').forEach(btn => {
+          angleStrip.querySelectorAll('.qv-angle-thumb').forEach(btn => {
             btn.addEventListener('click', () => {
-              imgEl.src = btn.getAttribute('data-src');
-              thumbsBar.querySelectorAll('.qv-thumb-btn').forEach(b => {
-                b.style.borderColor = (b === btn) ? '#09090b' : '#d4d4d8';
-              });
+              currentQuickViewImgIndex = parseInt(btn.getAttribute('data-idx'), 10) || 0;
+              renderGalleryState(true);
             });
           });
-        } else if (thumbsBar) {
-          thumbsBar.style.display = 'none';
-          thumbsBar.innerHTML = '';
+        } else {
+          angleStrip.style.display = 'none';
+          angleStrip.innerHTML = '';
         }
+
+        // Imagen inicial (si el primer color tiene foto exacta, usarla)
+        if (currentQuickViewColor && typeof window.getProductImageForColor === 'function') {
+          const res0 = window.getProductImageForColor(product, currentQuickViewColor);
+          if (res0.hasExact) {
+            const foundIdx = currentQuickViewGallery.indexOf(res0.src);
+            if (foundIdx >= 0) currentQuickViewImgIndex = foundIdx;
+          }
+        }
+        imgEl.src = currentQuickViewGallery[currentQuickViewImgIndex] || product.image;
+        if (counterBadge) {
+          counterBadge.style.display = hasMultiplePhotos ? 'inline-flex' : 'none';
+          counterBadge.textContent = `${currentQuickViewImgIndex + 1} / ${currentQuickViewGallery.length}`;
+        }
+        if (prevBtn) prevBtn.style.display = hasMultiplePhotos ? 'flex' : 'none';
+        if (nextBtn) nextBtn.style.display = hasMultiplePhotos ? 'flex' : 'none';
+        angleStrip.querySelectorAll('.qv-angle-thumb').forEach((b, idx) => {
+          b.classList.toggle('active', idx === currentQuickViewImgIndex);
+        });
       }
     }
+
     if (titleEl) titleEl.textContent = product.name;
     if (catEl) catEl.textContent = product.categoryName || '';
     if (priceEl) priceEl.textContent = formatARS(product.price);
@@ -3901,17 +4043,105 @@ function filterPromosLive() {
       }
     }
 
-    // Ficha técnica simplificada (máximo 3 líneas esenciales)
+    // Ficha técnica simplificada (excluyendo "Colores disponibles" en texto plano cuando ya mostramos selector interactivo)
     if (specsEl) {
       if (product.specs && typeof product.specs === 'object') {
-        const entries = Object.entries(product.specs).slice(0, 3);
+        const entries = Object.entries(product.specs)
+          .filter(([key]) => {
+            if (colors.length > 0 && key.toLowerCase().includes('color')) return false;
+            return true;
+          })
+          .slice(0, 3);
         specsEl.innerHTML = entries.map(([key, val]) => `
           <li><b>${capitalizeFirstLetter(key)}:</b> ${val}</li>
         `).join('');
-        specsEl.style.display = entries.length > 0 ? 'block' : 'none';
+        specsEl.style.display = entries.length > 0 ? 'flex' : 'none';
       } else {
         specsEl.innerHTML = '';
         specsEl.style.display = 'none';
+      }
+
+      // Selector Interactivo de Colores ubicado en Ficha Técnica (columna derecha)
+      let colorBlock = specsEl.parentElement?.querySelector('.qv-color-picker-block');
+      if (!colorBlock && specsEl.parentElement) {
+        colorBlock = document.createElement('div');
+        colorBlock.className = 'qv-color-picker-block';
+        specsEl.insertAdjacentElement('afterend', colorBlock);
+      }
+
+      if (colorBlock) {
+        if (colors.length > 0) {
+          colorBlock.style.display = 'block';
+          colorBlock.innerHTML = `
+            <div class="qv-color-picker-head">
+              <span class="qv-color-picker-label">Color seleccionado:</span>
+              <strong id="qv-selected-color-label">${currentQuickViewColor}</strong>
+            </div>
+            <div class="qv-color-options-grid">
+              ${colors.map(color => {
+                const sw = typeof window.getProductColorSwatch === 'function'
+                  ? window.getProductColorSwatch(color)
+                  : { bg: '#111111', border: '#111111' };
+                const resolved = typeof window.getProductImageForColor === 'function'
+                  ? window.getProductImageForColor(product, color)
+                  : { src: '', hasExact: false };
+                const isAct = color === currentQuickViewColor;
+                const safeColor = color.replace(/"/g, '&quot;');
+                if (resolved.hasExact) {
+                  return `
+                    <button type="button" class="qv-color-option-btn has-thumb ${isAct ? 'active' : ''}" data-color="${safeColor}" title="${safeColor}">
+                      <span class="qv-color-thumb-wrap">
+                        <img src="${resolved.src}" alt="${product.name} ${safeColor}" />
+                      </span>
+                      <span class="qv-color-opt-meta">
+                        <span class="qv-color-opt-dot" style="background: ${sw.bg}; border-color: ${sw.border};"></span>
+                        <span class="qv-color-opt-name">${color}</span>
+                      </span>
+                    </button>
+                  `;
+                }
+                return `
+                  <button type="button" class="qv-color-option-btn is-pill ${isAct ? 'active' : ''}" data-color="${safeColor}" title="${safeColor}">
+                    <span class="qv-color-opt-dot" style="background: ${sw.bg}; border-color: ${sw.border};"></span>
+                    <span class="qv-color-opt-name">${color}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+
+          syncColorButtonsUI = () => {
+            const lbl = colorBlock.querySelector('#qv-selected-color-label');
+            if (lbl) lbl.textContent = currentQuickViewColor || '';
+            colorBlock.querySelectorAll('.qv-color-option-btn').forEach(b => {
+              b.classList.toggle('active', b.getAttribute('data-color') === currentQuickViewColor);
+            });
+          };
+
+          colorBlock.querySelectorAll('.qv-color-option-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const chosenColor = btn.getAttribute('data-color');
+              if (!chosenColor) return;
+              currentQuickViewColor = chosenColor;
+              syncColorButtonsUI();
+              if (typeof window.getProductImageForColor === 'function') {
+                const resolved = window.getProductImageForColor(product, chosenColor);
+                if (resolved.hasExact && resolved.src) {
+                  const idx = currentQuickViewGallery.indexOf(resolved.src);
+                  if (idx >= 0) {
+                    currentQuickViewImgIndex = idx;
+                    renderGalleryState(false);
+                  } else if (imgEl) {
+                    imgEl.src = resolved.src;
+                  }
+                }
+              }
+            });
+          });
+        } else {
+          colorBlock.style.display = 'none';
+          colorBlock.innerHTML = '';
+        }
       }
     }
 
@@ -3925,21 +4155,30 @@ function filterPromosLive() {
     document.body.style.overflow = 'hidden';
   };
 
-  // Soporte en addToCart tanto para ID de producto como para objeto personalizado directo desde customizer-studio.js
+  // Soporte en addToCart tanto para ID de producto como para objeto personalizado / variante de color
   const _origAddToCart = window.addToCart;
   window.addToCart = function (productOrId, quantity = 1) {
     if (productOrId && typeof productOrId === 'object') {
       const customItem = productOrId;
-      state.cart.push({
-        id: customItem.id || ('custom_' + Date.now()),
-        name: customItem.name || 'Producto Personalizado',
-        price: Number(customItem.price) || 46500,
-        image: customItem.image || 'assets/images/prod_mate_imperial.jpg',
-        categoryName: customItem.categoryName || 'PERSONALIZADO',
-        quantity: Number(customItem.quantity) || 1,
-        customization: customItem.customization || null
-      });
-      lastAddedProductId = customItem.id;
+      const itemId = customItem.id || ('custom_' + Date.now());
+      const addQty = Number(customItem.quantity) || 1;
+      const existing = !customItem.customization ? state.cart.find(i => i.id === itemId) : null;
+      if (existing) {
+        existing.quantity += addQty;
+      } else {
+        state.cart.push({
+          id: itemId,
+          productId: customItem.productId || null,
+          name: customItem.name || 'Producto Personalizado',
+          price: Number(customItem.price) || 46500,
+          image: customItem.image || 'assets/images/prod_mate_imperial.jpg',
+          categoryName: customItem.categoryName || 'PERSONALIZADO',
+          quantity: addQty,
+          selectedColor: customItem.selectedColor || null,
+          customization: customItem.customization || null
+        });
+      }
+      lastAddedProductId = itemId;
       saveCart();
       updateCartUI();
       showToast(`¡"${customItem.name}" agregado al carrito!`, 'fa-shopping-bag');

@@ -4259,13 +4259,140 @@ function syncProductsFromStorage() {
           if (typeof item.badge === 'string') p.badge = item.badge;
           if (typeof item.badgeType === 'string') p.badgeType = item.badgeType;
           if (typeof item.featured === 'boolean') p.featured = item.featured;
+          if (Array.isArray(item.colors) && item.colors.length > 0) p.colors = item.colors;
+          if (item.colorImages && typeof item.colorImages === 'object') p.colorImages = item.colorImages;
         }
       });
     }
   } catch (e) {
     console.warn('Error al sincronizar productos de catálogo e inventario:', e);
   }
+
+  // 4. Garantizar mapeo verificado de color -> foto real en productos multi-color
+  applyVerifiedColorImages();
 }
+
+const PRODUCT_COLOR_IMAGES_MAP = {
+  'mate-imp-liso': {
+    'Negro': 'assets/images/products/imp_liso/1.jpg',
+    'Amaderado': 'assets/images/products/imp_liso/2.jpg',
+    'Blanco': 'assets/images/products/imp_liso/3.jpg',
+    'Rosa': 'assets/images/products/imp_liso/4.jpg',
+    'Borravino': 'assets/images/products/imp_liso/5.jpg'
+  },
+  'mate-imp-cincelado': {
+    'Negro': 'assets/images/products/imp_cincelado/1.jpg',
+    'Borravino': 'assets/images/products/imp_cincelado/2.jpg'
+  },
+  'mate-imp-repujado': {
+    'Negro': 'assets/images/products/imp_repujado/3.jpg',
+    'Borravino': 'assets/images/products/imp_repujado/2.jpg'
+  },
+  'mate-camionero-liso': {
+    'Negro': 'assets/images/products/mate_camioneros_liso/1.jpg',
+    'Borravino': 'assets/images/products/mate_camioneros_liso/2.jpg'
+  },
+  'mate-imperial-algarrobo-pintado': {
+    'Rosa': 'assets/images/products/mate_imperial_de_algarrobo_pintado/1.jpg',
+    'Verde': 'assets/images/products/mate_imperial_de_algarrobo_pintado/2.jpg'
+  },
+  'mate-ranchero': {
+    'Blanco': 'assets/images/products/mate_ranchero/1.jpg',
+    'Negro': 'assets/images/products/mate_ranchero/2.jpg'
+  },
+  'mate-esp-torp-lacre': {
+    'Negro': 'assets/images/products/mate_torpedo_cincelado_al_lacre/1.jpg',
+    'Borravino': 'assets/images/products/mate_torpedo_cincelado_al_lacre/2.jpg',
+    'Amaderado': 'assets/images/products/mate_torpedo_cincelado_al_lacre/3.jpg'
+  },
+  'mate-esp-torp-lacre-cana': {
+    'Negro': 'assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/1.jpg',
+    'Amaderado': 'assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/2.jpg',
+    'Borravino': 'assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/3.jpg'
+  },
+  'mate-esp-torp-orfebreria': {
+    'Negro': 'assets/images/products/mate_torpedo_orfebreria/1.jpg',
+    'Borravino': 'assets/images/products/mate_torpedo_orfebreria/2.jpg',
+    'Amaderado': 'assets/images/products/mate_torpedo_orfebreria/3.jpg'
+  },
+  'mate-esp-torp-lacre-base': {
+    'Amaderado': 'assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/1.jpg',
+    'Negro': 'assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/2.jpg',
+    'Borravino': 'assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/3.jpg'
+  }
+};
+
+const PRODUCT_COLOR_SWATCHES = {
+  'negro': { bg: '#111111', border: '#111111' },
+  'negra': { bg: '#111111', border: '#111111' },
+  'borravino': { bg: '#7f1d2e', border: '#6b1625' },
+  'amaderado': { bg: '#8a5228', border: '#6e3f1d' },
+  'chocolate': { bg: '#4e2f1e', border: '#3d2417' },
+  'rosa': { bg: '#f48fb1', border: '#e07297' },
+  'salmon': { bg: '#fa8072', border: '#e36759' },
+  'blanco': { bg: '#ffffff', border: '#cbd5e1' },
+  'blanca': { bg: '#ffffff', border: '#cbd5e1' },
+  'verde': { bg: '#2e7d32', border: '#1f5e22' },
+  'cuero crudo': { bg: '#d6c3a5', border: '#b8a280' },
+  'acero': { bg: 'linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%)', border: '#94a3b8' },
+  'animal print': { bg: 'radial-gradient(circle at 30% 30%, #3b2614 20%, #c89b65 21%, #c89b65 55%, #3b2614 56%)', border: '#6e4e2e' }
+};
+
+function normalizeColorKey(c) {
+  return String(c || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function applyVerifiedColorImages() {
+  if (typeof PRODUCTS_DATA === 'undefined' || !Array.isArray(PRODUCTS_DATA)) return;
+  PRODUCTS_DATA.forEach(p => {
+    const mapped = PRODUCT_COLOR_IMAGES_MAP[p.id];
+    if (mapped) {
+      p.colorImages = Object.assign({}, mapped, p.colorImages || {});
+    } else if (Array.isArray(p.colors) && p.colors.length > 0 && p.hasRealPhoto && p.image) {
+      if (!p.colorImages) p.colorImages = {};
+      const firstColor = p.colors[0];
+      if (!p.colorImages[firstColor]) {
+        p.colorImages[firstColor] = p.image;
+      }
+    }
+  });
+}
+
+function getProductColorSwatch(colorName) {
+  const key = normalizeColorKey(colorName);
+  return PRODUCT_COLOR_SWATCHES[key] || { bg: '#71717a', border: '#52525b' };
+}
+
+function getProductImageForColor(product, colorName) {
+  if (!product) return { src: '', hasExact: false };
+  const targetKey = normalizeColorKey(colorName);
+  const map = product.colorImages || PRODUCT_COLOR_IMAGES_MAP[product.id];
+  if (map && typeof map === 'object') {
+    for (const [k, v] of Object.entries(map)) {
+      if (normalizeColorKey(k) === targetKey && v) {
+        return { src: v, hasExact: true };
+      }
+    }
+  }
+  return { src: product.image || '', hasExact: false };
+}
+
+function getColorForProductImage(product, imageSrc) {
+  if (!product || !imageSrc) return null;
+  const map = product.colorImages || PRODUCT_COLOR_IMAGES_MAP[product.id];
+  if (!map || typeof map !== 'object') return null;
+  const cleanSrc = String(imageSrc).split('?')[0];
+  for (const [colorName, imgPath] of Object.entries(map)) {
+    if (imgPath && (cleanSrc === imgPath || cleanSrc.endsWith(imgPath))) {
+      return colorName;
+    }
+  }
+  return null;
+}
+
+window.getProductColorSwatch = getProductColorSwatch;
+window.getProductImageForColor = getProductImageForColor;
+window.getColorForProductImage = getColorForProductImage;
 
 syncProductsFromStorage();
 window.syncProductsFromStorage = syncProductsFromStorage;
