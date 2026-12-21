@@ -1,13 +1,13 @@
 const fs = require('fs');
 const path = require('path');
-const { verifyAdminRequest } = require('./_admin-auth-helper');
+const { setCorsHeaders, verifyAdminRequest } = require('./_admin-auth-helper');
 const { uploadDataUrlToSupabaseStorage } = require('./upload-image');
 
 const TMP_STATE_FILE = path.join('/tmp', 'mates_rio_store_state.json');
 const STATIC_STATE_FILE = path.join(__dirname, '../assets/store-state.json');
 
-// Claves que requieren sesión administrativa autenticada para modificarse
-const ADMIN_ONLY_KEYS = [
+// Claves públicas de catálogo/configuración visibles para visitantes (solo editables por admin)
+const PUBLIC_CATALOG_KEYS = [
   'customProducts',
   'editedProducts',
   'deletedProducts',
@@ -20,17 +20,24 @@ const ADMIN_ONLY_KEYS = [
   'deletedCustomizerIcons',
   'customizerTemplates',
   'deletedCustomizerTemplates',
-  'themeMode',
+  'themeMode'
+];
+
+// Claves privadas que solo puede leer/editar un administrador autenticado
+const PRIVATE_ADMIN_KEYS = [
   'supplierPurchases',
   'wholesaleClients',
   'wholesaleAccounts',
   'auditLog'
 ];
 
-// Claves donde los clientes de la tienda pueden anexar pedidos/registros
+// Claves donde los clientes pueden anexar registros nuevos, pero solo el admin puede leer la lista completa
 const CUSTOMER_APPEND_KEYS = ['orders', 'wholesaleOrders', 'usersDb'];
 
-const ALLOWED_KEYS = [...ADMIN_ONLY_KEYS, ...CUSTOMER_APPEND_KEYS];
+const ADMIN_ONLY_WRITE_KEYS = [...PUBLIC_CATALOG_KEYS, ...PRIVATE_ADMIN_KEYS];
+const ALLOWED_KEYS = [...PUBLIC_CATALOG_KEYS, ...PRIVATE_ADMIN_KEYS, ...CUSTOMER_APPEND_KEYS];
+
+const INTERNAL_PRODUCT_FIELDS = ['cost', 'supplierCost', 'retailMarginPercent', 'wholesaleMarginPercent'];
 
 let memoryState = {
   customProducts: null,
@@ -64,7 +71,7 @@ function normalizeSupabaseOrigin(rawUrl) {
     const parsed = new URL(cleaned);
     return parsed.origin;
   } catch (e) {
-    return cleaned.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+    return cleaned.replace(/\/(rest|storage)\/v1\/?$/i, '').replace(/\/+$/, '');
   }
 }
 
@@ -122,6 +129,15 @@ function writeTmpState(stateObj) {
   } catch (e) {}
 }
 
+function stripInternalFieldsFromProduct(prod) {
+  if (!prod || typeof prod !== 'object') return prod;
+  const copy = { ...prod };
+  INTERNAL_PRODUCT_FIELDS.forEach((f) => {
+    delete copy[f];
+  });
+  return copy;
+}
+
 function sanitizeStateForStorage(stateObj) {
   const clean = {
     version: Number(stateObj.version) || 1,
@@ -133,6 +149,96 @@ function sanitizeStateForStorage(stateObj) {
     }
   });
   return clean;
+}
+
+// Respuesta segura para visitantes sin sesión administrativa (sin PII, contraseñas, pedidos ni costos internos)
+function sanitizeStateForPublic(stateObj) {
+  const clean = {
+    version: Number(stateObj.version) || 1,
+    updatedAt: Number(stateObj.updatedAt) || 0
+  };
+
+  PUBLIC_CATALOG_KEYS.forEach((k) => {
+    const val = stateObj[k];
+    if (val === undefined) return;
+    if (k === 'customProducts' && Array.isArray(val)) {
+      clean[k] = val.map(stripInternalFieldsFromProduct);
+    } else if ((k === 'editedProducts' || k === 'inventory') && val && typeof val === 'object' && !Array.isArray(val)) {
+      const mapped = {};
+      Object.keys(val).forEach((id) => {
+        mapped[id] = stripInternalFieldsFromProduct(val[id]);
+      });
+      clean[k] = mapped;
+    } else {
+      clean[k] = val;
+    }
+  });
+
+  return clean;
+}
+
+// Sanitiza órdenes creadas por visitantes anónimos: impide inyectar pagos confirmados falsos
+function sanitizeIncomingCustomerOrder(order) {
+  if (!order || typeof order !== 'object') return null;
+  const id = String(order.id || order.orderId || '').trim().slice(0, 80);
+  if (!id) return null;
+
+  const clean = { ...order, id };
+  delete clean.mpVerifiedPaid;
+  delete clean.mpPaymentId;
+  delete clean.mpPaymentStatus;
+  delete clean.paidAt;
+
+  const payMethod = String(clean.paymentMethod || '').toLowerCase();
+  if (payMethod.includes('mercado')) {
+    clean.status = 'Pendiente de pago (Mercado Pago)';
+    clean.mpVerifiedPaid = false;
+  } else {
+    const rawStatus = String(clean.status || '');
+    if (rawStatus.toLowerCase().includes('pagado') || rawStatus.toLowerCase().includes('aprobado')) {
+      clean.status = 'Confirmado - Pendiente de verificación';
+    }
+  }
+  return clean;
+}
+
+// Sanitiza registros públicos de usuarios: fuerza role='customer' y jamás almacena contraseñas en texto plano
+function sanitizeIncomingCustomerUser(user) {
+  if (!user || typeof user !== 'object') return null;
+  const email = String(user.email || '').trim().toLowerCase().slice(0, 140);
+  if (!email || !email.includes('@')) return null;
+
+  return {
+    name: String(user.name || email.split('@')[0]).trim().slice(0, 120),
+    email,
+    phone: String(user.phone || '').trim().slice(0, 40),
+    role: 'customer',
+    createdAt: user.createdAt || new Date().toISOString()
+  };
+}
+
+// Fusión segura para claves públicas de clientes (solo agrega entradas nuevas, case-insensitive en email, sin borrar previos)
+function safeMergeCustomerArray(existingArr, incomingArr, idField, sanitizerFn, maxNewPerReq = 10) {
+  const base = Array.isArray(existingArr) ? [...existingArr] : [];
+  if (!Array.isArray(incomingArr)) return { merged: base, added: 0 };
+
+  const normKey = (v) => (idField === 'email' ? String(v || '').trim().toLowerCase() : String(v || '').trim());
+  const existingKeys = new Set(base.map((x) => x && normKey(x[idField])).filter(Boolean));
+
+  let added = 0;
+  for (const rawItem of incomingArr) {
+    if (added >= maxNewPerReq) break;
+    const item = typeof sanitizerFn === 'function' ? sanitizerFn(rawItem) : rawItem;
+    if (!item || typeof item !== 'object') continue;
+    const key = normKey(item[idField]);
+    if (key && !existingKeys.has(key)) {
+      base.unshift(item);
+      existingKeys.add(key);
+      added++;
+    }
+  }
+
+  return { merged: base.slice(0, 1000), added };
 }
 
 // Consulta ultra liviana (~100 bytes) para polling sin descargar el JSON completo
@@ -149,7 +255,8 @@ async function readSupabaseMetaOnly() {
     });
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
-      return { _error: `Supabase META ${res.status}: ${errText.slice(0, 180)}`, _storageMode: 'supabase-error' };
+      console.error('Supabase META error:', res.status, errText.slice(0, 180));
+      return { _error: `Error leyendo metadatos (${res.status})`, _storageMode: 'supabase-error' };
     }
     const rows = await res.json();
     if (Array.isArray(rows) && rows.length > 0) {
@@ -161,7 +268,8 @@ async function readSupabaseMetaOnly() {
     }
     return { version: 1, updatedAt: 0, _storageMode: 'supabase' };
   } catch (e) {
-    return { _error: `Supabase META exception: ${e.message}`, _storageMode: 'supabase-error' };
+    console.error('Supabase META exception:', e.message);
+    return { _error: 'Error de red consultando metadatos', _storageMode: 'supabase-error' };
   }
 }
 
@@ -179,7 +287,8 @@ async function readFromSupabase() {
 
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
-      return { _error: `Supabase GET ${res.status}: ${errText.slice(0, 180)}`, _storageMode: 'supabase-error' };
+      console.error('Supabase GET error:', res.status, errText.slice(0, 180));
+      return { _error: `Error leyendo base de datos (${res.status})`, _storageMode: 'supabase-error' };
     }
 
     const rows = await res.json();
@@ -200,7 +309,8 @@ async function readFromSupabase() {
       _storageMode: 'supabase'
     };
   } catch (e) {
-    return { _error: `Supabase GET exception: ${e.message}`, _storageMode: 'supabase-error' };
+    console.error('Supabase GET exception:', e.message);
+    return { _error: 'Error de red consultando base de datos', _storageMode: 'supabase-error' };
   }
 }
 
@@ -227,12 +337,14 @@ async function writeToSupabase(stateObj) {
 
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
-      return { mode: 'supabase-error', error: `Supabase UPSERT ${res.status}: ${errText.slice(0, 220)}` };
+      console.error('Supabase UPSERT error:', res.status, errText.slice(0, 220));
+      return { mode: 'supabase-error', error: `Error guardando en base de datos (${res.status})` };
     }
 
     return { mode: 'supabase', error: null };
   } catch (e) {
-    return { mode: 'supabase-error', error: `Supabase UPSERT exception: ${e.message}` };
+    console.error('Supabase UPSERT exception:', e.message);
+    return { mode: 'supabase-error', error: 'Error de red guardando en base de datos' };
   }
 }
 
@@ -255,7 +367,6 @@ async function migrateHeavyBase64Media(stateObj) {
     return val;
   }
 
-  // 1. Productos personalizados
   if (Array.isArray(stateObj.customProducts)) {
     for (const p of stateObj.customProducts) {
       if (!p || typeof p !== 'object') continue;
@@ -268,7 +379,6 @@ async function migrateHeavyBase64Media(stateObj) {
     }
   }
 
-  // 2. Inventario
   if (stateObj.inventory && typeof stateObj.inventory === 'object') {
     for (const k of Object.keys(stateObj.inventory)) {
       const item = stateObj.inventory[k];
@@ -282,7 +392,6 @@ async function migrateHeavyBase64Media(stateObj) {
     }
   }
 
-  // 3. Productos editados
   if (stateObj.editedProducts && typeof stateObj.editedProducts === 'object') {
     for (const k of Object.keys(stateObj.editedProducts)) {
       const item = stateObj.editedProducts[k];
@@ -296,7 +405,6 @@ async function migrateHeavyBase64Media(stateObj) {
     }
   }
 
-  // 4. Slides / Banners y Categorías
   if (Array.isArray(stateObj.homeSlides)) {
     for (const s of stateObj.homeSlides) {
       if (s && typeof s === 'object') {
@@ -312,7 +420,6 @@ async function migrateHeavyBase64Media(stateObj) {
     }
   }
 
-  // 5. Plantillas e Íconos pesados del personalizador
   if (Array.isArray(stateObj.customizerTemplates)) {
     for (const t of stateObj.customizerTemplates) {
       if (!t || typeof t !== 'object') continue;
@@ -338,22 +445,6 @@ async function migrateHeavyBase64Media(stateObj) {
   return migrated;
 }
 
-// Fusión segura para claves públicas de clientes (solo agrega entradas nuevas por id/email, nunca borra pedidos previos)
-function safeMergeCustomerArray(existingArr, incomingArr, idField) {
-  const base = Array.isArray(existingArr) ? [...existingArr] : [];
-  if (!Array.isArray(incomingArr)) return base;
-  const existingKeys = new Set(base.map((x) => x && x[idField]).filter(Boolean));
-  incomingArr.forEach((item) => {
-    if (!item || typeof item !== 'object') return;
-    const key = item[idField];
-    if (key && !existingKeys.has(key)) {
-      base.unshift(item);
-      existingKeys.add(key);
-    }
-  });
-  return base;
-}
-
 async function readFromCloudStore() {
   const sb = getSupabaseConfig();
   if (sb) return await readFromSupabase();
@@ -375,7 +466,10 @@ async function readFromCloudStore() {
         }
         return { version: 1, updatedAt: 0, _storageMode: 'kv' };
       }
-    } catch (e) {}
+      return { _error: `KV HTTP ${res.status}`, _storageMode: 'kv-error' };
+    } catch (e) {
+      return { _error: 'Error de red consultando KV', _storageMode: 'kv-error' };
+    }
   }
 
   return null;
@@ -400,7 +494,7 @@ async function writeToCloudStore(stateObj) {
       if (res.ok) return { mode: 'kv', error: null };
       return { mode: 'kv-error', error: `KV HTTP ${res.status}` };
     } catch (e) {
-      return { mode: 'kv-error', error: e.message };
+      return { mode: 'kv-error', error: 'Error de red guardando en KV' };
     }
   }
 
@@ -408,9 +502,7 @@ async function writeToCloudStore(stateObj) {
 }
 
 async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Token');
+  setCorsHeaders(req, res, 'GET, POST, PUT, PATCH, OPTIONS');
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('CDN-Cache-Control', 'no-store');
   res.setHeader('Vercel-CDN-Cache-Control', 'no-store');
@@ -422,12 +514,18 @@ async function handler(req, res) {
   }
 
   const sbConfigured = Boolean(getSupabaseConfig());
+  const adminUser = verifyAdminRequest(req);
 
-  // Modo liviano GET ?metaOnly=1 (ahorra ~99.9% de ancho de banda en polling)
-  const isMetaOnly = req.method === 'GET' && (
-    (req.query && (req.query.metaOnly === '1' || req.query.metaOnly === 'true')) ||
-    (typeof req.url === 'string' && req.url.includes('metaOnly=1'))
-  );
+  // Modo liviano GET ?metaOnly=1 (parsing exacto de query string)
+  let metaParam = '';
+  if (req.query && req.query.metaOnly !== undefined) {
+    metaParam = String(req.query.metaOnly);
+  } else if (typeof req.url === 'string' && req.url.includes('?')) {
+    try {
+      metaParam = new URL(req.url, 'http://localhost').searchParams.get('metaOnly') || '';
+    } catch (e) {}
+  }
+  const isMetaOnly = req.method === 'GET' && (metaParam === '1' || metaParam === 'true');
 
   if (isMetaOnly) {
     if (sbConfigured) {
@@ -448,8 +546,8 @@ async function handler(req, res) {
         });
       }
       if (metaRow && metaRow._error) {
-        return res.status(200).json({
-          success: true,
+        return res.status(503).json({
+          success: false,
           metaOnly: true,
           meta: {
             serverTime: Date.now(),
@@ -495,8 +593,7 @@ async function handler(req, res) {
       const cloudTs = Number(cloudState.updatedAt || 0);
       const curTs = Number(current.updatedAt || 0);
       if (detectedStorageMode === 'supabase' || detectedStorageMode === 'kv' || cloudTs >= curTs) {
-        const cleanCloud = sanitizeStateForStorage(cloudState);
-        current = { ...memoryState, ...cleanCloud };
+        current = sanitizeStateForStorage(cloudState);
         memoryState = current;
         writeTmpState(current);
       }
@@ -506,9 +603,13 @@ async function handler(req, res) {
   const isPersistent = ['supabase', 'kv'].includes(detectedStorageMode);
 
   if (req.method === 'GET') {
+    const responseData = adminUser
+      ? sanitizeStateForStorage(current)
+      : sanitizeStateForPublic(current);
+
     return res.status(200).json({
       success: true,
-      data: sanitizeStateForStorage(current),
+      data: responseData,
       meta: {
         serverTime: Date.now(),
         updatedAt: current.updatedAt || 0,
@@ -516,21 +617,32 @@ async function handler(req, res) {
         storageMode: detectedStorageMode,
         cloudPersistent: isPersistent,
         supabaseConfigured: sbConfigured,
+        authenticatedAdmin: Boolean(adminUser),
         cloudError
       }
     });
   }
 
   if (req.method === 'PATCH' || req.method === 'PUT' || req.method === 'POST') {
+    // Seguridad contra pérdida de datos: si Supabase/KV falló al leer, abortar la escritura para no pisar la BD con estado vacío
+    if (cloudError) {
+      return res.status(503).json({
+        success: false,
+        message: 'No se pudo leer el estado actual de la nube; se abortó el guardado para proteger tus datos.'
+      });
+    }
+
     let patch = {};
     try {
       patch = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     } catch (e) {
-      patch = {};
+      return res.status(400).json({ success: false, message: 'JSON inválido' });
     }
 
-    const adminUser = verifyAdminRequest(req);
-    const touchesAdminKeys = ADMIN_ONLY_KEYS.some((k) => patch[k] !== undefined) || Boolean(patch.migrateMedia);
+    const touchesAdminKeys =
+      ADMIN_ONLY_WRITE_KEYS.some((k) => patch[k] !== undefined) ||
+      Boolean(patch.migrateMedia) ||
+      Boolean(patch.forceTimestamp);
 
     if (touchesAdminKeys && !adminUser) {
       return res.status(401).json({
@@ -549,18 +661,27 @@ async function handler(req, res) {
         }
       });
     } else {
-      // Visitante/cliente sin sesión admin: solo se permite anexar nuevos pedidos o usuarios (nunca borrar ni editar catálogo)
+      // Visitante/cliente sin sesión admin: solo se permite anexar pedidos sanitizados o registros de cliente
       if (Array.isArray(patch.orders)) {
-        current.orders = safeMergeCustomerArray(current.orders, patch.orders, 'id');
-        changed = true;
+        const resMerge = safeMergeCustomerArray(current.orders, patch.orders, 'id', sanitizeIncomingCustomerOrder, 5);
+        if (resMerge.added > 0) {
+          current.orders = resMerge.merged;
+          changed = true;
+        }
       }
       if (Array.isArray(patch.wholesaleOrders)) {
-        current.wholesaleOrders = safeMergeCustomerArray(current.wholesaleOrders, patch.wholesaleOrders, 'id');
-        changed = true;
+        const resMerge = safeMergeCustomerArray(current.wholesaleOrders, patch.wholesaleOrders, 'id', sanitizeIncomingCustomerOrder, 5);
+        if (resMerge.added > 0) {
+          current.wholesaleOrders = resMerge.merged;
+          changed = true;
+        }
       }
       if (Array.isArray(patch.usersDb)) {
-        current.usersDb = safeMergeCustomerArray(current.usersDb, patch.usersDb, 'email');
-        changed = true;
+        const resMerge = safeMergeCustomerArray(current.usersDb, patch.usersDb, 'email', sanitizeIncomingCustomerUser, 3);
+        if (resMerge.added > 0) {
+          current.usersDb = resMerge.merged;
+          changed = true;
+        }
       }
     }
 
@@ -571,8 +692,8 @@ async function handler(req, res) {
       if (migratedMediaCount > 0) changed = true;
     }
 
-    let writeResult = { mode: detectedStorageMode, error: cloudError };
-    if (changed || patch.forceTimestamp) {
+    let writeResult = { mode: detectedStorageMode, error: null };
+    if (changed || (adminUser && patch.forceTimestamp)) {
       current.version = (Number(current.version) || 0) + 1;
       current.updatedAt = Date.now();
       memoryState = current;
@@ -584,6 +705,10 @@ async function handler(req, res) {
     const writeOk = !writeResult.error;
     const finalPersistent = writeOk && ['supabase', 'kv'].includes(finalMode);
 
+    const responseData = adminUser
+      ? sanitizeStateForStorage(current)
+      : sanitizeStateForPublic(current);
+
     return res.status(writeOk ? 200 : 502).json({
       success: writeOk,
       message: writeOk
@@ -591,7 +716,7 @@ async function handler(req, res) {
           ? 'Estado global de la tienda guardado en la nube correctamente'
           : 'Guardado en modo temporal (falta configurar Supabase en Vercel)')
         : `Error guardando en la nube: ${writeResult.error}`,
-      data: sanitizeStateForStorage(current),
+      data: responseData,
       meta: {
         serverTime: Date.now(),
         updatedAt: current.updatedAt || 0,
@@ -610,5 +735,12 @@ async function handler(req, res) {
 
 handler.readFromSupabase = readFromSupabase;
 handler.writeToSupabase = writeToSupabase;
+handler.readFromCloudStore = readFromCloudStore;
+handler.writeToCloudStore = writeToCloudStore;
 handler.sanitizeStateForStorage = sanitizeStateForStorage;
+handler.sanitizeStateForPublic = sanitizeStateForPublic;
+handler.sanitizeIncomingCustomerOrder = sanitizeIncomingCustomerOrder;
+handler.sanitizeIncomingCustomerUser = sanitizeIncomingCustomerUser;
+handler.safeMergeCustomerArray = safeMergeCustomerArray;
+handler.ADMIN_ONLY_WRITE_KEYS = ADMIN_ONLY_WRITE_KEYS;
 module.exports = handler;

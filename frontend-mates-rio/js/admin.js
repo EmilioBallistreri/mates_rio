@@ -23,6 +23,22 @@ if (typeof formatARS !== 'function') {
   };
 }
 
+// HTML escape helper (anti-XSS)
+if (typeof escapeHtml !== 'function') {
+  window.escapeHtml = function(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  };
+}
+
+function escapeJsAttr(val) {
+  return escapeHtml(String(val == null ? '' : val).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '));
+}
+
 // Accent-insensitive normalization helper
 if (typeof cleanStr !== 'function') {
   window.cleanStr = function(s) {
@@ -57,57 +73,55 @@ document.addEventListener('DOMContentLoaded', () => {
   checkAdminSession();
 });
 
-// Check if an admin session already exists (requiere token firmado del servidor en producción HTTPS)
-function checkAdminSession() {
-  const session = sessionStorage.getItem('mates_rio_admin_session') || localStorage.getItem('mates_rio_admin_session');
-  const token = sessionStorage.getItem('mates_rio_admin_token') || localStorage.getItem('mates_rio_admin_token');
-  const requiresServerToken = typeof window !== 'undefined' && window.location && window.location.protocol === 'https:';
-  let hasValidAdmin = false;
-
-  const isAdminRole = (u) => {
-    if (!u) return false;
-    const r = (u.role || '').toLowerCase();
-    const e = (u.email || '').toLowerCase();
-    return r.includes('admin') || e === 'mates.rio6@gmail.com';
-  };
-
-  if (session && (!requiresServerToken || token)) {
-    try {
-      const user = JSON.parse(session);
-      if (isAdminRole(user)) {
-        loginAdminSuccess(user, false);
-        hasValidAdmin = true;
-      }
-    } catch (e) {
-      console.error('Session parse error:', e);
-    }
-  }
-
-  // Also check if user is already logged in as admin in main store session
-  if (!hasValidAdmin && (!requiresServerToken || token)) {
-    try {
-      const storeUserStr = localStorage.getItem('mates_rio_user');
-      if (storeUserStr) {
-        const storeUser = JSON.parse(storeUserStr);
-        if (isAdminRole(storeUser)) {
-          loginAdminSuccess(storeUser, false);
-          hasValidAdmin = true;
-        }
-      }
-    } catch (e) {
-      console.error('Store user parse error:', e);
-    }
-  }
-
+// Check if an admin session already exists (valida SIEMPRE el token firmado contra GET /api/admin-auth)
+async function checkAdminSession() {
+  const token = sessionStorage.getItem('mates_rio_admin_token') || localStorage.getItem('mates_rio_admin_token') || '';
   const isEmbedded = !!document.getElementById('admin-embedded-view');
 
-  if (!hasValidAdmin) {
+  const clearInvalidAdminSession = () => {
+    try {
+      sessionStorage.removeItem('mates_rio_admin_token');
+      localStorage.removeItem('mates_rio_admin_token');
+      sessionStorage.removeItem('mates_rio_admin_session');
+      localStorage.removeItem('mates_rio_admin_session');
+    } catch (e) {}
     if (!isEmbedded) {
       showSecurityGate();
     }
+  };
+
+  if (!token) {
+    clearInvalidAdminSession();
+    if (window.location.hash === '#admin') {
+      openAdminEmbeddedView();
+    }
+    return;
   }
 
-  // Check secret URL hash: index.html#admin
+  try {
+    const res = await fetch('/api/admin-auth', {
+      method: 'GET',
+      cache: 'no-store',
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const json = await res.json().catch(() => null);
+    if (res.ok && json && json.success && json.authenticated && json.user) {
+      try {
+        sessionStorage.setItem('mates_rio_admin_session', JSON.stringify(json.user));
+        localStorage.setItem('mates_rio_admin_session', JSON.stringify(json.user));
+      } catch (e) {}
+      loginAdminSuccess(json.user, false);
+      if (window.MatesRioCloudSync && typeof window.MatesRioCloudSync.pull === 'function') {
+        window.MatesRioCloudSync.pull();
+      }
+      return;
+    }
+    clearInvalidAdminSession();
+  } catch (e) {
+    // Error de red: no conceder acceso sin verificación real del servidor
+    clearInvalidAdminSession();
+  }
+
   if (window.location.hash === '#admin') {
     openAdminEmbeddedView();
   }
@@ -211,7 +225,7 @@ async function handleAdminLogin(e) {
     let found = null;
     let authToken = null;
 
-    // 1. Autenticación segura en servidor (/api/admin-auth)
+    // Autenticación exclusiva en servidor (/api/admin-auth), sin fallback inseguro en cliente
     try {
       const res = await fetch('/api/admin-auth', {
         method: 'POST',
@@ -222,17 +236,13 @@ async function handleAdminLogin(e) {
       if (res.ok && json && json.success && json.token && json.user) {
         found = json.user;
         authToken = json.token;
-      } else if (res.status === 401) {
+      } else {
         showGateError((json && json.message) || 'Credenciales incorrectas. Verificá tu correo y contraseña de administrador.');
         return;
       }
     } catch (netErr) {
-      // Fallback solo para entornos offline sin /api/admin-auth
-      const usersDb = JSON.parse(localStorage.getItem('mates_rio_users_db')) || [];
-      const dbUser = usersDb.find(u => u.email && u.email.toLowerCase() === email && u.password === password);
-      if (dbUser && (dbUser.role === 'admin' || dbUser.role === 'Super Administrador')) {
-        found = { email: dbUser.email, name: dbUser.name, role: 'Super Administrador' };
-      }
+      showGateError('No se pudo conectar con el servidor de autenticación. Verificá tu conexión.');
+      return;
     }
 
     if (found) {
@@ -1613,54 +1623,71 @@ function renderOrdersTable() {
   }
 
   tbody.innerHTML = list.map(order => {
+    const statusStr = String(order.status || 'Confirmado - En preparación artesanal');
+    const statusLow = statusStr.toLowerCase();
+    const itemsStr = Array.isArray(order.items)
+      ? order.items.map(it => `${it.quantity || 1}x ${it.name || it.title || 'Producto'}`).join(', ')
+      : String(order.items || '');
+    const payStr = String(order.paymentMethod || '').toLowerCase();
+
     let statusClass = 'status-prep';
-    if (order.status.toLowerCase().includes('enviado') || order.status.toLowerCase().includes('despachado')) {
+    if (statusLow.includes('enviado') || statusLow.includes('despachado')) {
       statusClass = 'status-shipped';
-    } else if (order.status.toLowerCase().includes('entregado')) {
+    } else if (statusLow.includes('entregado') || statusLow.includes('pagado')) {
       statusClass = 'status-delivered';
-    } else if (order.status.toLowerCase().includes('cancelado')) {
+    } else if (statusLow.includes('cancelado') || statusLow.includes('rechazado')) {
       statusClass = 'status-cancelled';
     }
 
-    const payLabel = order.paymentMethod === 'transferencia' 
-      ? '<span style="display:inline-block;">🏦 Transferencia</span> <span style="display:inline-block; font-size:0.67rem; color:var(--admin-gold); font-weight:700;">(10% OFF)</span>' 
-      : '💳 Tarjeta de Crédito';
+    const payLabel = payStr.includes('transfer')
+      ? '<span style="display:inline-block;">🏦 Transferencia</span> <span style="display:inline-block; font-size:0.67rem; color:var(--admin-gold); font-weight:700;">(10% OFF)</span>'
+      : (payStr.includes('mercado')
+        ? '💙 Mercado Pago'
+        : '💳 Tarjeta de Crédito');
+
+    const safeId = escapeHtml(order.id);
+    const safeIdJs = escapeJsAttr(order.id);
+    const safePhoneJs = escapeJsAttr(order.customerPhone || '5493513830111');
+    const safeNameJs = escapeJsAttr(order.customerName || 'Cliente');
+    const safeStatusJs = escapeJsAttr(statusStr);
 
     return `
       <tr>
         <td class="col-order-id">
-          <strong style="color: var(--admin-leather); font-family: var(--font-heading);">${order.id}</strong>
+          <strong style="color: var(--admin-leather); font-family: var(--font-heading);">${safeId}</strong>
         </td>
-        <td class="col-order-date" style="color: var(--admin-text-muted); font-size: 0.74rem;">${order.date}</td>
+        <td class="col-order-date" style="color: var(--admin-text-muted); font-size: 0.74rem;">${escapeHtml(order.date || '-')}</td>
         <td class="col-order-customer">
-          <div style="font-weight: 700; color: var(--admin-text-main); font-size: 0.8rem; line-height: 1.25;">${order.customerName || 'Cliente Web'}</div>
-          <div style="font-size: 0.68rem; color: var(--admin-text-muted); margin-top: 2px;">${order.customerPhone || '-'}</div>
+          <div style="font-weight: 700; color: var(--admin-text-main); font-size: 0.8rem; line-height: 1.25;">${escapeHtml(order.customerName || 'Cliente Web')}</div>
+          <div style="font-size: 0.68rem; color: var(--admin-text-muted); margin-top: 2px;">${escapeHtml(order.customerPhone || '-')}</div>
         </td>
         <td class="col-order-items">
-          <div class="order-items-summary">${order.items}</div>
+          <div class="order-items-summary">${escapeHtml(itemsStr)}</div>
           ${order.hasCustomEngraving ? `<span class="engraving-tag"><i class="fas fa-magic"></i> Grabado</span>` : ''}
         </td>
         <td class="col-order-total">
-          <strong style="font-size: 0.92rem; color: var(--admin-text-main);">${formatARS(order.total)}</strong>
+          <strong style="font-size: 0.92rem; color: var(--admin-text-main);">${formatARS(order.total || 0)}</strong>
         </td>
         <td class="col-order-payment">${payLabel}</td>
         <td class="col-order-status">
-          <select class="order-status-select ${statusClass}" onchange="changeOrderStatus('${order.id}', this.value)" title="Cambiar estado del pedido">
-            <option value="Confirmado - En preparación artesanal" ${order.status.includes('preparación') ? 'selected' : ''}>⏳ En Taller / Prep.</option>
-            <option value="Enviado" ${order.status === 'Enviado' ? 'selected' : ''}>🚚 Despachado</option>
-            <option value="Entregado" ${order.status === 'Entregado' ? 'selected' : ''}>✅ Entregado</option>
-            <option value="Cancelado" ${order.status === 'Cancelado' ? 'selected' : ''}>❌ Cancelado</option>
+          <select class="order-status-select ${statusClass}" onchange="changeOrderStatus('${safeIdJs}', this.value)" title="Cambiar estado del pedido">
+            <option value="Pendiente de pago (Mercado Pago)" ${statusLow.includes('pendiente') ? 'selected' : ''}>🕒 Pendiente de Pago</option>
+            <option value="Pagado (Confirmado por Mercado Pago)" ${statusLow.includes('pagado') ? 'selected' : ''}>💳 Pagado (MP)</option>
+            <option value="Confirmado - En preparación artesanal" ${statusLow.includes('preparación') ? 'selected' : ''}>⏳ En Taller / Prep.</option>
+            <option value="Enviado" ${statusStr === 'Enviado' ? 'selected' : ''}>🚚 Despachado</option>
+            <option value="Entregado" ${statusStr === 'Entregado' ? 'selected' : ''}>✅ Entregado</option>
+            <option value="Cancelado" ${statusLow.includes('cancelado') || statusLow.includes('rechazado') ? 'selected' : ''}>❌ Cancelado</option>
           </select>
         </td>
         <td class="col-order-actions">
           <div class="action-btn-cell">
-            <button type="button" class="btn-table-action" onclick="openOrderDetailModal('${order.id}')" title="Ver Detalle / Remito">
+            <button type="button" class="btn-table-action" onclick="openOrderDetailModal('${safeIdJs}')" title="Ver Detalle / Remito">
               <i class="fas fa-eye"></i>
             </button>
-            <button type="button" class="btn-table-action" onclick="contactCustomerWhatsApp('${order.customerPhone || '5493513830111'}', '${order.id}', '${order.customerName || 'Cliente'}', '${order.status}')" title="Contactar por WhatsApp">
+            <button type="button" class="btn-table-action" onclick="contactCustomerWhatsApp('${safePhoneJs}', '${safeIdJs}', '${safeNameJs}', '${safeStatusJs}')" title="Contactar por WhatsApp">
               <i class="fab fa-whatsapp" style="color: #27ae60;"></i>
             </button>
-            <button type="button" class="btn-table-action" onclick="deleteOrder('${order.id}')" title="Eliminar Venta / Pedido" style="color: #ef4444;">
+            <button type="button" class="btn-table-action" onclick="deleteOrder('${safeIdJs}')" title="Eliminar Venta / Pedido" style="color: #ef4444;">
               <i class="fas fa-trash-can"></i>
             </button>
           </div>
@@ -1717,36 +1744,43 @@ function openOrderDetailModal(orderId) {
   const body = document.getElementById('order-detail-modal-body');
   if (!body) return;
 
-  const payLabel = order.paymentMethod === 'transferencia' ? 'Transferencia Bancaria Directa (-10% OFF aplicado)' : 'Tarjeta de Crédito / Débito (3 Cuotas)';
+  const payStr = String(order.paymentMethod || '').toLowerCase();
+  const payLabel = payStr.includes('transfer')
+    ? 'Transferencia Bancaria Directa (-10% OFF aplicado)'
+    : (payStr.includes('mercado') ? 'Mercado Pago (Checkout Pro)' : 'Tarjeta de Crédito / Débito (3 Cuotas)');
+  const itemsText = Array.isArray(order.items)
+    ? order.items.map(it => `${it.quantity || 1}x ${it.name || it.title || 'Producto'}`).join(', ')
+    : String(order.items || '');
+  const ed = order.engravingDetails || {};
 
   body.innerHTML = `
     <div class="admin-modal-order-header">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-        <span style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 800; color: var(--admin-leather);">${order.id}</span>
-        <span class="badge-stock stock-good" style="font-size: 0.75rem;">${order.status}</span>
+        <span style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 800; color: var(--admin-leather);">${escapeHtml(order.id)}</span>
+        <span class="badge-stock stock-good" style="font-size: 0.75rem;">${escapeHtml(order.status || '')}</span>
       </div>
-      <div style="font-size: 0.78rem; color: var(--admin-text-muted);">Fecha de Emisión: <b>${order.date}</b></div>
+      <div style="font-size: 0.78rem; color: var(--admin-text-muted);">Fecha de Emisión: <b>${escapeHtml(order.date || '-')}</b></div>
     </div>
 
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px;">
       <div class="admin-modal-info-box">
         <strong style="display: block; font-size: 0.78rem; color: var(--admin-leather); margin-bottom: 4px;">Datos del Cliente</strong>
-        <div style="font-size: 0.84rem; font-weight: 700;">${order.customerName || 'Cliente de la Tienda'}</div>
-        <div style="font-size: 0.74rem; color: var(--admin-text-muted);"><i class="fas fa-phone"></i> ${order.customerPhone || 'Sin teléfono'}</div>
-        <div style="font-size: 0.74rem; color: var(--admin-text-muted);"><i class="fas fa-envelope"></i> ${order.customerEmail || 'Sin email'}</div>
+        <div style="font-size: 0.84rem; font-weight: 700;">${escapeHtml(order.customerName || 'Cliente de la Tienda')}</div>
+        <div style="font-size: 0.74rem; color: var(--admin-text-muted);"><i class="fas fa-phone"></i> ${escapeHtml(order.customerPhone || 'Sin teléfono')}</div>
+        <div style="font-size: 0.74rem; color: var(--admin-text-muted);"><i class="fas fa-envelope"></i> ${escapeHtml(order.customerEmail || 'Sin email')}</div>
       </div>
 
       <div class="admin-modal-info-box">
         <strong style="display: block; font-size: 0.78rem; color: var(--admin-leather); margin-bottom: 4px;">Envío & Entrega</strong>
-        <div style="font-size: 0.82rem; font-weight: 700;"><i class="fas fa-location-dot" style="color: var(--admin-gold);"></i> ${order.address || 'Taller Río Ceballos, Córdoba'}</div>
-        <div style="font-size: 0.74rem; color: var(--admin-text-muted); margin-top: 4px;">Método de Pago: <b>${payLabel}</b></div>
+        <div style="font-size: 0.82rem; font-weight: 700;"><i class="fas fa-location-dot" style="color: var(--admin-gold);"></i> ${escapeHtml(order.address || 'Taller Río Ceballos, Córdoba')}</div>
+        <div style="font-size: 0.74rem; color: var(--admin-text-muted); margin-top: 4px;">Método de Pago: <b>${escapeHtml(payLabel)}</b></div>
       </div>
     </div>
 
     <div style="margin-bottom: 16px;">
       <h4 style="font-size: 0.88rem; font-weight: 800; margin-bottom: 8px;">Artículos incluidos en el remito:</h4>
       <div class="admin-modal-items-box">
-        ${order.items}
+        ${escapeHtml(itemsText)}
       </div>
     </div>
 
@@ -1757,21 +1791,22 @@ function openOrderDetailModal(orderId) {
           <strong style="color: var(--admin-leather); font-size: 0.9rem;">Instrucciones para el Taller de Grabado en Virola:</strong>
         </div>
         <ul style="font-size: 0.8rem; list-style: none; padding-left: 0; line-height: 1.6;">
-          ${order.engravingDetails.text ? `<li>• <b>Texto a Grabar:</b> <span class="admin-modal-engraving-badge">"${order.engravingDetails.text}"</span></li>` : ''}
-          ${order.engravingDetails.technique ? `<li>• <b>Técnica en Virola:</b> ${order.engravingDetails.technique}</li>` : ''}
-          ${order.engravingDetails.metalFinish ? `<li>• <b>Terminación Virola:</b> ${order.engravingDetails.metalFinish}</li>` : ''}
-          ${order.engravingDetails.font ? `<li>• <b>Tipografía:</b> ${order.engravingDetails.font}</li>` : ''}
-          ${order.engravingDetails.guarda && order.engravingDetails.guarda !== 'Sin guarda' && order.engravingDetails.guarda !== 'Lisa' ? `<li>• <b>Guarda Perimetral:</b> ${order.engravingDetails.guarda}</li>` : ''}
-          ${order.engravingDetails.location ? `<li>• <b>Ubicación:</b> ${order.engravingDetails.location}</li>` : ''}
-          ${order.engravingDetails.uploadedFile ? `<li>• <b>Archivo Adjunto:</b> <code>${order.engravingDetails.uploadedFile}</code></li>` : ''}
-          ${order.engravingDetails.notes ? `<li>• <b>Notas del Cliente:</b> <em>"${order.engravingDetails.notes}"</em></li>` : ''}
+          ${ed.summary ? `<li>• <b>Resumen Diseño:</b> ${escapeHtml(ed.summary)}</li>` : ''}
+          ${ed.text ? `<li>• <b>Texto a Grabar:</b> <span class="admin-modal-engraving-badge">"${escapeHtml(ed.text)}"</span></li>` : ''}
+          ${ed.technique ? `<li>• <b>Técnica en Virola:</b> ${escapeHtml(ed.technique)}</li>` : ''}
+          ${ed.metalFinish ? `<li>• <b>Terminación Virola:</b> ${escapeHtml(ed.metalFinish)}</li>` : ''}
+          ${ed.font ? `<li>• <b>Tipografía:</b> ${escapeHtml(ed.font)}</li>` : ''}
+          ${ed.guarda && ed.guarda !== 'Sin guarda' && ed.guarda !== 'Lisa' ? `<li>• <b>Guarda Perimetral:</b> ${escapeHtml(ed.guarda)}</li>` : ''}
+          ${ed.location ? `<li>• <b>Ubicación:</b> ${escapeHtml(ed.location)}</li>` : ''}
+          ${ed.uploadedFile ? `<li>• <b>Archivo Adjunto:</b> <code>${escapeHtml(ed.uploadedFile)}</code></li>` : ''}
+          ${ed.notes ? `<li>• <b>Notas del Cliente:</b> <em>"${escapeHtml(ed.notes)}"</em></li>` : ''}
         </ul>
       </div>
     ` : ''}
 
     <div class="purchase-cost-summary-box">
       <span style="font-weight: 700;">Monto Total Facturado:</span>
-      <strong style="font-size: 1.3rem; color: var(--admin-leather); font-family: var(--font-heading);">${formatARS(order.total)}</strong>
+      <strong style="font-size: 1.3rem; color: var(--admin-leather); font-family: var(--font-heading);">${formatARS(order.total || 0)}</strong>
     </div>
   `;
 
@@ -1956,32 +1991,44 @@ function renderDashboardRecentOrders() {
   }
 
   tbody.innerHTML = orders.map(order => {
+    const statusStr = String(order.status || 'En preparación');
+    const statusLow = statusStr.toLowerCase();
+    const itemsStr = Array.isArray(order.items)
+      ? order.items.map(it => `${it.quantity || 1}x ${it.name || it.title || 'Producto'}`).join(', ')
+      : String(order.items || '');
+
     let statusClass = 'status-prep';
-    let shortStatus = order.status.split('-')[0].trim();
-    if (order.status.toLowerCase().includes('preparación')) {
+    let shortStatus = statusStr.split('-')[0].trim();
+    if (statusLow.includes('preparación')) {
       statusClass = 'status-prep';
       shortStatus = 'En preparación';
-    } else if (order.status.toLowerCase().includes('enviado')) {
+    } else if (statusLow.includes('enviado')) {
       statusClass = 'status-shipped';
       shortStatus = 'Enviado';
-    } else if (order.status.toLowerCase().includes('entregado')) {
+    } else if (statusLow.includes('entregado') || statusLow.includes('pagado')) {
       statusClass = 'status-delivered';
-      shortStatus = 'Entregado';
+      shortStatus = statusLow.includes('pagado') ? 'Pagado' : 'Entregado';
+    } else if (statusLow.includes('cancelado') || statusLow.includes('rechazado')) {
+      statusClass = 'status-cancelled';
+      shortStatus = 'Cancelado';
     }
+
+    const previewItems = itemsStr.substring(0, 46) + (itemsStr.length > 46 ? '...' : '');
+    const safeIdJs = escapeJsAttr(order.id);
 
     return `
       <tr>
-        <td><strong class="minimal-order-id">#${order.id}</strong></td>
-        <td style="color: var(--admin-text-muted); font-size: 0.76rem;">${order.date}</td>
-        <td><strong>${order.customerName || 'Cliente'}</strong></td>
+        <td><strong class="minimal-order-id">#${escapeHtml(order.id)}</strong></td>
+        <td style="color: var(--admin-text-muted); font-size: 0.76rem;">${escapeHtml(order.date || '-')}</td>
+        <td><strong>${escapeHtml(order.customerName || 'Cliente')}</strong></td>
         <td>
-          <span style="font-size: 0.78rem;">${order.items.substring(0, 46)}${order.items.length > 46 ? '...' : ''}</span>
+          <span style="font-size: 0.78rem;">${escapeHtml(previewItems)}</span>
           ${order.hasCustomEngraving ? `<span class="engraving-tag"><i class="fas fa-wand-magic-sparkles"></i> Grabado</span>` : ''}
         </td>
-        <td><strong>${formatARS(order.total)}</strong></td>
-        <td><span class="badge-stock ${statusClass}">${shortStatus}</span></td>
+        <td><strong>${formatARS(order.total || 0)}</strong></td>
+        <td><span class="badge-stock ${statusClass}">${escapeHtml(shortStatus)}</span></td>
         <td>
-          <button type="button" class="btn-table-action" onclick="openOrderDetailModal('${order.id}')" title="Ver Detalle">
+          <button type="button" class="btn-table-action" onclick="openOrderDetailModal('${safeIdJs}')" title="Ver Detalle">
             <i class="far fa-eye"></i>
           </button>
         </td>
@@ -2031,20 +2078,6 @@ function initUsersDB() {
         email: "mates.rio6@gmail.com",
         phone: "3513830111",
         role: "admin"
-      },
-      {
-        name: "Juan Matero",
-        email: "juan@ejemplo.com",
-        phone: "1155554444",
-        password: "123",
-        role: "customer"
-      },
-      {
-        name: "Sofía Albarracín",
-        email: "sofia_albarracin@gmail.com",
-        phone: "1133445566",
-        password: "123",
-        role: "customer"
       }
     ];
 
@@ -2067,11 +2100,11 @@ function renderUsersTable() {
         <td>
           <div style="display: flex; align-items: center; gap: 8px;">
             <i class="fas ${isAdmin ? 'fa-user-shield' : 'fa-user'}" style="color: ${isAdmin ? 'var(--admin-gold)' : 'var(--admin-leather)'};"></i>
-            <strong>${u.name}</strong>
+            <strong>${escapeHtml(u.name || 'Usuario')}</strong>
           </div>
         </td>
-        <td><code>${u.email}</code></td>
-        <td>${u.phone || 'Sin registrar'}</td>
+        <td><code>${escapeHtml(u.email || '')}</code></td>
+        <td>${escapeHtml(u.phone || 'Sin registrar')}</td>
         <td>
           <span class="sidebar-badge ${isAdmin ? 'badge-alert' : 'badge-info'}">
             ${isAdmin ? '👑 Administrador' : '👤 Cliente'}
@@ -2115,10 +2148,10 @@ function renderAuditTable() {
 
   tbody.innerHTML = log.map(entry => `
     <tr>
-      <td style="font-size: 0.74rem; color: var(--admin-text-muted);">${entry.date}</td>
-      <td><strong>${entry.user}</strong></td>
-      <td><span class="badge-stock badge-activity-action">${entry.action}</span></td>
-      <td style="font-size: 0.78rem;">${entry.detail}</td>
+      <td style="font-size: 0.74rem; color: var(--admin-text-muted);">${escapeHtml(entry.date || '')}</td>
+      <td><strong>${escapeHtml(entry.user || 'Sistema')}</strong></td>
+      <td><span class="badge-stock badge-activity-action">${escapeHtml(entry.action || '')}</span></td>
+      <td style="font-size: 0.78rem;">${escapeHtml(entry.detail || '')}</td>
     </tr>
   `).join('');
 }

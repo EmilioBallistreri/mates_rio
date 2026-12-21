@@ -118,8 +118,19 @@ function formatARS(amount) {
 }
 
 // ==========================================================================
-// TOAST NOTIFICATIONS
+// HTML ESCAPE HELPER (ANTI-XSS) & TOAST NOTIFICATIONS
 // ==========================================================================
+if (typeof escapeHtml !== 'function') {
+  window.escapeHtml = function(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  };
+}
+
 function showToast(message, icon = 'fa-check-circle') {
   const container = document.getElementById('toast-container');
   if (!container) return;
@@ -129,9 +140,16 @@ function showToast(message, icon = 'fa-check-circle') {
     container.firstElementChild.remove();
   }
 
+  const safeIcon = String(icon || 'fa-check-circle').replace(/[^a-z0-9\- ]/gi, '');
   const toast = document.createElement('div');
   toast.className = 'toast';
-  toast.innerHTML = `<i class="fas ${icon}"></i> <span>${message}</span>`;
+  const iconEl = document.createElement('i');
+  iconEl.className = `fas ${safeIcon}`;
+  const spanEl = document.createElement('span');
+  spanEl.textContent = String(message || '');
+  toast.appendChild(iconEl);
+  toast.appendChild(document.createTextNode(' '));
+  toast.appendChild(spanEl);
   container.appendChild(toast);
 
   setTimeout(() => {
@@ -1052,17 +1070,19 @@ function updateCartUI() {
     let customCtaHtml = '';
     if (isCustomizable) {
       if (item.customization) {
+        const custSummary = item.customization.summary ? `<div>• ${escapeHtml(item.customization.summary)}</div>` : '';
         customCtaHtml = `
           <div class="cart-item-custom-badge">
             <div class="custom-badge-header">
-              <span class="custom-badge-title"><i class="fas fa-magic"></i> Virola: <b>${item.customization.typeName}</b></span>
-              <button type="button" class="btn-cart-edit-custom" onclick="goToPersonalizarMate('${item.id}')" title="Modificar diseño de virola"><i class="fas fa-edit"></i> Editar</button>
+              <span class="custom-badge-title"><i class="fas fa-magic"></i> ${escapeHtml(item.customization.productType ? `Personalizado (${item.customization.productType})` : `Virola: ${item.customization.typeName || 'Personalizada'}`)}</span>
+              <button type="button" class="btn-cart-edit-custom" onclick="goToPersonalizarMate('${escapeHtml(item.productId || item.id)}')" title="Modificar diseño"><i class="fas fa-edit"></i> Editar</button>
             </div>
             <div class="custom-badge-desc">
-              ${item.customization.text ? `<div>• Texto: "<b>${item.customization.text}</b>" <small>(${item.customization.fontName})</small></div>` : ''}
-              ${item.customization.graphicName ? `<div>• Motivo: <b>${item.customization.graphicName}</b></div>` : ''}
-              ${item.customization.uploadedFile ? `<div>• Logo: <b>${item.customization.uploadedFile}</b></div>` : ''}
-              <div>• Ubicación: ${item.customization.locationName}</div>
+              ${custSummary}
+              ${item.customization.text ? `<div>• Texto: "<b>${escapeHtml(item.customization.text)}</b>" <small>(${escapeHtml(item.customization.fontName || '')})</small></div>` : ''}
+              ${item.customization.graphicName ? `<div>• Motivo: <b>${escapeHtml(item.customization.graphicName)}</b></div>` : ''}
+              ${item.customization.uploadedFile ? `<div>• Logo: <b>${escapeHtml(item.customization.uploadedFile)}</b></div>` : ''}
+              ${item.customization.locationName ? `<div>• Ubicación: ${escapeHtml(item.customization.locationName)}</div>` : ''}
             </div>
           </div>
         `;
@@ -1609,14 +1629,14 @@ function updateCheckoutSummary() {
   const itemsSummaryHtml = state.cart.map(item => `
     <div style="padding: 4px 0; border-bottom: 1px dashed var(--border-light);">
       <div style="display: flex; justify-content: space-between;">
-        <span>${item.quantity}x ${item.name}</span>
-        <b>${formatARS(item.price * item.quantity)}</b>
+        <span>${Number(item.quantity) || 1}x ${escapeHtml(item.name)}</span>
+        <b>${formatARS((Number(item.price) || 0) * (Number(item.quantity) || 1))}</b>
       </div>
       ${item.customization ? `
         <div style="font-size: 0.74rem; color: var(--accent-leather); margin-top: 2px;">
-          <i class="fas fa-magic"></i> Grabado: ${item.customization.typeName || 'Personalizado'}
-          ${item.customization.text ? `("${item.customization.text}")` : ''}
-          ${item.customization.graphicName ? `[${item.customization.graphicName}]` : ''}
+          <i class="fas fa-magic"></i> Grabado: ${escapeHtml(item.customization.summary || item.customization.typeName || 'Personalizado')}
+          ${item.customization.text ? `("${escapeHtml(item.customization.text)}")` : ''}
+          ${item.customization.graphicName ? `[${escapeHtml(item.customization.graphicName)}]` : ''}
         </div>
       ` : ''}
     </div>
@@ -1991,36 +2011,28 @@ function handleLogin(e) {
     return;
   }
 
-  user = state.usersDb.find(u => u.email.toLowerCase() === emailLower && u.password === password);
+  const existingUser = state.usersDb.find(u => u && u.email && u.email.toLowerCase() === emailLower);
 
-  if (user) {
-    if (isUserAdmin(user)) {
-      user.role = user.role || 'Super Administrador';
-      localStorage.setItem('mates_rio_admin_session', JSON.stringify(user));
-      sessionStorage.setItem('mates_rio_admin_session', JSON.stringify(user));
+  if (existingUser) {
+    // Nunca conceder privilegios de administrador desde la base local de clientes
+    if (existingUser.password && existingUser.password !== password) {
+      showToast('Contraseña incorrecta. Verificá tus datos.', 'fa-exclamation-triangle');
+      return;
     }
-    state.currentUser = user;
-    localStorage.setItem('mates_rio_user', JSON.stringify(user));
-    updateAuthUI();
-    closeAuthModal();
-    playAuthLoginEffect(user, false);
-  } else {
-    // If not in demo, register as new session
-    const fallbackUser = {
-      name: email.split('@')[0],
-      email: email,
-      phone: "1155554444",
-      role: isUserAdmin({ email }) ? "Super Administrador" : "customer"
+    const safeSessionUser = {
+      name: existingUser.name || email.split('@')[0],
+      email: existingUser.email,
+      phone: existingUser.phone || '',
+      role: 'customer',
+      location: existingUser.location || undefined
     };
-    if (isUserAdmin(fallbackUser)) {
-      localStorage.setItem('mates_rio_admin_session', JSON.stringify(fallbackUser));
-      sessionStorage.setItem('mates_rio_admin_session', JSON.stringify(fallbackUser));
-    }
-    state.currentUser = fallbackUser;
-    localStorage.setItem('mates_rio_user', JSON.stringify(fallbackUser));
+    state.currentUser = safeSessionUser;
+    localStorage.setItem('mates_rio_user', JSON.stringify(safeSessionUser));
     updateAuthUI();
     closeAuthModal();
-    playAuthLoginEffect(fallbackUser, false);
+    playAuthLoginEffect(safeSessionUser, false);
+  } else {
+    showToast('No encontramos una cuenta con ese correo. Registrate para crear tu cuenta.', 'fa-exclamation-triangle');
   }
 }
 
@@ -2042,15 +2054,27 @@ function handleRegister(e) {
     return;
   }
 
-  const role = isUserAdmin({ email }) ? "Super Administrador" : "customer";
-  const newUser = { name, email, phone, password, role };
+  const emailLower = email.toLowerCase();
+  if (emailLower === 'mates.rio6@gmail.com') {
+    showToast('Este correo está reservado para administración. Iniciá sesión desde Acceso Admin.', 'fa-shield-alt');
+    return;
+  }
+
+  if (state.usersDb.some(u => u && u.email && u.email.toLowerCase() === emailLower)) {
+    showToast('Ya existe una cuenta registrada con ese correo. Iniciá sesión.', 'fa-exclamation-triangle');
+    return;
+  }
+
+  // Nunca guardar contraseñas en texto plano en usersDb sincronizado ni asignar rol admin en registro público
+  const newUser = {
+    name,
+    email: emailLower,
+    phone: phone || '',
+    role: 'customer',
+    createdAt: new Date().toISOString()
+  };
   state.usersDb.push(newUser);
   localStorage.setItem('mates_rio_users_db', JSON.stringify(state.usersDb));
-
-  if (isUserAdmin(newUser)) {
-    localStorage.setItem('mates_rio_admin_session', JSON.stringify(newUser));
-    sessionStorage.setItem('mates_rio_admin_session', JSON.stringify(newUser));
-  }
 
   state.currentUser = newUser;
   localStorage.setItem('mates_rio_user', JSON.stringify(newUser));
@@ -2066,6 +2090,8 @@ function logoutUser() {
   localStorage.removeItem('mates_rio_user');
   localStorage.removeItem('mates_rio_admin_session');
   sessionStorage.removeItem('mates_rio_admin_session');
+  localStorage.removeItem('mates_rio_admin_token');
+  sessionStorage.removeItem('mates_rio_admin_token');
   updateAuthUI();
   closeProfileModal();
   closeUserDropdown();
@@ -2371,38 +2397,45 @@ function renderProfileOrders() {
     return;
   }
 
-  ordersListEl.innerHTML = userOrders.map(ord => `
+  ordersListEl.innerHTML = userOrders.map(ord => {
+    const safeId = escapeHtml(ord.id);
+    const safeIdAttr = String(ord.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    const itemsDisplay = Array.isArray(ord.items)
+      ? ord.items.map(it => `${it.quantity || 1}x ${it.name || it.title || 'Producto'}`).join(', ')
+      : String(ord.items || '');
+    return `
     <div style="background: var(--bg-main); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 14px; margin-bottom: 12px;">
       <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
         <div>
-          <span style="font-weight: 800; font-size: 0.95rem; color: var(--text-main);">Pedido #${ord.id} ${ord.isWholesale ? '<small style="font-size:0.7rem;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,0.12);">MAYORISTA</small>' : ''}</span>
+          <span style="font-weight: 800; font-size: 0.95rem; color: var(--text-main);">Pedido #${safeId} ${ord.isWholesale ? '<small style="font-size:0.7rem;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,0.12);">MAYORISTA</small>' : ''}</span>
           <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;">
-            <i class="far fa-calendar-alt"></i> ${ord.date}
+            <i class="far fa-calendar-alt"></i> ${escapeHtml(ord.date || '')}
           </div>
         </div>
-        <span style="color: var(--accent-leather); font-size: 1.05rem; font-weight: 800;">${formatARS(ord.total)}</span>
+        <span style="color: var(--accent-leather); font-size: 1.05rem; font-weight: 800;">${formatARS(ord.total || 0)}</span>
       </div>
 
       <p style="font-size: 0.82rem; color: var(--text-secondary); margin: 6px 0; line-height: 1.4;">
-        <b>Productos:</b> ${ord.items}
+        <b>Productos:</b> ${escapeHtml(itemsDisplay)}
       </p>
 
       ${ord.address ? `
         <div style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 6px;">
-          <i class="fas fa-map-marker-alt" style="color: var(--accent-gold);"></i> <b>Entrega en:</b> ${ord.address}
+          <i class="fas fa-map-marker-alt" style="color: var(--accent-gold);"></i> <b>Entrega en:</b> ${escapeHtml(ord.address)}
         </div>
       ` : ''}
 
       <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; border-top: 1px dashed var(--border-light); padding-top: 8px; margin-top: 6px;">
         <span style="color: #27ae60; font-weight: 700;">
-          <i class="fas fa-truck"></i> ${ord.status}
+          <i class="fas fa-truck"></i> ${escapeHtml(ord.status || '')}
         </span>
-        <button class="btn btn-outline-dark" onclick="startDirectWhatsAppChat('¡Hola Mates Río! Quisiera consultar sobre el estado de mi pedido #${ord.id}')" style="font-size: 0.72rem; padding: 4px 10px;">
+        <button class="btn btn-outline-dark" onclick="startDirectWhatsAppChat('¡Hola Mates Río! Quisiera consultar sobre el estado de mi pedido #${safeIdAttr}')" style="font-size: 0.72rem; padding: 4px 10px;">
           <i class="fab fa-whatsapp"></i> Consultar
         </button>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function closeProfileModal() {

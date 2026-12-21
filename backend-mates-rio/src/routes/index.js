@@ -6,6 +6,7 @@ const ordersRoutes = require('./ordersRoutes');
 const authRoutes = require('./authRoutes');
 const storeStateRoutes = require('./storeStateRoutes');
 const mercadopagoRoutes = require('./mercadopagoRoutes');
+const adminAuthHandler = require('../../../frontend-mates-rio/api/admin-auth');
 
 // Health Check Endpoint
 router.get('/health', (req, res) => {
@@ -16,6 +17,9 @@ router.get('/health', (req, res) => {
     service: 'Mates Río API'
   });
 });
+
+// Paridad con Vercel Serverless para autenticación administrativa en local
+router.all('/admin-auth', (req, res) => adminAuthHandler(req, res));
 
 // Registrar submódulos
 router.use('/products', productsRoutes);

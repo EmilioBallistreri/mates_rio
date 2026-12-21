@@ -1,14 +1,46 @@
 // ==========================================================================
 // VERCEL / SERVERLESS ENDPOINT: WEBHOOK OFICIAL DE MERCADO PAGO - MATES RÍO
-// Confirma pagos aprobados directamente desde servidores de Mercado Pago,
-// actualiza el pedido en Supabase y descuenta stock aunque el cliente cierre el navegador.
+// - Verifica firma HMAC-SHA256 x-signature (si MERCADOPAGO_WEBHOOK_SECRET está activo)
+// - Consulta directamente el pago en la API oficial de Mercado Pago
+// - Valida moneda (ARS) y monto pagado >= total de la orden antes de aprobar
+// - Devuelve HTTP 500/503 si falla persistencia para que Mercado Pago reintente
 // ==========================================================================
-const { readFromSupabase, writeToSupabase } = require('./store-state');
+const crypto = require('crypto');
+const { safeEqual } = require('./_admin-auth-helper');
+const { readFromCloudStore, writeToCloudStore } = require('./store-state');
+
+function verifyMercadoPagoSignature(req, dataId) {
+  const secret = (process.env.MERCADOPAGO_WEBHOOK_SECRET || '').trim();
+  if (!secret) {
+    // Si no está configurado el secreto, se continúa con verificación directa contra API oficial MP + validación de monto
+    return { valid: true, verifiedBySecret: false };
+  }
+
+  const xSignature = String((req.headers && (req.headers['x-signature'] || req.headers['X-Signature'])) || '').trim();
+  const xRequestId = String((req.headers && (req.headers['x-request-id'] || req.headers['X-Request-Id'])) || '').trim();
+  if (!xSignature || !xRequestId) {
+    return { valid: false, verifiedBySecret: true };
+  }
+
+  let ts = '';
+  let v1 = '';
+  xSignature.split(',').forEach((part) => {
+    const [k, v] = part.split('=').map((s) => (s || '').trim());
+    if (k === 'ts') ts = v;
+    if (k === 'v1') v1 = v;
+  });
+
+  if (!ts || !v1) {
+    return { valid: false, verifiedBySecret: true };
+  }
+
+  const manifest = `id:${String(dataId || '').toLowerCase()};request-id:${xRequestId};ts:${ts};`;
+  const expectedHmac = crypto.createHmac('sha256', secret).update(manifest).digest('hex');
+  return { valid: safeEqual(v1, expectedHmac), verifiedBySecret: true };
+}
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Cache-Control', 'no-store');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method === 'GET') {
@@ -20,7 +52,7 @@ module.exports = async function handler(req, res) {
 
   const mpAccessToken = (process.env.MERCADOPAGO_ACCESS_TOKEN || '').trim();
   if (!mpAccessToken) {
-    return res.status(200).json({ received: true, skipped: 'MERCADOPAGO_ACCESS_TOKEN not set' });
+    return res.status(503).json({ received: false, message: 'MERCADOPAGO_ACCESS_TOKEN no configurado' });
   }
 
   let body = {};
@@ -31,10 +63,17 @@ module.exports = async function handler(req, res) {
   }
 
   const topic = body.type || body.topic || (req.query && (req.query.type || req.query.topic)) || '';
-  const paymentId = (body.data && body.data.id) || (req.query && (req.query['data.id'] || req.query.id)) || '';
+  const paymentId = String((body.data && body.data.id) || (req.query && (req.query['data.id'] || req.query.id)) || '').trim();
 
   if (!paymentId || (topic && !String(topic).includes('payment'))) {
     return res.status(200).json({ received: true, ignored: true });
+  }
+
+  // Verificar firma oficial x-signature si MERCADOPAGO_WEBHOOK_SECRET está configurado
+  const sigCheck = verifyMercadoPagoSignature(req, paymentId);
+  if (!sigCheck.valid) {
+    console.warn('Webhook MP rechazado: firma x-signature inválida');
+    return res.status(401).json({ received: false, message: 'Firma de webhook inválida' });
   }
 
   try {
@@ -42,20 +81,26 @@ module.exports = async function handler(req, res) {
       headers: { Authorization: `Bearer ${mpAccessToken}` }
     });
     if (!mpRes.ok) {
-      return res.status(200).json({ received: true, mpStatus: mpRes.status });
+      if (mpRes.status >= 500) {
+        return res.status(502).json({ received: false, retry: true });
+      }
+      return res.status(200).json({ received: true, ignored: true });
     }
 
     const payment = await mpRes.json();
     const extRef = String(payment.external_reference || '').trim();
     const payStatus = String(payment.status || '').toLowerCase();
+    const payCurrency = String(payment.currency_id || '').toUpperCase();
+    const paidAmount = Number(payment.transaction_amount || 0);
 
     if (!extRef) {
-      return res.status(200).json({ received: true, noExternalRef: true });
+      return res.status(200).json({ received: true, ignored: true });
     }
 
-    const state = await readFromSupabase();
+    const state = await readFromCloudStore();
     if (!state || state._error) {
-      return res.status(200).json({ received: true, dbSkipped: true });
+      console.error('Webhook MP: error leyendo almacenamiento en nube, solicitando reintento');
+      return res.status(503).json({ received: false, retry: true });
     }
 
     let updated = false;
@@ -69,15 +114,33 @@ module.exports = async function handler(req, res) {
       order.mpPaymentStatus = payStatus;
 
       if (payStatus === 'approved') {
+        const expectedTotal = Number(order.total || 0);
+        const currencyOk = payCurrency === 'ARS';
+        const amountOk = expectedTotal <= 0 || paidAmount >= expectedTotal - 1;
+
+        if (!currencyOk || !amountOk) {
+          console.warn(`Webhook MP: monto/moneda inválido para orden ${extRef} (recibido ${paidAmount} ${payCurrency}, esperado ${expectedTotal} ARS)`);
+          order.mpVerifiedPaid = false;
+          order.mpAmountMismatch = true;
+          order.mpReceivedAmount = paidAmount;
+          order.mpReceivedCurrency = payCurrency;
+          order.status = 'Revisión requerida (Monto Mercado Pago no coincide)';
+          updated = true;
+          return;
+        }
+
         order.status = 'Pagado (Confirmado por Mercado Pago)';
         order.mpVerifiedPaid = true;
-        order.paidAt = new Date().toISOString();
+        order.mpReceivedAmount = paidAmount;
+        order.paidAt = order.paidAt || new Date().toISOString();
         updated = true;
 
         // Descontar stock una sola vez en inventario
         if (!wasPaid && state.inventory && typeof state.inventory === 'object' && Array.isArray(order.items)) {
           order.items.forEach((it) => {
-            const baseId = String(it.productId || it.id || '').replace(/_custom_\d+$/, '');
+            const baseId = String(it.productId || it.id || '')
+              .replace(/_custom_\d+$/, '')
+              .replace(/__[a-z0-9_-]+$/i, '');
             const qty = Math.max(1, parseInt(it.quantity, 10) || 1);
             if (baseId && state.inventory[baseId] && typeof state.inventory[baseId].stock === 'number') {
               state.inventory[baseId].stock = Math.max(0, state.inventory[baseId].stock - qty);
@@ -86,11 +149,15 @@ module.exports = async function handler(req, res) {
           });
         }
       } else if (payStatus === 'rejected' || payStatus === 'cancelled') {
-        order.status = 'Pago Rechazado / Cancelado (Mercado Pago)';
-        updated = true;
+        if (!wasPaid) {
+          order.status = 'Pago Rechazado / Cancelado (Mercado Pago)';
+          updated = true;
+        }
       } else if (payStatus === 'pending' || payStatus === 'in_process') {
-        order.status = 'Pago Pendiente de Acreditación (Mercado Pago)';
-        updated = true;
+        if (!wasPaid) {
+          order.status = 'Pago Pendiente de Acreditación (Mercado Pago)';
+          updated = true;
+        }
       }
     };
 
@@ -100,12 +167,16 @@ module.exports = async function handler(req, res) {
     if (updated) {
       state.version = (Number(state.version) || 0) + 1;
       state.updatedAt = Date.now();
-      await writeToSupabase(state);
+      const writeRes = await writeToCloudStore(state);
+      if (writeRes && writeRes.error) {
+        console.error('Webhook MP: error persistiendo estado, solicitando reintento:', writeRes.error);
+        return res.status(500).json({ received: false, retry: true });
+      }
     }
 
-    return res.status(200).json({ received: true, updated, externalReference: extRef, status: payStatus });
+    return res.status(200).json({ received: true, updated });
   } catch (err) {
-    console.error('Error en webhook Mercado Pago:', err);
-    return res.status(200).json({ received: true, error: err.message });
+    console.error('Error en webhook Mercado Pago:', err.message);
+    return res.status(500).json({ received: false, retry: true });
   }
 };

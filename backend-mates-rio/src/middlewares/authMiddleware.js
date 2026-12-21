@@ -1,32 +1,23 @@
+const { verifyAdminRequest } = require('../../../frontend-mates-rio/api/_admin-auth-helper');
+
 /**
- * Middleware de Autenticación y Autorización
+ * Middleware de Autenticación y Autorización con verificación criptográfica HMAC-SHA256
  */
-
 const verifyAdmin = (req, res, next) => {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader) {
+  const verified = verifyAdminRequest(req);
+  if (!verified) {
     return res.status(401).json({
       success: false,
-      message: 'Acceso no autorizado: Token de autenticación no proporcionado'
+      message: 'Acceso no autorizado: Token administrativo inválido o expirado'
     });
   }
 
-  const token = authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : authHeader;
-
-  // Validación básica del token (permite token mock de desarrollo o JWT)
-  if (token === 'admin-session-active' || token.length > 10) {
-    req.user = {
-      role: 'Super Administrador',
-      email: 'mates.rio6@gmail.com'
-    };
-    return next();
-  }
-
-  return res.status(403).json({
-    success: false,
-    message: 'Token de sesión inválido o expirado'
-  });
+  req.user = {
+    role: verified.role,
+    email: verified.email,
+    name: verified.name
+  };
+  return next();
 };
 
 module.exports = {

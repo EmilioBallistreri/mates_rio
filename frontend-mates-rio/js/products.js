@@ -4879,7 +4879,11 @@ window.syncProductsFromStorage = syncProductsFromStorage;
       return;
     }
 
-    const json = await fetchWithFallback({ method: 'GET', cache: 'no-store' });
+    const json = await fetchWithFallback({
+      method: 'GET',
+      cache: 'no-store',
+      headers: getAuthHeaders()
+    });
     if (!json || !json.success || !json.data) return;
 
     const serverState = json.data;
@@ -4887,16 +4891,16 @@ window.syncProductsFromStorage = syncProductsFromStorage;
     const serverVersion = Number(serverState.version || 0);
     const { payload, hasAdminCustomizations } = collectLocalStoreState();
     const localUpdated = Number(localStorage.getItem('mates_rio_state_updated_at') || 0);
+    const hasAdminToken = Boolean(getAdminAuthToken());
 
-    // Si el dispositivo local tiene personalizaciones del admin más recientes que el servidor, preservarlas y subirlas al servidor
-    if (hasAdminCustomizations && localUpdated > serverUpdated) {
+    // Solo subir personalizaciones locales al servidor si hay una sesión administrativa autenticada con token
+    if (hasAdminToken && hasAdminCustomizations && localUpdated > serverUpdated) {
       hasCompletedInitialPull = true;
       await pushStoreStateToServer(payload);
       return;
     }
 
-    // Si el servidor aún no fue inicializado (updatedAt === 0) y este navegador tiene personalizaciones del admin, inicializar servidor
-    if (serverUpdated === 0 && hasAdminCustomizations) {
+    if (hasAdminToken && serverUpdated === 0 && hasAdminCustomizations) {
       hasCompletedInitialPull = true;
       await pushStoreStateToServer(payload);
       return;
@@ -4911,42 +4915,18 @@ window.syncProductsFromStorage = syncProductsFromStorage;
     }
   }
 
-  // Comprobar si la URL trae un hash de sincronización directa (#sync=...)
+  // Deshabilitado por seguridad: no aplicar ni subir estado no autenticado desde window.location.hash (#sync=)
   function checkUrlSyncHash() {
     if (typeof window === 'undefined' || !window.location || !window.location.hash) return;
-    const hash = window.location.hash;
-    if (hash.startsWith('#sync=')) {
-      const raw = hash.substring(6);
+    if (window.location.hash.startsWith('#sync=')) {
       try {
-        let parsed = null;
-        try {
-          const jsonStr = decodeURIComponent(escape(atob(decodeURIComponent(raw))));
-          parsed = JSON.parse(jsonStr);
-        } catch (e1) {
-          try {
-            parsed = JSON.parse(decodeURIComponent(raw));
-          } catch (e2) {}
+        const cleanUrl = window.location.pathname + window.location.search;
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', cleanUrl);
+        } else {
+          window.location.hash = '';
         }
-
-        if (parsed && typeof parsed === 'object') {
-          const dataToApply = parsed.data || parsed;
-          applyRemoteStateToLocal(dataToApply);
-          try {
-            const cleanUrl = window.location.pathname + window.location.search;
-            if (window.history && window.history.replaceState) {
-              window.history.replaceState(null, '', cleanUrl);
-            } else {
-              window.location.hash = '';
-            }
-          } catch (err) {}
-          pushStoreStateToServer(dataToApply);
-          if (typeof window.showAdminToast === 'function') {
-            window.showAdminToast('¡Catálogo sincronizado exitosamente desde el enlace directo!', 'fa-cloud-arrow-down');
-          }
-        }
-      } catch (err) {
-        console.warn('No se pudo decodificar el enlace de sincronización:', err);
-      }
+      } catch (err) {}
     }
   }
 

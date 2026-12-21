@@ -1,8 +1,9 @@
 // ==========================================================================
 // MATES RÍO: SUBIDA DE IMÁGENES A SUPABASE STORAGE (CDN PÚBLICO)
-// Protegido con autenticación de administrador (HMAC Bearer token).
+// Protegido con autenticación de administrador (HMAC Bearer token),
+// validación de magic bytes y bloqueo de SVG ejecutable (anti-XSS).
 // ==========================================================================
-const { verifyAdminRequest } = require('./_admin-auth-helper');
+const { setCorsHeaders, verifyAdminRequest } = require('./_admin-auth-helper');
 
 function normalizeSupabaseOrigin(rawUrl) {
   const cleaned = String(rawUrl || '').trim();
@@ -31,6 +32,24 @@ function buildSupabaseHeaders(key, extra = {}) {
   return headers;
 }
 
+function verifyImageMagicBytes(mime, buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 12) return false;
+  if (mime === 'image/jpeg') {
+    return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  }
+  if (mime === 'image/png') {
+    return buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+  }
+  if (mime === 'image/gif') {
+    const sig = buf.slice(0, 6).toString('ascii');
+    return sig === 'GIF87a' || sig === 'GIF89a';
+  }
+  if (mime === 'image/webp') {
+    return buf.slice(0, 4).toString('ascii') === 'RIFF' && buf.slice(8, 12).toString('ascii') === 'WEBP';
+  }
+  return false;
+}
+
 function parseDataUrl(dataUrl) {
   if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) return null;
   const commaIdx = dataUrl.indexOf(',');
@@ -39,24 +58,33 @@ function parseDataUrl(dataUrl) {
   const header = dataUrl.slice(5, commaIdx);
   const body = dataUrl.slice(commaIdx + 1);
   const isBase64 = header.includes(';base64');
-  const mime = (header.split(';')[0] || 'image/jpeg').toLowerCase().trim();
+  const rawMime = (header.split(';')[0] || '').toLowerCase().trim();
+  const mime = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
 
+  // Bloquea image/svg+xml para evitar Stored XSS en el bucket público
   const allowedMimes = {
     'image/jpeg': 'jpg',
-    'image/jpg': 'jpg',
     'image/png': 'png',
     'image/webp': 'webp',
-    'image/svg+xml': 'svg',
     'image/gif': 'gif'
   };
   const ext = allowedMimes[mime];
   if (!ext) return null;
 
-  const buffer = isBase64
-    ? Buffer.from(body, 'base64')
-    : Buffer.from(decodeURIComponent(body), 'utf8');
+  let buffer;
+  try {
+    buffer = isBase64
+      ? Buffer.from(body, 'base64')
+      : Buffer.from(decodeURIComponent(body), 'utf8');
+  } catch (e) {
+    return null;
+  }
 
-  return { mime: mime === 'image/jpg' ? 'image/jpeg' : mime, ext, buffer };
+  if (!verifyImageMagicBytes(mime, buffer)) {
+    return null;
+  }
+
+  return { mime, ext, buffer };
 }
 
 function sanitizeSegment(str, fallback) {
@@ -70,14 +98,23 @@ function sanitizeSegment(str, fallback) {
   return cleaned || fallback;
 }
 
+// Máximo 3 MB binarios (~4 MB en Base64 para respetar el tope de 4.5 MB de Vercel Serverless)
+const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
+
 async function uploadDataUrlToSupabaseStorage(dataUrl, opts = {}) {
   const sb = getSupabaseStorageConfig();
-  if (!sb) return { success: false, fallback: true, message: 'Supabase Storage no configurado' };
+  if (!sb) return { success: false, fallback: true, status: 503, message: 'Supabase Storage no configurado' };
 
   const parsed = parseDataUrl(dataUrl);
-  if (!parsed) return { success: false, message: 'Formato de imagen no soportado' };
-  if (parsed.buffer.length > 4 * 1024 * 1024) {
-    return { success: false, status: 413, message: 'La imagen supera los 4 MB permitidos' };
+  if (!parsed) {
+    return {
+      success: false,
+      status: 400,
+      message: 'Formato de imagen no soportado o corrupto (solo PNG, JPG, WebP o GIF válidos).'
+    };
+  }
+  if (parsed.buffer.length > MAX_UPLOAD_BYTES) {
+    return { success: false, status: 413, message: 'La imagen supera los 3 MB permitidos' };
   }
 
   const folder = sanitizeSegment(opts.folder, 'uploads');
@@ -98,11 +135,12 @@ async function uploadDataUrlToSupabaseStorage(dataUrl, opts = {}) {
 
   if (!uploadRes.ok) {
     const errText = await uploadRes.text().catch(() => '');
+    console.error('Supabase Storage upload error:', uploadRes.status, errText.slice(0, 200));
     return {
       success: false,
       fallback: true,
       status: 502,
-      message: `Error subiendo a Supabase Storage (${uploadRes.status}): ${errText.slice(0, 200)}`
+      message: `Error subiendo imagen al almacenamiento (${uploadRes.status})`
     };
   }
 
@@ -117,9 +155,7 @@ async function uploadDataUrlToSupabaseStorage(dataUrl, opts = {}) {
 }
 
 async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Token');
+  setCorsHeaders(req, res, 'POST, OPTIONS');
   res.setHeader('Cache-Control', 'no-store');
 
   if (req.method === 'OPTIONS') {
@@ -130,7 +166,6 @@ async function handler(req, res) {
     return res.status(405).json({ success: false, message: 'Method not allowed' });
   }
 
-  // Verificar autenticación de administrador antes de permitir subidas a Storage
   const adminUser = verifyAdminRequest(req);
   if (!adminUser) {
     return res.status(401).json({
@@ -152,14 +187,15 @@ async function handler(req, res) {
       filename: body.filename || 'img'
     });
     if (!result.success) {
-      return res.status(result.fallback ? 200 : (result.status || 400)).json(result);
+      return res.status(result.status || 400).json(result);
     }
     return res.status(200).json(result);
   } catch (e) {
+    console.error('Upload handler exception:', e.message);
     return res.status(502).json({
       success: false,
       fallback: true,
-      message: `Error de red subiendo imagen: ${e.message}`
+      message: 'Error de red subiendo imagen al almacenamiento'
     });
   }
 }

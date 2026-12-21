@@ -1,33 +1,42 @@
 // ==========================================================================
 // VERCEL / SERVERLESS ENDPOINT: CREAR PREFERENCIA MERCADO PAGO - MATES RÍO
-// - Lee MERCADOPAGO_ACCESS_TOKEN solo desde variables de entorno (sin hardcodear)
-// - Valida precios reales contra el catálogo / Supabase para evitar manipulación
-// - Adjunta notification_url al Webhook oficial para confirmar pagos en servidor
+// - Lee MERCADOPAGO_ACCESS_TOKEN solo desde variables de entorno
+// - Valida precios reales (minorista y escalas mayoristas B2B) contra catálogo/Supabase
+// - Bloquea IDs desconocidos, Open Redirect en back_urls y secuestro de notification_url
 // ==========================================================================
 const fs = require('fs');
 const path = require('path');
-const { readFromSupabase } = require('./store-state');
+const { setCorsHeaders, getAllowedOrigin } = require('./_admin-auth-helper');
+const { readFromCloudStore } = require('./store-state');
 
 function loadInitialProductsMap() {
   const map = new Map();
-  try {
-    const filePath = path.join(__dirname, '../../backend-mates-rio/src/data/initialProducts.json');
-    if (fs.existsSync(filePath)) {
-      const list = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-      if (Array.isArray(list)) {
-        list.forEach((p) => {
-          if (p && p.id) map.set(p.id, p);
-        });
+  const candidatePaths = [
+    path.join(__dirname, '../../backend-mates-rio/src/data/initialProducts.json'),
+    path.join(__dirname, '../assets/initialProducts.json')
+  ];
+
+  for (const filePath of candidatePaths) {
+    try {
+      if (fs.existsSync(filePath)) {
+        const list = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+        if (Array.isArray(list)) {
+          list.forEach((p) => {
+            if (p && p.id) map.set(p.id, p);
+          });
+        }
+        if (map.size > 0) break;
       }
-    }
-  } catch (e) {}
+    } catch (e) {}
+  }
+
   return map;
 }
 
 async function buildAuthoritativePriceMap() {
   const map = loadInitialProductsMap();
   try {
-    const state = await readFromSupabase();
+    const state = await readFromCloudStore();
     if (state && !state._error) {
       if (Array.isArray(state.customProducts)) {
         state.customProducts.forEach((p) => {
@@ -52,10 +61,39 @@ async function buildAuthoritativePriceMap() {
   return map;
 }
 
+function getOfficialWholesaleTierPrice(prod, qty) {
+  const baseWs = Number(prod.wholesalePrice) > 0
+    ? Number(prod.wholesalePrice)
+    : Math.round(Number(prod.price || 0) * 0.70);
+  if (baseWs <= 0) return 0;
+  const q = Number(qty) || 1;
+  if (q > 300) return Math.round(baseWs * 0.78);
+  if (q >= 100) return Math.round(baseWs * 0.85);
+  if (q >= 50) return Math.round(baseWs * 0.92);
+  return Math.round(baseWs);
+}
+
+function resolveSafeOrigin(req) {
+  const envBase = (process.env.PUBLIC_BASE_URL || '').trim().replace(/\/$/, '');
+  if (envBase) return envBase;
+  const allowed = getAllowedOrigin(req);
+  if (allowed) return allowed;
+  const host = String((req && req.headers && req.headers.host) || '').trim();
+  if (host) return `https://${host}`;
+  return 'https://mates-rio.vercel.app';
+}
+
+function sanitizeBackUrl(rawUrl, safeOrigin, fallbackUrl) {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) return fallbackUrl;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.origin === safeOrigin) return parsed.toString();
+  } catch (e) {}
+  return fallbackUrl;
+}
+
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  setCorsHeaders(req, res, 'GET, POST, OPTIONS');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -102,36 +140,58 @@ module.exports = async function handler(req, res) {
     }
 
     const priceMap = await buildAuthoritativePriceMap();
-    const isWholesale = Boolean(metadata && (metadata.channel === 'mayorista' || metadata.isWholesale));
+    const wantsWholesale = Boolean(metadata && (metadata.channel === 'mayorista' || metadata.isWholesale || metadata.isB2B));
+    const totalOrderQty = items.reduce((sum, it) => sum + Math.max(1, parseInt(it.quantity, 10) || 1), 0);
+    // Solo habilitar tarifa mayorista si realmente se cumple el mínimo mayorista (>= 5 unidades)
+    const isEligibleWholesale = wantsWholesale && totalOrderQty >= 5;
 
-    // Normalizar items verificando precios reales contra catálogo/Supabase
-    const mpItems = items.map((item, idx) => {
-      const rawId = String(item.productId || item.id || `item_${idx + 1}`);
-      const baseId = rawId.replace(/_custom_\d+$/, '');
-      const catalogProd = priceMap.get(rawId) || priceMap.get(baseId);
+    const mpItems = [];
+    for (let idx = 0; idx < items.length; idx++) {
+      const item = items[idx] || {};
+      const rawId = String(item.productId || item.id || '').trim();
+      const baseId = rawId
+        .replace(/_custom_\d+$/, '')
+        .replace(/__[a-z0-9_-]+$/i, '');
+      const catalogProd = (rawId && priceMap.get(rawId)) || (baseId && priceMap.get(baseId)) || null;
+      const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
       const clientPrice = Math.round(Number(item.unit_price || item.price || 0));
+
+      // Bloquear IDs inventados cuando el catálogo está cargado (evita bypass de $1 ARS)
+      if (!catalogProd && priceMap.size > 0) {
+        return res.status(400).json({
+          success: false,
+          message: `El producto "${rawId || `item_${idx + 1}`}" no existe en el catálogo oficial.`
+        });
+      }
 
       let verifiedPrice = clientPrice;
       if (catalogProd) {
-        const officialPrice = isWholesale && Number(catalogProd.wholesalePrice) > 0
-          ? Math.round(Number(catalogProd.wholesalePrice))
+        const officialPrice = isEligibleWholesale
+          ? getOfficialWholesaleTierPrice(catalogProd, Math.max(qty, totalOrderQty))
           : Math.round(Number(catalogProd.price || 0));
-        // Nunca permitir cobrar por debajo del precio oficial del catálogo
         if (officialPrice > 0 && clientPrice < officialPrice) {
           verifiedPrice = officialPrice;
         }
       }
 
-      return {
-        id: rawId,
+      if (verifiedPrice < 1) {
+        return res.status(400).json({
+          success: false,
+          message: 'Precio inválido detectado en los productos del pedido.'
+        });
+      }
+
+      const pic = String(item.picture_url || item.image || '').trim();
+      mpItems.push({
+        id: (rawId || `item_${idx + 1}`).slice(0, 64),
         title: String(item.title || item.name || (catalogProd && catalogProd.name) || 'Producto Mates Río').substring(0, 255),
         description: item.description ? String(item.description).substring(0, 255) : undefined,
-        picture_url: (item.picture_url || item.image || '').startsWith('http') ? (item.picture_url || item.image) : undefined,
-        quantity: Math.max(1, parseInt(item.quantity, 10) || 1),
+        picture_url: /^https?:\/\//i.test(pic) ? pic : undefined,
+        quantity: qty,
         currency_id: 'ARS',
-        unit_price: Math.max(1, verifiedPrice)
-      };
-    });
+        unit_price: verifiedPrice
+      });
+    }
 
     const numShipping = Math.max(0, Math.round(Number(shipping_cost || 0)));
     if (numShipping > 0) {
@@ -144,21 +204,21 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const origin = req.headers.origin || (req.headers.host ? `https://${req.headers.host}` : 'https://mates-rio.vercel.app');
-    const cleanOrigin = origin.replace(/\/$/, '');
+    const cleanOrigin = resolveSafeOrigin(req);
     const isLocalhost = cleanOrigin.includes('localhost') || cleanOrigin.includes('127.0.0.1');
     const autoReturnVal = isLocalhost ? undefined : (auto_return || 'approved');
+    const safeExtRef = String(external_reference || `RIO-${Date.now()}`).slice(0, 80);
 
     const defaultBackUrls = {
-      success: `${cleanOrigin}/index.html?payment_status=approved&order_id=${encodeURIComponent(external_reference)}`,
-      failure: `${cleanOrigin}/index.html?payment_status=failure&order_id=${encodeURIComponent(external_reference)}`,
-      pending: `${cleanOrigin}/index.html?payment_status=pending&order_id=${encodeURIComponent(external_reference)}`
+      success: `${cleanOrigin}/index.html?payment_status=approved&order_id=${encodeURIComponent(safeExtRef)}`,
+      failure: `${cleanOrigin}/index.html?payment_status=failure&order_id=${encodeURIComponent(safeExtRef)}`,
+      pending: `${cleanOrigin}/index.html?payment_status=pending&order_id=${encodeURIComponent(safeExtRef)}`
     };
 
     const finalBackUrls = {
-      success: back_urls.success || defaultBackUrls.success,
-      failure: back_urls.failure || defaultBackUrls.failure,
-      pending: back_urls.pending || defaultBackUrls.pending
+      success: sanitizeBackUrl(back_urls.success, cleanOrigin, defaultBackUrls.success),
+      failure: sanitizeBackUrl(back_urls.failure, cleanOrigin, defaultBackUrls.failure),
+      pending: sanitizeBackUrl(back_urls.pending, cleanOrigin, defaultBackUrls.pending)
     };
 
     const preferencePayload = {
@@ -177,13 +237,15 @@ module.exports = async function handler(req, res) {
       back_urls: finalBackUrls,
       ...(autoReturnVal ? { auto_return: autoReturnVal } : {}),
       ...(!isLocalhost ? { notification_url: `${cleanOrigin}/api/mercadopago-webhook` } : {}),
-      external_reference: String(external_reference || `RIO-${Date.now()}`),
+      external_reference: safeExtRef,
       statement_descriptor: 'MATES RIO',
       binary_mode: false,
       expires: false,
       metadata: {
         store: 'Mates Río Oficial',
-        ...metadata
+        orderId: safeExtRef,
+        isB2B: isEligibleWholesale,
+        isWholesale: isEligibleWholesale
       }
     };
 
@@ -199,11 +261,10 @@ module.exports = async function handler(req, res) {
     const data = await mpResponse.json();
 
     if (!mpResponse.ok) {
-      console.error('Error respuesta Mercado Pago:', data);
-      return res.status(mpResponse.status || 500).json({
+      console.error('Error respuesta Mercado Pago:', mpResponse.status, data && data.message);
+      return res.status(mpResponse.status || 502).json({
         success: false,
-        message: data.message || 'Error al comunicarse con Mercado Pago',
-        error: data
+        message: 'Error al comunicarse con Mercado Pago'
       });
     }
 
@@ -215,11 +276,10 @@ module.exports = async function handler(req, res) {
       externalReference: preferencePayload.external_reference
     });
   } catch (err) {
-    console.error('Error procesando preferencia Mercado Pago:', err);
+    console.error('Error procesando preferencia Mercado Pago:', err.message);
     res.status(500).json({
       success: false,
-      message: 'Error interno al procesar el pago con Mercado Pago',
-      error: err.message
+      message: 'Error interno al procesar el pago con Mercado Pago'
     });
   }
 };

@@ -1,3 +1,4 @@
+const { verifyAdminCredentials } = require('../../../frontend-mates-rio/api/_admin-auth-helper');
 const fs = require('fs');
 const path = require('path');
 
@@ -14,18 +15,15 @@ try {
 
 const User = {
   findByEmail: (email) => {
-    return users.find(u => u.email.toLowerCase() === (email || '').toLowerCase()) || null;
+    if (typeof email !== 'string') return null;
+    const norm = email.trim().toLowerCase();
+    if (!norm) return null;
+    return users.find((u) => typeof u.email === 'string' && u.email.toLowerCase() === norm) || null;
   },
 
   authenticate: (email, password) => {
-    const user = User.findByEmail(email);
-    if (!user) return null;
-    // En producción se utilizaría bcrypt.compare
-    if (user.password === password) {
-      const { password: _, ...userWithoutPassword } = user;
-      return userWithoutPassword;
-    }
-    return null;
+    if (typeof email !== 'string' || typeof password !== 'string') return null;
+    return verifyAdminCredentials(email, password);
   },
 
   getAll: () => {

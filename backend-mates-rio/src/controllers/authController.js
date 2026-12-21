@@ -1,11 +1,19 @@
 const User = require('../models/User');
+const { isAdminAuthConfigured, signAdminToken } = require('../../../frontend-mates-rio/api/_admin-auth-helper');
 
 // POST /api/auth/login
 const login = (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    if (!isAdminAuthConfigured()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Autenticación no configurada en el servidor (definí ADMIN_PASSWORD y ADMIN_AUTH_SECRET en .env)'
+      });
+    }
 
-    if (!email || !password) {
+    const { email, password } = req.body || {};
+
+    if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
       return res.status(400).json({
         success: false,
         message: 'Por favor ingrese correo electrónico y contraseña'
@@ -20,8 +28,7 @@ const login = (req, res, next) => {
       });
     }
 
-    // Token de sesión (puede reemplazarse por jwt.sign)
-    const token = `mr-session-${Buffer.from(`${user.id}:${user.email}:${Date.now()}`).toString('base64')}`;
+    const token = signAdminToken(user);
 
     res.json({
       success: true,

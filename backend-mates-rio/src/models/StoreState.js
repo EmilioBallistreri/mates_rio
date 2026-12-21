@@ -1,46 +1,8 @@
 const fs = require('fs');
 const path = require('path');
-const { exec } = require('child_process');
 
 const stateFilePath = path.join(__dirname, '../data/storeState.json');
 const frontendMirrorFilePath = path.join(__dirname, '../../../frontend-mates-rio/assets/store-state.json');
-const repoRootPath = path.join(__dirname, '../../..');
-
-let gitAutoPushTimer = null;
-let gitPushInProgress = false;
-let gitPushPending = false;
-
-function scheduleAutoGitPush() {
-  if (process.env.DISABLE_AUTO_GIT_PUSH === 'true') return;
-  if (gitAutoPushTimer) clearTimeout(gitAutoPushTimer);
-
-  gitAutoPushTimer = setTimeout(() => {
-    runAutoGitPush();
-  }, 3000);
-}
-
-function runAutoGitPush() {
-  if (gitPushInProgress) {
-    gitPushPending = true;
-    return;
-  }
-  gitPushInProgress = true;
-
-  const cmd = 'git add "backend-mates-rio/src/data/storeState.json" "frontend-mates-rio/assets/store-state.json" && git commit -m "chore(sync): sincronizacion automatica de cambios del panel admin" && git push origin HEAD';
-
-  exec(cmd, { cwd: repoRootPath }, (err, stdout, stderr) => {
-    gitPushInProgress = false;
-    if (err) {
-      console.log('Aviso Auto-Git:', err.message);
-    } else {
-      console.log('🚀 Cambios sincronizados y subidos a GitHub:', stdout ? stdout.trim() : 'OK');
-    }
-    if (gitPushPending) {
-      gitPushPending = false;
-      scheduleAutoGitPush();
-    }
-  });
-}
 
 const DEFAULT_STORE_STATE = {
   customProducts: null,
@@ -72,21 +34,18 @@ function readStateFromDisk() {
     if (fs.existsSync(stateFilePath)) {
       const raw = fs.readFileSync(stateFilePath, 'utf8');
       const parsed = JSON.parse(raw);
-      const merged = { ...DEFAULT_STORE_STATE, ...parsed };
-      writeMirrorToFrontend(merged);
-      return merged;
-    } else {
-      const initial = { ...DEFAULT_STORE_STATE, updatedAt: Date.now() };
-      writeStateToDisk(initial, false);
-      return initial;
+      return { ...DEFAULT_STORE_STATE, ...parsed };
     }
+    const initial = { ...DEFAULT_STORE_STATE, updatedAt: Date.now() };
+    writeStateToDisk(initial);
+    return initial;
   } catch (err) {
     console.error('Error leyendo storeState.json:', err.message);
   }
   return { ...DEFAULT_STORE_STATE };
 }
 
-function writeMirrorToFrontend(stateObj) {
+function writeMirrorToFrontend(publicStateObj) {
   try {
     const mirrorDir = path.dirname(frontendMirrorFilePath);
     if (!fs.existsSync(mirrorDir)) {
@@ -94,24 +53,23 @@ function writeMirrorToFrontend(stateObj) {
     }
     fs.writeFileSync(
       frontendMirrorFilePath,
-      JSON.stringify({ success: true, data: stateObj }, null, 2),
+      JSON.stringify({ success: true, data: publicStateObj }, null, 2),
       'utf8'
     );
   } catch (err) {
-    console.warn('No se pudo actualizar espejo frontend api/store-state.json:', err.message);
+    console.warn('No se pudo actualizar espejo frontend assets/store-state.json:', err.message);
   }
 }
 
-function writeStateToDisk(stateObj, triggerGitPush = true) {
+function writeStateToDisk(stateObj, publicMirrorObj = null) {
   try {
     const dir = path.dirname(stateFilePath);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
     fs.writeFileSync(stateFilePath, JSON.stringify(stateObj, null, 2), 'utf8');
-    writeMirrorToFrontend(stateObj);
-    if (triggerGitPush) {
-      scheduleAutoGitPush();
+    if (publicMirrorObj) {
+      writeMirrorToFrontend(publicMirrorObj);
     }
     return true;
   } catch (err) {
@@ -128,30 +86,15 @@ const StoreState = {
     return currentState;
   },
 
-  updateState: (patch = {}) => {
+  saveFullState: (nextState, publicMirrorObj = null) => {
+    currentState = { ...DEFAULT_STORE_STATE, ...nextState };
+    writeStateToDisk(currentState, publicMirrorObj);
+    return currentState;
+  },
+
+  updateState: (patch = {}, publicSanitizer = null) => {
     currentState = readStateFromDisk();
-    const allowedKeys = [
-      'customProducts',
-      'editedProducts',
-      'deletedProducts',
-      'inventory',
-      'categories',
-      'homeSlides',
-      'specialOccasion',
-      'customizationPricing',
-      'customizerIcons',
-      'deletedCustomizerIcons',
-      'customizerTemplates',
-      'deletedCustomizerTemplates',
-      'themeMode',
-      'supplierPurchases',
-      'orders',
-      'wholesaleOrders',
-      'wholesaleClients',
-      'wholesaleAccounts',
-      'usersDb',
-      'auditLog'
-    ];
+    const allowedKeys = Object.keys(DEFAULT_STORE_STATE).filter((k) => k !== 'version' && k !== 'updatedAt');
 
     let changed = false;
     allowedKeys.forEach((key) => {
@@ -164,7 +107,8 @@ const StoreState = {
     if (changed || patch.forceTimestamp) {
       currentState.version = (Number(currentState.version) || 0) + 1;
       currentState.updatedAt = Date.now();
-      writeStateToDisk(currentState, true);
+      const publicCopy = typeof publicSanitizer === 'function' ? publicSanitizer(currentState) : null;
+      writeStateToDisk(currentState, publicCopy);
     }
 
     return currentState;
