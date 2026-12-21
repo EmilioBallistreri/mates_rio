@@ -31,7 +31,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css?v=20261221-ui" />
+  <link rel="stylesheet" href="css/styles.css?v=20261221-ui2" />
 
   <!-- Immediate Theme Initializer (Modo Claro Exclusivo) -->
   <script>
@@ -270,62 +270,17 @@
         </div>
         <h1 class="studio-page-title">Personalización</h1>
         <p class="studio-page-subtitle" id="studio-flow-subtitle">
-          Elegí el producto que querés personalizar para comenzar desde cero o partir de nuestras plantillas editables por categoría.
+          Elegí el tipo de producto y el modelo que querés personalizar para pasar directo al estudio.
         </p>
       </div>
 
-      <!-- INDICADOR DE PASOS DEL FLUJO GUIADO -->
-      <nav class="studio-flow-stepper" id="studio-flow-stepper" aria-label="Pasos de personalización">
-        <button type="button" class="flow-step-pill active" data-flow-step="product" onclick="goToStudioFlowStep('product')">
-          <span class="flow-step-num">1</span>
-          <span class="flow-step-label">Producto</span>
-        </button>
-        <span class="flow-step-sep flow-step-model-only"><i class="fas fa-chevron-right"></i></span>
-        <button type="button" class="flow-step-pill flow-step-model-only" data-flow-step="model" onclick="goToStudioFlowStep('model')">
-          <span class="flow-step-num" id="flow-step-model-num">2</span>
-          <span class="flow-step-label" id="flow-step-model-label">Modelo</span>
-        </button>
-        <span class="flow-step-sep"><i class="fas fa-chevron-right"></i></span>
-        <button type="button" class="flow-step-pill" data-flow-step="mode" onclick="goToStudioFlowStep('mode')">
-          <span class="flow-step-num" id="flow-step-mode-num">3</span>
-          <span class="flow-step-label">Modalidad</span>
-        </button>
-        <span class="flow-step-sep flow-step-templates-only"><i class="fas fa-chevron-right"></i></span>
-        <button type="button" class="flow-step-pill flow-step-templates-only" data-flow-step="templates" onclick="goToStudioFlowStep('template-categories')">
-          <span class="flow-step-num" id="flow-step-templates-num">4</span>
-          <span class="flow-step-label">Plantillas</span>
-        </button>
-        <span class="flow-step-sep"><i class="fas fa-chevron-right"></i></span>
-        <button type="button" class="flow-step-pill" data-flow-step="editor" onclick="goToStudioFlowStep('editor')">
-          <span class="flow-step-num" id="flow-step-editor-num">5</span>
-          <span class="flow-step-label">Estudio</span>
-        </button>
-      </nav>
-
       <!-- ====================================================================
-           PASO 1: ELECCIÓN DEL PRODUCTO (MATE, TERMO O CAJA)
+           PASO 1: ELEGIR TIPO DE PRODUCTO (MATE, TERMO O CAJA)
            ==================================================================== -->
-      <section class="studio-flow-section active" id="flow-step-product" aria-label="Elegir producto a personalizar">
-        <!-- Acceso directo bien visible a Plantillas con Diseños (Flujo inverso: elegí primero el diseño y después el mate) -->
-        <div class="templates-direct-banner" id="flow-templates-shortcut-banner" onclick="startTemplateFirstFlow('mate')" role="button" tabindex="0">
-          <div class="templates-direct-thumbs" aria-hidden="true">
-            <span class="templates-direct-thumb"><img src="assets/images/templates/mate/mate_seleccion_argentina.png" alt="" /></span>
-            <span class="templates-direct-thumb"><img src="assets/images/templates/mate/mate_belgrano_gigante.png" alt="" /></span>
-            <span class="templates-direct-thumb is-dark"><img src="assets/images/templates/caja/caja_mama_eres_mi_todo.png" alt="" /></span>
-          </div>
-          <div class="templates-direct-body">
-            <span class="templates-direct-badge"><i class="fas fa-sparkles"></i> ACCESO DIRECTO A DISEÑOS</span>
-            <h2 class="templates-direct-title">¿Querés elegir primero el diseño? Mirá nuestras Plantillas</h2>
-            <p class="templates-direct-desc">Explorá los diseños ya armados por categoría (clubes, música, signos, regalos y más), elegí el que te guste y después elegí tu Mate o Termo.</p>
-          </div>
-          <button type="button" class="templates-direct-btn" onclick="event.stopPropagation(); startTemplateFirstFlow('mate')">
-            <i class="fas fa-layer-group"></i> Ver Plantillas <i class="fas fa-arrow-right"></i>
-          </button>
-        </div>
-
+      <section class="studio-flow-section active" id="flow-step-product" aria-label="Elegir tipo de producto a personalizar">
         <div class="flow-section-header">
-          <h2 class="flow-section-title">O elegí primero qué producto querés personalizar</h2>
-          <p class="flow-section-desc">Seleccioná tu pieza para crear tu diseño propio desde cero o combinarlo con nuestras plantillas.</p>
+          <h2 class="flow-section-title">Paso 1: Elegí el tipo de producto</h2>
+          <p class="flow-section-desc">Seleccioná si querés personalizar un Mate, un Termo o una Caja de presentación.</p>
         </div>
 
         <div class="product-selector-cards-wrap" id="product-selection-cards">
@@ -373,12 +328,12 @@
       </section>
 
       <!-- ====================================================================
-           PASO 2: ELEGIR MODELO DEL CATÁLOGO (SOLO MATE Y TERMO)
+           PASO 2: ELEGIR EL PRODUCTO DE DICHO TIPO (MATE, TERMO O CAJA)
            ==================================================================== -->
-      <section class="studio-flow-section" id="flow-step-model" style="display: none;" aria-label="Elegir modelo del catálogo">
+      <section class="studio-flow-section" id="flow-step-model" style="display: none;" aria-label="Elegir producto del catálogo">
         <div class="flow-topbar">
           <button type="button" class="flow-back-btn" id="model-back-btn" onclick="goBackFromModelStep()">
-            <i class="fas fa-arrow-left"></i> <span id="model-back-btn-text">Cambiar producto</span>
+            <i class="fas fa-arrow-left"></i> <span id="model-back-btn-text">Cambiar tipo de producto</span>
           </button>
           <div class="flow-selected-product-pill">
             <i class="fas fa-store"></i>
@@ -386,22 +341,9 @@
           </div>
         </div>
 
-        <!-- Banner visible únicamente en flujo inverso (cuando el cliente eligió primero su diseño/plantilla) -->
-        <div class="model-chosen-template-banner" id="model-selected-template-banner" style="display: none;">
-          <div class="chosen-tpl-preview" id="model-chosen-tpl-thumb"></div>
-          <div class="chosen-tpl-info">
-            <span class="chosen-tpl-tag"><i class="fas fa-check-circle"></i> Diseño seleccionado</span>
-            <strong class="chosen-tpl-name" id="model-chosen-tpl-name">Plantilla elegida</strong>
-            <span class="chosen-tpl-hint" id="model-chosen-tpl-hint">Ahora elegí el Mate donde querés grabar este diseño</span>
-          </div>
-          <button type="button" class="chosen-tpl-change-btn" onclick="goBackFromModelStep()">
-            <i class="fas fa-repeat"></i> Cambiar diseño
-          </button>
-        </div>
-
         <div class="flow-section-header">
           <h2 class="flow-section-title" id="model-step-heading">Paso 2: Elegí qué Mate querés personalizar</h2>
-          <p class="flow-section-desc" id="model-step-desc">Mostramos únicamente los modelos disponibles actualmente en nuestro catálogo. El precio y la pieza elegida se aplican automáticamente a tu pedido.</p>
+          <p class="flow-section-desc" id="model-step-desc">Elegí el modelo disponible de nuestro catálogo para pasar directamente a la personalización.</p>
         </div>
 
         <!-- Filtros por subcategoría generados automáticamente desde el catálogo -->
@@ -416,173 +358,17 @@
       </section>
 
       <!-- ====================================================================
-           PASO 3: MODALIDAD (PERSONALIZACIÓN PROPIA VS UTILIZAR PLANTILLAS)
-           ==================================================================== -->
-      <section class="studio-flow-section" id="flow-step-mode" style="display: none;" aria-label="Elegir modalidad de personalización">
-        <div class="flow-topbar">
-          <button type="button" class="flow-back-btn" id="mode-back-btn" onclick="goBackFromMode()">
-            <i class="fas fa-arrow-left"></i> <span id="mode-back-btn-text">Cambiar producto</span>
-          </button>
-          <div class="flow-selected-product-pill">
-            <img id="mode-selected-model-thumb" class="flow-pill-thumb" src="" alt="" style="display: none;" />
-            <i class="fas fa-check-circle" id="mode-selected-icon"></i>
-            <span>Elegido: <strong id="mode-selected-product-name">Mate</strong></span>
-            <span class="flow-pill-price" id="mode-selected-product-price">$ 46.500</span>
-          </div>
-        </div>
-
-        <div class="flow-section-header">
-          <h2 class="flow-section-title" id="mode-step-heading">¿Cómo querés personalizar tu Mate?</h2>
-          <p class="flow-section-desc">Elegí si preferís iniciar un diseño propio desde cero o explorar nuestras plantillas editables por categoría.</p>
-        </div>
-
-        <div class="mode-choice-grid">
-          <!-- Opción 1: Personalización Propia -->
-          <button type="button" class="mode-choice-card" onclick="selectCustomizationMode('custom')">
-            <div class="mode-choice-icon">
-              <i class="fas fa-pen-nib"></i>
-            </div>
-            <div class="mode-choice-body">
-              <span class="mode-choice-tag">Diseño desde cero</span>
-              <h3 class="mode-choice-title" id="mode-custom-title">Iniciar mi propia personalización</h3>
-              <p class="mode-choice-desc" id="mode-custom-desc">
-                Ingresá directo al estudio interactivo para escribir textos, elegir entre 50 tipografías, sumar escudos, emojis o subir tu propio logo.
-              </p>
-              <span class="mode-choice-cta">
-                Ir al Estudio Libre <i class="fas fa-arrow-right"></i>
-              </span>
-            </div>
-          </button>
-
-          <!-- Opción 2: Utilizar Plantillas -->
-          <button type="button" class="mode-choice-card mode-choice-card-templates" onclick="selectCustomizationMode('templates')">
-            <div class="mode-choice-icon">
-              <i class="fas fa-layer-group"></i>
-            </div>
-            <div class="mode-choice-body">
-              <span class="mode-choice-tag" id="mode-templates-count-badge">Categorías disponibles</span>
-              <h3 class="mode-choice-title">Utilizar plantillas</h3>
-              <p class="mode-choice-desc" id="mode-templates-desc">
-                Explorá nuestras categorías de diseños prediseñados para tu pieza, elegí la plantilla que más te guste y editala libremente en el estudio.
-              </p>
-              <span class="mode-choice-cta">
-                Explorar Categorías de Plantillas <i class="fas fa-arrow-right"></i>
-              </span>
-            </div>
-          </button>
-        </div>
-      </section>
-
-      <!-- ====================================================================
-           PASO 3A: CATEGORÍAS DE PLANTILLAS
-           ==================================================================== -->
-      <section class="studio-flow-section" id="flow-step-template-categories" style="display: none;" aria-label="Categorías de plantillas">
-        <div class="flow-topbar">
-          <button type="button" class="flow-back-btn" id="tpl-cats-back-btn" onclick="goBackFromTemplateCategories()">
-            <i class="fas fa-arrow-left"></i> <span id="tpl-cats-back-btn-text">Volver a modalidades</span>
-          </button>
-          <div class="flow-selected-product-pill">
-            <i class="fas fa-layer-group"></i>
-            <span>Plantillas para: <strong id="tpl-cats-product-name">Mate</strong></span>
-          </div>
-        </div>
-
-        <!-- Selector rápido de pieza (Mate / Termo / Caja) para explorar todos los diseños directo -->
-        <div class="tpl-piece-switcher-bar" id="tpl-cats-product-switcher" role="tablist" aria-label="Elegir tipo de pieza">
-          <button type="button" class="tpl-piece-pill active" data-tpl-piece="mate" onclick="switchTemplateBrowseProduct('mate')">
-            <span>Mates</span> <small id="tpl-piece-count-mate">69</small>
-          </button>
-          <button type="button" class="tpl-piece-pill" data-tpl-piece="termo" onclick="switchTemplateBrowseProduct('termo')">
-            <span>Termos</span> <small id="tpl-piece-count-termo">15</small>
-          </button>
-          <button type="button" class="tpl-piece-pill" data-tpl-piece="caja" onclick="switchTemplateBrowseProduct('caja')">
-            <span>Cajas</span> <small id="tpl-piece-count-caja">29</small>
-          </button>
-        </div>
-
-        <div class="flow-section-header">
-          <h2 class="flow-section-title" id="tpl-cats-heading">Categorías de Plantillas</h2>
-          <p class="flow-section-desc">Seleccioná una categoría para ver las plantillas disponibles o buscá por nombre, club o artista.</p>
-        </div>
-
-        <!-- Buscador rápido de plantillas en Categorías -->
-        <div class="tpl-search-bar-wrap">
-          <div class="tpl-search-input-box">
-            <i class="fas fa-search tpl-search-icon" aria-hidden="true"></i>
-            <input type="search" id="tpl-cat-search-input" class="tpl-search-input"
-              placeholder="Buscar plantilla (ej: Belgrano, Tini, Mamá, Messi, 360...)"
-              oninput="filterTemplatesFromCategories(this.value)" autocomplete="off" />
-            <button type="button" id="tpl-cat-search-clear" class="tpl-search-clear-btn"
-              onclick="clearTemplateCategorySearch()" style="display: none;" aria-label="Limpiar búsqueda">
-              <i class="fas fa-times"></i>
-            </button>
-          </div>
-          <span class="tpl-search-status" id="tpl-cat-search-status" style="display: none;"></span>
-        </div>
-
-        <!-- Resultados de búsqueda rápida (solo visible al escribir) -->
-        <div class="template-gallery-grid" id="flow-template-search-results" style="display: none;"></div>
-
-        <div class="template-categories-grid" id="flow-template-categories-grid">
-          <!-- Renderizado dinámicamente por customizer-studio.js -->
-        </div>
-      </section>
-
-      <!-- ====================================================================
-           PASO 3B: PLANTILLAS DE LA CATEGORÍA SELECCIONADA
-           ==================================================================== -->
-      <section class="studio-flow-section" id="flow-step-template-gallery" style="display: none;" aria-label="Plantillas de la categoría">
-        <div class="flow-topbar">
-          <button type="button" class="flow-back-btn" onclick="goToStudioFlowStep('template-categories')">
-            <i class="fas fa-arrow-left"></i> Volver a categorías
-          </button>
-          <div class="flow-selected-product-pill">
-            <i class="fas fa-wand-magic-sparkles"></i>
-            <span id="tpl-gallery-context-label">Mate • Categoría</span>
-          </div>
-        </div>
-
-        <div class="flow-section-header">
-          <h2 class="flow-section-title" id="tpl-gallery-heading">Plantillas disponibles</h2>
-          <p class="flow-section-desc" id="tpl-gallery-desc">Tocá una plantilla para abrirla en el estudio o usá la lupa para verla en detalle.</p>
-        </div>
-
-        <!-- Pills rápidos para saltar entre categorías sin volver atrás -->
-        <div class="flow-category-pills-bar" id="flow-template-category-pills">
-          <!-- Renderizado dinámicamente por customizer-studio.js -->
-        </div>
-
-        <!-- Filtro rápido dentro de la categoría -->
-        <div class="tpl-search-bar-wrap tpl-search-bar-compact" id="tpl-gallery-search-wrap" style="display: none;">
-          <div class="tpl-search-input-box">
-            <i class="fas fa-search tpl-search-icon" aria-hidden="true"></i>
-            <input type="search" id="tpl-gallery-search-input" class="tpl-search-input"
-              placeholder="Filtrar dentro de esta categoría..."
-              oninput="filterTemplatesInGallery(this.value)" autocomplete="off" />
-            <button type="button" id="tpl-gallery-search-clear" class="tpl-search-clear-btn"
-              onclick="clearTemplateGallerySearch()" style="display: none;" aria-label="Limpiar filtro">
-              <i class="fas fa-times"></i>
-            </button>
-          </div>
-        </div>
-
-        <div class="template-gallery-grid" id="flow-template-gallery-grid">
-          <!-- Renderizado dinámicamente por customizer-studio.js -->
-        </div>
-      </section>
-
-      <!-- ====================================================================
-           PASO 4: ESTUDIO DE PERSONALIZACIÓN INTERACTIVO (EDITOR ACTUAL)
+           PERSONALIZACIÓN (DIVIDIDA EN 2 SECCIONES: PERSONALIZACIÓN PROPIA Y PLANTILLAS)
            ==================================================================== -->
       <div class="studio-flow-editor-wrap" id="flow-step-editor" style="display: none;">
 
-        <!-- Barra de contexto del editor: cambio rápido de producto / volver a plantillas -->
+        <!-- Barra de contexto del editor: cambiar producto o tipo -->
         <div class="studio-editor-context-bar" id="studio-editor-context-bar">
           <div class="editor-context-left">
             <button type="button" class="flow-back-btn flow-back-btn-compact" id="editor-back-btn" onclick="goBackFromEditor()">
-              <i class="fas fa-arrow-left"></i> <span id="editor-back-btn-text">Volver</span>
+              <i class="fas fa-arrow-left"></i> <span id="editor-back-btn-text">Cambiar producto</span>
             </button>
-            <div class="editor-product-switcher" role="group" aria-label="Cambiar producto en el estudio">
+            <div class="editor-product-switcher" role="group" aria-label="Cambiar tipo de producto en el estudio">
               <button type="button" class="editor-prod-pill active" data-editor-prod="mate" onclick="switchActiveProduct('mate')">Mate</button>
               <button type="button" class="editor-prod-pill" data-editor-prod="termo" onclick="switchActiveProduct('termo')">Termo</button>
               <button type="button" class="editor-prod-pill" data-editor-prod="caja" onclick="switchActiveProduct('caja')">Caja</button>
@@ -598,11 +384,102 @@
             <span class="editor-active-template-badge" id="editor-active-template-badge" style="display: none;">
               <i class="fas fa-layer-group"></i> <span id="editor-active-template-name">Plantilla</span>
             </span>
-            <button type="button" class="editor-explore-tpl-btn" onclick="goToStudioFlowStep('template-categories')">
-              <i class="fas fa-th-large"></i> Explorar plantillas
-            </button>
           </div>
         </div>
+
+        <!-- Selector principal de las 2 secciones de personalización -->
+        <div class="studio-two-sections-bar" id="studio-two-sections-bar" role="tablist" aria-label="Secciones de personalización">
+          <button type="button" class="studio-section-tab active" id="studio-tab-custom" data-editor-section="custom" role="tab" aria-selected="true" onclick="switchEditorSection('custom')">
+            <i class="fas fa-pen-nib"></i>
+            <span>Personalización Propia</span>
+          </button>
+          <button type="button" class="studio-section-tab" id="studio-tab-templates" data-editor-section="templates" role="tab" aria-selected="false" onclick="switchEditorSection('templates')">
+            <i class="fas fa-layer-group"></i>
+            <span>Plantillas</span>
+            <small class="studio-section-tab-count" id="studio-tab-templates-count">0</small>
+          </button>
+        </div>
+
+        <!-- ================================================================
+             SECCIÓN 2 DE PERSONALIZACIÓN: PLANTILLAS POR CATEGORÍA
+             ================================================================ -->
+        <div id="studio-panel-templates" class="studio-panel-templates" style="display: none;">
+          <!-- Sub-vista A: Categorías de Plantillas -->
+          <section class="studio-flow-section" id="flow-step-template-categories" aria-label="Categorías de plantillas">
+            <div class="flow-section-header">
+              <h2 class="flow-section-title" id="tpl-cats-heading">Categorías de Plantillas</h2>
+              <p class="flow-section-desc">Elegí una categoría y seleccioná la plantilla que quieras para cargarla en el personalizador y editarla a tu gusto.</p>
+            </div>
+
+            <!-- Buscador rápido de plantillas en Categorías -->
+            <div class="tpl-search-bar-wrap">
+              <div class="tpl-search-input-box">
+                <i class="fas fa-search tpl-search-icon" aria-hidden="true"></i>
+                <input type="search" id="tpl-cat-search-input" class="tpl-search-input"
+                  placeholder="Buscar plantilla (ej: Belgrano, Tini, Mamá, Messi, 360...)"
+                  oninput="filterTemplatesFromCategories(this.value)" autocomplete="off" />
+                <button type="button" id="tpl-cat-search-clear" class="tpl-search-clear-btn"
+                  onclick="clearTemplateCategorySearch()" style="display: none;" aria-label="Limpiar búsqueda">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+              <span class="tpl-search-status" id="tpl-cat-search-status" style="display: none;"></span>
+            </div>
+
+            <!-- Resultados de búsqueda rápida (solo visible al escribir) -->
+            <div class="template-gallery-grid" id="flow-template-search-results" style="display: none;"></div>
+
+            <div class="template-categories-grid" id="flow-template-categories-grid">
+              <!-- Renderizado dinámicamente por customizer-studio.js -->
+            </div>
+          </section>
+
+          <!-- Sub-vista B: Plantillas de la Categoría Seleccionada -->
+          <section class="studio-flow-section" id="flow-step-template-gallery" style="display: none;" aria-label="Plantillas de la categoría">
+            <div class="flow-topbar">
+              <button type="button" class="flow-back-btn" onclick="backToTemplateCategoriesInEditor()">
+                <i class="fas fa-arrow-left"></i> Volver a categorías
+              </button>
+              <div class="flow-selected-product-pill">
+                <i class="fas fa-wand-magic-sparkles"></i>
+                <span id="tpl-gallery-context-label">Mate • Categoría</span>
+              </div>
+            </div>
+
+            <div class="flow-section-header">
+              <h2 class="flow-section-title" id="tpl-gallery-heading">Plantillas disponibles</h2>
+              <p class="flow-section-desc" id="tpl-gallery-desc">Tocá una plantilla para abrirla en el personalizador y editarla libremente.</p>
+            </div>
+
+            <!-- Pills rápidos para saltar entre categorías sin volver atrás -->
+            <div class="flow-category-pills-bar" id="flow-template-category-pills">
+              <!-- Renderizado dinámicamente por customizer-studio.js -->
+            </div>
+
+            <!-- Filtro rápido dentro de la categoría -->
+            <div class="tpl-search-bar-wrap tpl-search-bar-compact" id="tpl-gallery-search-wrap" style="display: none;">
+              <div class="tpl-search-input-box">
+                <i class="fas fa-search tpl-search-icon" aria-hidden="true"></i>
+                <input type="search" id="tpl-gallery-search-input" class="tpl-search-input"
+                  placeholder="Filtrar dentro de esta categoría..."
+                  oninput="filterTemplatesInGallery(this.value)" autocomplete="off" />
+                <button type="button" id="tpl-gallery-search-clear" class="tpl-search-clear-btn"
+                  onclick="clearTemplateGallerySearch()" style="display: none;" aria-label="Limpiar filtro">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="template-gallery-grid" id="flow-template-gallery-grid">
+              <!-- Renderizado dinámicamente por customizer-studio.js -->
+            </div>
+          </section>
+        </div>
+
+        <!-- ================================================================
+             SECCIÓN 1 DE PERSONALIZACIÓN: PERSONALIZACIÓN PROPIA (EDITOR)
+             ================================================================ -->
+        <div id="studio-panel-custom" class="studio-panel-custom">
 
       <!-- 3. BARRA RIBBON SUPERIOR CON BOTÓN "FINALIZAR PEDIDO" ARRIBA A LA DERECHA -->
       <div class="studio-ribbon-container" id="studio-ribbon">
@@ -614,9 +491,6 @@
           </button>
           <button type="button" class="ribbon-tab-btn" data-tab="icons" onclick="switchRibbonTab('icons')">
             <i class="fas fa-shield-halved"></i> <span>Diseños & Escudos</span>
-          </button>
-          <button type="button" class="ribbon-tab-btn" data-tab="templates" onclick="switchRibbonTab('templates')">
-            <i class="fas fa-layer-group"></i> <span>Plantillas</span>
           </button>
           <button type="button" class="ribbon-tab-btn" data-tab="upload" onclick="switchRibbonTab('upload')">
             <i class="fas fa-cloud-arrow-up"></i> <span>Tu Logo / Imagen</span>
@@ -982,6 +856,8 @@
         </div>
 
       </section>
+
+        </div> <!-- /#studio-panel-custom -->
 
       </div> <!-- /#flow-step-editor -->
 
@@ -1891,11 +1767,11 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts -->
-  <script src="js/products.js?v=20261221-ui"></script>
+  <script src="js/products.js?v=20261221-ui2"></script>
   <script src="https://sdk.mercadopago.com/js/v2"></script>
-  <script src="js/mercadopago-checkout.js?v=20261221-ui"></script>
-  <script src="js/app.js?v=20261221-ui"></script>
-  <script src="js/customizer-studio.js?v=20261221-ui"></script>
+  <script src="js/mercadopago-checkout.js?v=20261221-ui2"></script>
+  <script src="js/app.js?v=20261221-ui2"></script>
+  <script src="js/customizer-studio.js?v=20261221-ui2"></script>
 </body>
 
 </html>

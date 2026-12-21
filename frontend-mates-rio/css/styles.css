@@ -251,7 +251,7 @@ textarea {
   align-items: center;
   gap: 14px;
   flex-shrink: 0;
-  margin-right: clamp(24px, 3.5vw, 60px);
+  margin-right: 0;
 }
 
 .brand-logo-wrap,
@@ -310,16 +310,18 @@ textarea {
 .header-center {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  flex: 1;
+  justify-content: center;
+  flex: 1 1 auto;
   min-width: 0;
-  margin-left: clamp(20px, 3vw, 48px);
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .main-nav {
   display: flex;
   align-items: center;
-  gap: clamp(12px, 1.6vw, 24px);
+  justify-content: center;
+  gap: clamp(14px, 1.8vw, 26px);
   list-style: none;
   flex-wrap: nowrap;
 }
@@ -541,7 +543,7 @@ textarea {
   flex-shrink: 0;
   justify-content: flex-end;
   padding-right: 4px;
-  margin-left: clamp(10px, 1.6vw, 24px);
+  margin-left: 0;
 }
 
 .action-btn {
@@ -21709,5 +21711,135 @@ body.theme-inverted .product-image-wrap .product-img,
 
   .category-card[data-category="equipos"] .category-card-bg {
     padding: 6px 8px !important;
+  }
+}
+
+/* ==========================================================================
+   HEADER DESKTOP EQUILIBRADO (SIN SOLAPAMIENTOS) + 2 SECCIONES DEL PERSONALIZADOR
+   ========================================================================== */
+@media (min-width: 993px) {
+  .site-header .header-inner {
+    gap: clamp(16px, 2vw, 32px);
+  }
+
+  .site-header .header-left {
+    flex-shrink: 0;
+    margin-right: 0;
+  }
+
+  .site-header .header-center {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .site-header .main-nav {
+    gap: clamp(14px, 1.8vw, 26px);
+    justify-content: center;
+  }
+
+  .site-header .nav-link {
+    white-space: nowrap;
+  }
+
+  .site-header .header-right {
+    flex-shrink: 0;
+    margin-left: 0;
+  }
+}
+
+@media (min-width: 993px) and (max-width: 1220px) {
+  .site-header .main-nav {
+    gap: 12px;
+  }
+
+  .site-header .nav-link {
+    font-size: 0.82rem;
+  }
+}
+
+/* Selector de 2 secciones dentro de Personalización: Personalización Propia | Plantillas */
+.studio-two-sections-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 6px;
+  margin: 0 0 18px 0;
+  background: #f4f4f5;
+  border: 1.5px solid #e4e4e7;
+  border-radius: 14px;
+}
+
+.studio-section-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #3f3f46;
+  font-weight: 800;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.studio-section-tab:hover {
+  background: rgba(255, 255, 255, 0.7);
+  color: #09090b;
+}
+
+.studio-section-tab.active {
+  background: #09090b;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+.studio-section-tab.active i {
+  color: var(--accent-gold, #c5a059);
+}
+
+.studio-section-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.08);
+  color: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.studio-section-tab.active .studio-section-tab-count {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.studio-panel-templates {
+  width: 100%;
+}
+
+.studio-panel-templates .studio-flow-section {
+  padding-top: 6px;
+}
+
+@media (max-width: 600px) {
+  .studio-two-sections-bar {
+    gap: 6px;
+    padding: 5px;
+    margin-bottom: 12px;
+  }
+
+  .studio-section-tab {
+    padding: 10px 8px;
+    font-size: 0.78rem;
+    gap: 6px;
   }
 }
