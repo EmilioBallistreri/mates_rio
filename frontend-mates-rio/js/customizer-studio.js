@@ -44,7 +44,7 @@ const PRODUCTS_CATALOG = {
     defaultModel: 'eq-acc-caja-presentacion',
     surfaceName: 'Frente de Caja de Presentación Vertical (Grabado Blanco)',
     models: [
-      { id: 'eq-acc-caja-presentacion', name: 'Caja de Presentación Personalizable', price: 16400, image: 'assets/images/cat_promos.jpg' }
+      { id: 'eq-acc-caja-presentacion', name: 'Caja de Presentación Personalizable', price: 16400, image: 'assets/images/prod_caja_presentacion.jpg' }
     ]
   }
 };

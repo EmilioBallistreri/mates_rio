@@ -418,9 +418,13 @@ function renderCategoriesGrid() {
   const homeCats = cats.filter(c => c.showOnHome !== false);
 
   container.innerHTML = homeCats.map(cat => {
+    let catImg = cat.image || '';
+    if (/^assets\/images\/cat_[^?]+\.(jpg|jpeg|png|webp)$/i.test(catImg)) {
+      catImg += '?v=20261221';
+    }
     return `
     <div class="category-card category-card-name-only" data-category="${cat.id}">
-      <img src="${cat.image}" alt="${cat.name}" class="category-card-bg" loading="lazy" />
+      <img src="${catImg}" alt="${cat.name}" class="category-card-bg" loading="lazy" />
       <div class="category-card-overlay"></div>
       <div class="category-card-content category-card-content-clean">
         <h3 class="category-name">${cat.name}</h3>
@@ -775,8 +779,8 @@ function renderFeaturedProducts() {
     const subcatDisplay = prod.subcategory ? ` • <span style="color: var(--accent-gold);">${prod.subcategory}</span>` : '';
 
     return `
-      <div class="product-card featured-product-card" data-id="${prod.id}" style="border: 1.5px solid rgba(197, 160, 89, 0.35); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); border-radius: 14px; overflow: hidden; background: #ffffff;">
-        <div class="product-image-wrap" onclick="openQuickView('${prod.id}')" style="cursor: pointer; position: relative;">
+      <div class="product-card featured-product-card" data-id="${prod.id}">
+        <div class="product-image-wrap" onclick="openQuickView('${prod.id}')">
           <img src="${prod.image}" alt="${prod.name}" class="product-img" loading="lazy" />
           <div class="product-badges">
             <span class="badge-tag featured" style="background: #10b981; color: #ffffff; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
@@ -789,29 +793,29 @@ function renderFeaturedProducts() {
           </button>
         </div>
 
-        <div class="product-info" style="padding: 16px;">
-          <span class="product-category-meta" style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: #71717a;">${prod.categoryName || (prod.category ? prod.category.toUpperCase() : 'GENERAL')}${subcatDisplay}</span>
-          <h4 class="product-title" onclick="openQuickView('${prod.id}')" title="${prod.name}" style="font-size: 1.05rem; font-weight: 800; margin: 4px 0 8px; cursor: pointer; color: #18181b;">${prod.name}</h4>
+        <div class="product-info featured-product-info">
+          <span class="product-category-meta">${prod.categoryName || (prod.category ? prod.category.toUpperCase() : 'GENERAL')}${subcatDisplay}</span>
+          <h4 class="product-title" onclick="openQuickView('${prod.id}')" title="${prod.name}">${prod.name}</h4>
 
-          <div class="product-pricing" style="margin-bottom: 12px;">
-            <div class="product-price-row" style="display: flex; align-items: baseline; gap: 8px;">
-              <span class="product-price" style="font-size: 1.25rem; font-weight: 900; color: #111111;">${formatARS(prod.price)}</span>
-              ${prod.originalPrice ? `<span class="product-original-price" style="font-size: 0.85rem; text-decoration: line-through; color: #a1a1aa;">${formatARS(prod.originalPrice)}</span>` : ''}
+          <div class="product-pricing">
+            <div class="product-price-row">
+              <span class="product-price">${formatARS(prod.price)}</span>
+              ${prod.originalPrice ? `<span class="product-original-price">${formatARS(prod.originalPrice)}</span>` : ''}
             </div>
-            <div class="installments-text" style="font-size: 0.78rem; color: #52525b; margin-top: 2px;">
+            <div class="installments-text">
               <i class="far fa-credit-card"></i> 3 cuotas sin interés de ${formatARS(installmentPrice)}
             </div>
-            <div class="transfer-discount-text" style="font-size: 0.78rem; color: #16a34a; font-weight: 600; margin-top: 2px;">
+            <div class="transfer-discount-text">
               <strong>${formatARS(transferPrice)}</strong> con transferencia (${transferPct}% OFF)
             </div>
           </div>
 
-          <div class="product-actions" style="display: flex; gap: 8px;">
-            <button class="add-to-cart-btn" id="btn-featured-add-${prod.id}" onclick="addToCart('${prod.id}', 1)" style="flex: 1; height: 42px; font-weight: 700; font-size: 0.85rem;">
+          <div class="product-actions featured-product-actions">
+            <button class="add-to-cart-btn featured-add-btn" id="btn-featured-add-${prod.id}" onclick="addToCart('${prod.id}', 1)">
               <i class="fas fa-shopping-bag"></i> Agregar al Carrito
             </button>
             ${(prod.category === 'mates' || prod.category === 'termos') ? `
-              <a href="personaliza-tu-mate.html?producto=${prod.category === 'termos' ? 'termo' : 'mate'}" class="btn btn-secondary" style="height: 42px; padding: 0 12px; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;" title="Personalizar con grabado láser">
+              <a href="personaliza-tu-mate.html?producto=${prod.category === 'termos' ? 'termo' : 'mate'}" class="btn btn-secondary featured-engrave-btn" title="Personalizar con grabado láser">
                 <i class="fas fa-wand-magic-sparkles" style="color: var(--accent-gold);"></i> Grabar
               </a>
             ` : ''}

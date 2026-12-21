@@ -3765,9 +3765,9 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_promos.jpg",
+    "image": "assets/images/prod_caja_presentacion.jpg",
     "images": [
-      "assets/images/cat_promos.jpg"
+      "assets/images/prod_caja_presentacion.jpg"
     ],
     "hasRealPhoto": false,
     "colors": [

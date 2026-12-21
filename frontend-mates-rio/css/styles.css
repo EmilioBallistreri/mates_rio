@@ -1585,7 +1585,7 @@ textarea {
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  background-color: #f7f6f2;
+  background-color: #ffffff;
   overflow: hidden;
   cursor: pointer;
 }
@@ -9945,7 +9945,7 @@ body.theme-inverted .product-card:hover {
 
 body.theme-light .product-image-wrap,
 body.theme-inverted .product-image-wrap {
-  background-color: #f7f5f0 !important;
+  background-color: #ffffff !important;
 }
 
 body.theme-light .product-category-meta,
@@ -13224,7 +13224,7 @@ html.theme-light .banner-pers-badge {
 }
 
 html.theme-light .product-image-wrap {
-  background: #f4f4f4 !important;
+  background: #ffffff !important;
 }
 
 .product-img {
@@ -21188,7 +21188,7 @@ body.page-customizer:not(.studio-in-editor) .mobile-sticky-action-bar {
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  background: #f6f6f4;
+  background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 14px;
   display: flex;
@@ -21385,7 +21385,7 @@ body.page-customizer:not(.studio-in-editor) .mobile-sticky-action-bar {
   width: 44px;
   height: 44px;
   border-radius: 7px;
-  background: #f6f6f4;
+  background: #ffffff;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -21459,5 +21459,255 @@ body.page-customizer:not(.studio-in-editor) .mobile-sticky-action-bar {
 
   .qv-color-opt-name {
     font-size: 0.68rem;
+  }
+}
+
+/* ==========================================================================
+   AJUSTES UI TARJETAS DE PRODUCTOS (FONDO BLANCO UNIFORME + BOTONES MOBILE)
+   Y ENCUADRE DE CATEGORÍAS EN INICIO (TERMOS, YERBAS, MATERAS, PROMOS)
+   ========================================================================== */
+
+/* Un solo tono de blanco puro en tarjetas de producto y contenedor de foto */
+html.theme-light .product-card,
+body.theme-light .product-card,
+body.theme-inverted .product-card,
+html.theme-light .product-image-wrap,
+body.theme-light .product-image-wrap,
+body.theme-inverted .product-image-wrap,
+.featured-product-card,
+.featured-product-card .product-image-wrap {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+}
+
+html.theme-light .product-image-wrap .product-img,
+body.theme-light .product-image-wrap .product-img,
+body.theme-inverted .product-image-wrap .product-img,
+.featured-product-card .product-image-wrap .product-img {
+  background: transparent !important;
+  mix-blend-mode: multiply;
+}
+
+/* Grilla y tarjetas de Productos Destacados */
+.featured-products-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.featured-product-card {
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid rgba(197, 160, 89, 0.35) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+}
+
+.featured-product-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 16px;
+}
+
+.featured-product-card .product-category-meta {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #71717a;
+}
+
+.featured-product-card .product-title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  margin: 4px 0 8px;
+  cursor: pointer;
+  color: #18181b;
+}
+
+.featured-product-card .product-pricing {
+  margin-bottom: 14px;
+}
+
+.featured-product-card .product-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.featured-product-card .product-price {
+  font-size: 1.22rem;
+  font-weight: 900;
+  color: #111111;
+}
+
+.featured-product-card .product-original-price {
+  font-size: 0.85rem;
+  text-decoration: line-through;
+  color: #a1a1aa;
+}
+
+.featured-product-card .installments-text {
+  font-size: 0.78rem;
+  color: #52525b;
+  margin-top: 2px;
+}
+
+.featured-product-card .transfer-discount-text {
+  font-size: 0.78rem;
+  color: #16a34a;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.featured-product-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: auto;
+  width: 100%;
+}
+
+.featured-add-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.featured-engrave-btn {
+  flex: 0 0 auto;
+  height: 42px;
+  padding: 0 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  border-radius: var(--radius-full, 999px);
+}
+
+@media (max-width: 992px) {
+  .featured-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .featured-product-actions {
+    flex-direction: column !important;
+    gap: 7px !important;
+  }
+
+  .featured-add-btn,
+  .featured-engrave-btn {
+    width: 100% !important;
+    flex: none !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 10px !important;
+    font-size: 0.72rem !important;
+    letter-spacing: 0.2px !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .featured-product-info {
+    padding: 10px 10px 12px !important;
+  }
+
+  .featured-product-card .product-title {
+    font-size: 0.88rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .featured-product-card .product-price {
+    font-size: 1.08rem !important;
+  }
+
+  .featured-product-card .installments-text,
+  .featured-product-card .transfer-discount-text {
+    font-size: 0.71rem !important;
+    line-height: 1.3 !important;
+  }
+
+  .products-grid .add-to-cart-btn {
+    width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 8px !important;
+    font-size: 0.71rem !important;
+    letter-spacing: 0.15px !important;
+    gap: 5px !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .featured-add-btn,
+  .featured-engrave-btn,
+  .products-grid .add-to-cart-btn {
+    padding: 0 6px !important;
+    font-size: 0.68rem !important;
+    letter-spacing: 0.1px !important;
+    gap: 4px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .featured-products-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Encuadre de tarjetas de categorías en Inicio: alejar Termos, Yerbas y Materas para que no se corten en mobile ni desktop */
+.category-card[data-category="termos"],
+.category-card[data-category="yerbas"],
+.category-card[data-category="equipos"] {
+  background-color: #d9d9d9 !important;
+}
+
+.category-card[data-category="termos"] .category-card-bg,
+.category-card[data-category="yerbas"] .category-card-bg,
+.category-card[data-category="equipos"] .category-card-bg {
+  object-fit: contain !important;
+  object-position: center center !important;
+  background-color: #ffffff !important;
+  box-sizing: border-box !important;
+  padding: 8px 10px !important;
+}
+
+.category-card[data-category="equipos"] .category-card-bg {
+  padding: 6px 8px !important;
+}
+
+.category-card[data-category="promos"] .category-card-bg {
+  object-fit: cover !important;
+  object-position: center 42% !important;
+}
+
+@media (max-width: 768px) {
+  .category-card[data-category="termos"] .category-card-bg,
+  .category-card[data-category="yerbas"] .category-card-bg {
+    padding: 10px 12px !important;
+  }
+
+  .category-card[data-category="equipos"] .category-card-bg {
+    padding: 6px 8px !important;
   }
 }
