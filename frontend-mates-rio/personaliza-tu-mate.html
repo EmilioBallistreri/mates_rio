@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alex+Brush&family=Allura&family=Anton&family=Bebas+Neue&family=Black+Ops+One&family=Bodoni+Moda:ital,wght@0,600;0,700;1,600&family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700;800;900&family=Cookie&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Courgette&family=DM+Serif+Display&family=Dancing+Script:wght@600;700&family=EB+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Italianno&family=Josefin+Sans:wght@600;700&family=Kaushan+Script&family=Lato:wght@400;700;900&family=Libre+Baskerville:ital,wght@0,700;1,400&family=Lobster&family=Lora:ital,wght@0,600;0,700;1,600&family=Marck+Script&family=Merriweather:ital,wght@0,700;1,700&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Oswald:wght@500;600;700&family=Outfit:wght@400;600;700;800;900&family=Pacifico&family=Parisienne&family=Pinyon+Script&family=Pirata+One&family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@400;600;700;800&family=Prata&family=Quicksand:wght@600;700&family=Raleway:wght@600;700;800&family=Righteous&family=Rochester&family=Rye&family=Sacramento&family=Satisfy&family=Space+Grotesk:wght@600;700&family=Special+Elite&family=Spectral:ital,wght@0,600;0,700;1,600&family=Tangerine:wght@700&family=Uncial+Antiqua&family=UnifrakturMaguntia&family=Vollkorn:ital,wght@0,600;0,700;1,600&family=Yellowtail&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alex+Brush&family=Alfa+Slab+One&family=Allura&family=Amatic+SC:wght@700&family=Bebas+Neue&family=Bodoni+Moda:ital,wght@0,600;0,700;1,600&family=Caveat:wght@600;700&family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700;800;900&family=Cookie&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Courgette&family=DM+Serif+Display&family=Dancing+Script:wght@600;700&family=EB+Garamond:ital,wght@0,600;0,700;1,600&family=Fredoka:wght@500;600;700&family=Great+Vibes&family=Indie+Flower&family=Italianno&family=Kaushan+Script&family=Lato:wght@400;700;900&family=Libre+Baskerville:ital,wght@0,700;1,400&family=Lobster&family=Lora:ital,wght@0,600;0,700;1,600&family=Marck+Script&family=Merriweather:ital,wght@0,700;1,700&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Oswald:wght@500;600;700&family=Outfit:wght@400;600;700;800;900&family=Pacifico&family=Parisienne&family=Permanent+Marker&family=Pinyon+Script&family=Pirata+One&family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@400;600;700;800&family=Prata&family=Righteous&family=Rochester&family=Rozha+One&family=Rye&family=Sacramento&family=Satisfy&family=Shadows+Into+Light&family=Tangerine:wght@700&family=Ultra&family=UnifrakturMaguntia&family=Yellowtail&family=Yeseva+One&display=swap"
     rel="stylesheet" />
 
   <!-- Font Awesome Icons 6.5.1 -->
@@ -691,7 +691,7 @@
             <!-- Grupo 4: Línea de la Virola ("Sin línea", "Simple", "Doble") -->
             <div class="ribbon-group" id="virola-lines-ribbon-group">
               <div class="ribbon-group-content">
-                <button type="button" class="ribbon-btn lines-pill-btn" data-lines="no"
+                <button type="button" class="ribbon-btn lines-pill-btn active" data-lines="no"
                   onclick="selectCircularLines('no')">
                   Sin línea
                 </button>
@@ -699,7 +699,7 @@
                   onclick="selectCircularLines('simple')">
                   Simple
                 </button>
-                <button type="button" class="ribbon-btn lines-pill-btn active" data-lines="doble"
+                <button type="button" class="ribbon-btn lines-pill-btn" data-lines="doble"
                   onclick="selectCircularLines('doble')">
                   Doble
                 </button>
@@ -1825,9 +1825,9 @@
           </div>
 
           <button id="qv-btn-personalize" class="btn btn-outline-dark"
-            onclick="if (currentQuickViewProduct) { selectCatalogModelInFlow(currentQuickViewProduct.id); closeQuickView(); }"
+            onclick="if (currentQuickViewProduct) { const cat = String(currentQuickViewProduct.category || '').toLowerCase(); const targetProd = cat === 'termos' ? 'termo' : (cat === 'cajas' ? 'caja' : 'mate'); if (typeof switchActiveProduct === 'function' && studio.activeProduct !== targetProd) switchActiveProduct(targetProd); selectCatalogModelInFlow(currentQuickViewProduct.id); closeQuickView(); }"
             style="margin-top: 8px; width: 100%; display: none;">
-            <i class="fas fa-magic"></i> Seleccionar este Mate en el Taller
+            <i class="fas fa-magic"></i> Seleccionar en el Taller
           </button>
         </div>
       </div>

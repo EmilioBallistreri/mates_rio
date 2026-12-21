@@ -1126,6 +1126,17 @@ function saveProductEdits() {
   // Guardar en mates_rio_edited_products para persistir cambios en todo el sitio
   try {
     let edited = JSON.parse(localStorage.getItem('mates_rio_edited_products') || '{}');
+    const isMateCat = String(category || '').toLowerCase() === 'mates';
+    const cleanSpecs = {
+      material: specMaterial || 'Material artesanal de primera calidad',
+      garantia: specExtra || 'Garantía artesanal Mates Río'
+    };
+    if (specVirola) {
+      cleanSpecs.virola = specVirola;
+    } else if (isMateCat) {
+      cleanSpecs.virola = 'Terminación artesanal';
+    }
+
     edited[id] = {
       name,
       category,
@@ -1143,11 +1154,7 @@ function saveProductEdits() {
       badgeType,
       featured: isFeatured,
       description: desc,
-      specs: {
-        material: specMaterial || 'Material artesanal de primera calidad',
-        virola: specVirola || 'Terminación artesanal',
-        garantia: specExtra || 'Garantía artesanal Mates Río'
-      }
+      specs: cleanSpecs
     };
     localStorage.setItem('mates_rio_edited_products', JSON.stringify(edited));
   } catch (e) {
@@ -1173,6 +1180,7 @@ function saveProductEdits() {
       cp.images = allImages;
       cp.badge = badge;
       cp.badgeType = badgeType;
+      cp.featured = isFeatured;
       cp.description = desc;
       if (!cp.specs) cp.specs = {};
       if (specMaterial) cp.specs.material = specMaterial;
@@ -1200,6 +1208,7 @@ function saveProductEdits() {
       p.images = allImages;
       p.badge = badge;
       p.badgeType = badgeType;
+      p.featured = isFeatured;
       if (desc) p.description = desc;
       if (!p.specs) p.specs = {};
       if (specMaterial) p.specs.material = specMaterial;
@@ -1887,15 +1896,20 @@ function refreshDashboardData() {
   updateOrdersBadge();
 }
 
+function isOrderCountedAsRevenue(o) {
+  if (!o) return false;
+  const st = String(o.status || '').toLowerCase();
+  if (st.includes('cancelado') || st.includes('rechazado')) return false;
+  if (st.includes('pendiente de pago')) return false;
+  return true;
+}
+
 function updateKPIs() {
   const orders = getOrders();
-  const inv = getInventory();
 
-  // 1. Total Revenue
-  const totalRevenue = orders.reduce((sum, o) => {
-    if (o.status !== 'Cancelado') return sum + (o.total || 0);
-    return sum;
-  }, 0);
+  // 1. Total Revenue (solo pedidos confirmados/pagados; excluye cancelados y pendientes de pago MP)
+  const revenueOrders = orders.filter(isOrderCountedAsRevenue);
+  const totalRevenue = revenueOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
 
   const kpiRevenue = document.getElementById('kpi-total-revenue');
   if (kpiRevenue) kpiRevenue.textContent = formatARS(totalRevenue);
@@ -1904,13 +1918,15 @@ function updateKPIs() {
   const kpiOrders = document.getElementById('kpi-total-orders');
   if (kpiOrders) kpiOrders.textContent = orders.length;
 
-  const prepCount = orders.filter(o => o.status.includes('preparación') || o.status.includes('Confirmado')).length;
+  const prepCount = orders.filter(o => {
+    const st = String(o.status || '').toLowerCase();
+    return st.includes('preparación') || st.includes('confirmado') || st.includes('pagado');
+  }).length;
   const kpiPendingText = document.getElementById('kpi-pending-orders-text');
-  if (kpiPendingText) kpiPendingText.textContent = `${prepCount} pedidos en taller`;
+  if (kpiPendingText) kpiPendingText.textContent = `${prepCount} pedidos activos / taller`;
 
   // 3. Average Ticket
-  const validOrdersCount = orders.filter(o => o.status !== 'Cancelado').length;
-  const avgTicket = validOrdersCount > 0 ? Math.round(totalRevenue / validOrdersCount) : 0;
+  const avgTicket = revenueOrders.length > 0 ? Math.round(totalRevenue / revenueOrders.length) : 0;
   const kpiAvg = document.getElementById('kpi-avg-ticket');
   if (kpiAvg) kpiAvg.textContent = formatARS(avgTicket);
 
@@ -1925,20 +1941,44 @@ function renderCategoryBars() {
   const container = document.getElementById('category-bars-list');
   if (!container) return;
 
-  const categories = [
-    { id: 'promos', name: 'Combos & Promos', pct: 38.0, color: 'var(--admin-text-main)' },
-    { id: 'mates', name: 'Mates Imperiales', pct: 31.0, color: 'var(--admin-text-main)' },
-    { id: 'termos', name: 'Termos', pct: 15.0, color: 'var(--admin-text-main)' },
-    { id: 'accesorios', name: 'Bombillas & Accesorios', pct: 8.0, color: 'var(--admin-text-main)' },
-    { id: 'equipos', name: 'Equipos & Materas', pct: 5.0, color: 'var(--admin-text-main)' },
-    { id: 'yerbas', name: 'Yerbas', pct: 3.0, color: 'var(--admin-text-main)' }
+  const orders = getOrders().filter(isOrderCountedAsRevenue);
+  const catDefs = [
+    { id: 'mates', name: 'Mates', kw: ['mate', 'imperial', 'camionero', 'torpedo', 'algarrobo'] },
+    { id: 'termos', name: 'Termos', kw: ['termo', 'stanley', 'media manija'] },
+    { id: 'bombillas', name: 'Bombillas & Acc.', kw: ['bombilla', 'pico de loro', 'despolvillador', 'accesorio'] },
+    { id: 'equipos', name: 'Equipos & Materas', kw: ['equipo', 'matera', 'bolso', 'canasta', 'set', 'caja'] },
+    { id: 'yerbas', name: 'Yerbas', kw: ['yerba'] },
+    { id: 'promos', name: 'Promos & Combos', kw: ['promo', 'combo'] }
   ];
 
-  container.innerHTML = categories.map(cat => `
+  const counts = {};
+  catDefs.forEach(c => { counts[c.id] = 0; });
+  let totalHits = 0;
+
+  orders.forEach(o => {
+    const txt = (Array.isArray(o.items) ? o.items.map(i => i.name).join(' ') : String(o.items || '')).toLowerCase();
+    catDefs.forEach(c => {
+      if (c.kw.some(k => txt.includes(k))) {
+        counts[c.id] += 1;
+        totalHits += 1;
+      }
+    });
+  });
+
+  if (totalHits === 0) {
+    container.innerHTML = `<div style="font-size: 0.78rem; color: var(--admin-text-muted); padding: 12px 0;">Todavía no hay ventas confirmadas para calcular distribución por categoría.</div>`;
+    return;
+  }
+
+  const rows = catDefs
+    .map(c => ({ name: c.name, pct: (counts[c.id] / totalHits) * 100 }))
+    .sort((a, b) => b.pct - a.pct);
+
+  container.innerHTML = rows.map(cat => `
     <div class="minimal-horiz-bar-row">
-      <span class="minimal-bar-label" title="${cat.name}">${cat.name}</span>
+      <span class="minimal-bar-label" title="${escapeHtml(cat.name)}">${escapeHtml(cat.name)}</span>
       <div class="minimal-bar-track">
-        <div class="minimal-bar-fill" style="width: ${cat.pct}%; background: ${cat.color};"></div>
+        <div class="minimal-bar-fill" style="width: ${cat.pct.toFixed(1)}%; background: var(--admin-text-main);"></div>
       </div>
       <span class="minimal-bar-pct">${cat.pct.toFixed(1)}%</span>
     </div>
@@ -1950,24 +1990,31 @@ function renderPaymentMethods() {
   if (!container) return;
 
   const orders = getOrders();
-  const total = orders.length || 1;
-  const transferCount = orders.filter(o => o.paymentMethod === 'transferencia').length;
-  const cardCount = total - transferCount;
+  const total = orders.length;
+  if (total === 0) {
+    container.innerHTML = `<div style="font-size: 0.78rem; color: var(--admin-text-muted); padding: 12px 0;">Sin pedidos registrados aún.</div>`;
+    return;
+  }
 
-  const transferPct = Math.round((transferCount / total) * 100);
-  const cardPct = Math.max(0, 100 - transferPct);
+  const transferCount = orders.filter(o => String(o.paymentMethod || '').toLowerCase().includes('transfer')).length;
+  const mpCount = orders.filter(o => String(o.paymentMethod || '').toLowerCase().includes('mercado')).length;
+  const otherCount = Math.max(0, total - transferCount - mpCount);
+
+  const transferPct = (transferCount / total) * 100;
+  const mpPct = (mpCount / total) * 100;
+  const otherPct = (otherCount / total) * 100;
 
   const methods = [
     { name: 'Transferencia (10% OFF)', pct: transferPct, color: 'var(--admin-text-main)' },
-    { name: 'Tarjetas (3 Cuotas)', pct: cardPct, color: 'var(--admin-text-main)' },
-    { name: 'Efectivo / Rapipago', pct: 0, color: 'var(--admin-text-muted)' }
+    { name: 'Mercado Pago', pct: mpPct, color: '#009ee3' },
+    { name: 'Tarjeta / Otros', pct: otherPct, color: 'var(--admin-text-muted)' }
   ];
 
   container.innerHTML = methods.map(m => `
     <div class="minimal-horiz-bar-row">
-      <span class="minimal-bar-label" title="${m.name}">${m.name}</span>
+      <span class="minimal-bar-label" title="${escapeHtml(m.name)}">${escapeHtml(m.name)}</span>
       <div class="minimal-bar-track">
-        <div class="minimal-bar-fill" style="width: ${Math.max(m.pct, m.pct > 0 ? m.pct : 4)}%; background: ${m.color}; opacity: ${m.pct > 0 ? 1 : 0.35};"></div>
+        <div class="minimal-bar-fill" style="width: ${m.pct > 0 ? m.pct.toFixed(1) : 0}%; background: ${m.color}; opacity: ${m.pct > 0 ? 1 : 0.25};"></div>
       </div>
       <span class="minimal-bar-pct">${m.pct.toFixed(1)}%</span>
     </div>
@@ -2044,25 +2091,50 @@ function renderStatsSection() {
   const container = document.getElementById('top-products-list');
   if (!container) return;
 
-  const topItems = [
-    { name: "Combo Río Imperial Black + Termo 1L + Bombilla Alpaca", units: 48, pct: 100 },
-    { name: "Mate Imperial Artesanal Cuero Negro & Virola Cincelada", units: 39, pct: 81 },
-    { name: "Set Matero Camionero Marrón + Matera de Cuero Vacuno", units: 32, pct: 66 },
-    { name: "Termo Media Manija Cuero Acero Inoxidable 1L", units: 28, pct: 58 },
-    { name: "Bombilla Pico de Loro Alpaca Maciza Cincelada", units: 24, pct: 50 }
-  ];
+  const orders = getOrders().filter(isOrderCountedAsRevenue);
+  const salesMap = {};
 
-  container.innerHTML = topItems.map((item, idx) => `
-    <div class="bar-row">
-      <div class="bar-labels">
-        <span><b>#${idx + 1}</b> ${item.name}</span>
-        <span style="color: var(--admin-leather); font-weight: 800;">${item.units} vendidas</span>
+  orders.forEach(o => {
+    if (Array.isArray(o.itemsDetail) && o.itemsDetail.length > 0) {
+      o.itemsDetail.forEach(it => {
+        const key = String(it.name || it.title || 'Producto').trim();
+        salesMap[key] = (salesMap[key] || 0) + Math.max(1, Number(it.quantity) || 1);
+      });
+    } else if (typeof o.items === 'string' && o.items.trim()) {
+      o.items.split(',').forEach(part => {
+        const m = part.trim().match(/^(\d+)x\s+(.+)$/i);
+        const qty = m ? parseInt(m[1], 10) : 1;
+        const name = (m ? m[2] : part).trim();
+        if (name) salesMap[name] = (salesMap[name] || 0) + qty;
+      });
+    }
+  });
+
+  const sorted = Object.entries(salesMap)
+    .map(([name, units]) => ({ name, units }))
+    .sort((a, b) => b.units - a.units)
+    .slice(0, 5);
+
+  if (sorted.length === 0) {
+    container.innerHTML = `<div style="font-size: 0.82rem; color: var(--admin-text-muted); padding: 18px 0; text-align: center;">Aún no hay ventas confirmadas para generar el ranking de productos más vendidos.</div>`;
+    return;
+  }
+
+  const maxUnits = sorted[0].units || 1;
+  container.innerHTML = sorted.map((item, idx) => {
+    const pct = Math.round((item.units / maxUnits) * 100);
+    return `
+      <div class="bar-row">
+        <div class="bar-labels">
+          <span><b>#${idx + 1}</b> ${escapeHtml(item.name)}</span>
+          <span style="color: var(--admin-leather); font-weight: 800;">${item.units} vendida(s)</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: ${pct}%;"></div>
+        </div>
       </div>
-      <div class="bar-track">
-        <div class="bar-fill" style="width: ${item.pct}%;"></div>
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 // ==========================================================================
@@ -2158,10 +2230,20 @@ function renderAuditTable() {
 
 function clearAuditLog() {
   if (confirm('¿Deseás vaciar el registro de auditoría?')) {
-    localStorage.removeItem('mates_rio_audit_log');
+    // Guardar array vacío para disparar la sincronización en la nube (removeItem no se propaga)
+    localStorage.setItem('mates_rio_audit_log', '[]');
     renderAuditTable();
     showAdminToast('Registro de auditoría vaciado');
   }
+}
+
+function escapeCsvCell(val) {
+  let s = String(val == null ? '' : val);
+  // Prevenir CSV Formula Injection en Excel/Sheets (=, +, -, @, tab, CR)
+  if (/^[=+\-@\t\r]/.test(s)) {
+    s = "'" + s;
+  }
+  return `"${s.replace(/"/g, '""')}"`;
 }
 
 // ==========================================================================
@@ -2178,9 +2260,20 @@ function exportSalesReportCSV() {
   csv += "ID Pedido,Fecha,Cliente,Telefono,Email,Items,Total ARS,Metodo Pago,Estado,Grabado Virola\n";
 
   orders.forEach(o => {
-    const itemsEscaped = `"${(o.items || '').replace(/"/g, '""')}"`;
-    const clienteEscaped = `"${(o.customerName || '').replace(/"/g, '""')}"`;
-    csv += `${o.id},${o.date},${clienteEscaped},${o.customerPhone || ''},${o.customerEmail || ''},${itemsEscaped},${o.total},${o.paymentMethod},"${o.status}",${o.hasCustomEngraving ? 'SI' : 'NO'}\n`;
+    const itemsStr = Array.isArray(o.items) ? o.items.map(i => `${i.quantity || 1}x ${i.name}`).join(', ') : (o.items || '');
+    const row = [
+      escapeCsvCell(o.id),
+      escapeCsvCell(o.date),
+      escapeCsvCell(o.customerName),
+      escapeCsvCell(o.customerPhone),
+      escapeCsvCell(o.customerEmail),
+      escapeCsvCell(itemsStr),
+      Number(o.total) || 0,
+      escapeCsvCell(o.paymentMethod),
+      escapeCsvCell(o.status),
+      o.hasCustomEngraving ? 'SI' : 'NO'
+    ];
+    csv += row.join(',') + '\n';
   });
 
   downloadCSV(csv, `Mates_Rio_Reporte_Ventas_${new Date().toISOString().slice(0, 10)}.csv`);
@@ -2197,9 +2290,17 @@ function exportInventoryCSV() {
   csv += "ID,Producto,Categoria,Precio ARS,Stock Actual,Alerta Minima,Estado\n";
 
   list.forEach(p => {
-    const nameEscaped = `"${p.name.replace(/"/g, '""')}"`;
     const status = p.stock === 0 ? 'AGOTADO' : (p.stock <= p.minStock ? 'BAJO STOCK' : 'NORMAL');
-    csv += `${p.id},${nameEscaped},${p.category},${p.price},${p.stock},${p.minStock},${status}\n`;
+    const row = [
+      escapeCsvCell(p.id),
+      escapeCsvCell(p.name),
+      escapeCsvCell(p.category),
+      Number(p.price) || 0,
+      Number(p.stock) || 0,
+      Number(p.minStock) || 0,
+      status
+    ];
+    csv += row.join(',') + '\n';
   });
 
   downloadCSV(csv, `Mates_Rio_Inventario_Stock_${new Date().toISOString().slice(0, 10)}.csv`);
@@ -2216,6 +2317,7 @@ function downloadCSV(csvContent, fileName) {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // ==========================================================================

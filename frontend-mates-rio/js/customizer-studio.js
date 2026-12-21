@@ -318,9 +318,10 @@ function initStudioEngine() {
     applyDefaultProductTemplate();
   }
 
-  // 4. Iniciar eventos del lienzo
+  // 4. Iniciar eventos del lienzo y carrusel de diseños
   initCanvasInteraction();
   initCanvasDragDrop();
+  if (typeof initRibbonCarouselEvents === 'function') initRibbonCarouselEvents();
   init360CanvasEvents();
 
   // 5. Renderizado inicial
@@ -639,36 +640,38 @@ function addNewTextBlock(initialText = '', preferredPos = null) {
 
 function renderTextLayersUI() {
   const container = document.getElementById('text-layers-container');
-  if (!container) return;
-
   const textItems = studio.items.filter(i => i.type === 'text');
+
   if (textItems.length === 0) {
-    container.innerHTML = `
-      <span style="font-size: 0.74rem; color: var(--text-muted);">Sin capas de texto</span>
-    `;
+    if (container) {
+      container.innerHTML = `
+        <span style="font-size: 0.74rem; color: var(--text-muted);">Sin capas de texto</span>
+      `;
+    }
     updateActiveTextControls(null);
     return;
   }
 
   let activeText = textItems.find(i => i.id === studio.activeItemId);
-  if (!activeText && textItems.length > 0) {
+  if (!activeText && textItems.length > 0 && !studio.activeItemId) {
     activeText = textItems[0];
-    studio.activeItemId = activeText.id;
   }
 
-  container.innerHTML = textItems.map(item => {
-    const isActive = item.id === studio.activeItemId;
-    return `
-      <button type="button" class="ribbon-btn ${isActive ? 'active' : ''}" 
-              onclick="selectVirolaItem('${item.id}')" 
-              title="Seleccionar capa: ${escapeHtml(item.text)}">
-        <i class="fas fa-font" style="font-size: 0.7rem;"></i>
-        <span>${escapeHtml(item.text.substring(0, 12)) || 'Texto'}</span>
-      </button>
-    `;
-  }).join('');
+  if (container) {
+    container.innerHTML = textItems.map(item => {
+      const isActive = item.id === studio.activeItemId;
+      return `
+        <button type="button" class="ribbon-btn ${isActive ? 'active' : ''}" 
+                onclick="selectVirolaItem('${item.id}')" 
+                title="Seleccionar capa: ${escapeHtml(item.text)}">
+          <i class="fas fa-font" style="font-size: 0.7rem;"></i>
+          <span>${escapeHtml(item.text.substring(0, 12)) || 'Texto'}</span>
+        </button>
+      `;
+    }).join('');
+  }
 
-  updateActiveTextControls(activeText);
+  updateActiveTextControls(activeText || null);
 }
 
 function updateActiveTextControls(activeText) {
@@ -4345,7 +4348,7 @@ function applyVirolaPresetTemplate(templateId) {
   if (typeof updateEditorContextBar === 'function') updateEditorContextBar();
   if (studio.viewMode === '360') render360Canvas();
 
-  showNotificationToast('¡Plantilla "Papa León XIV" aplicada! Podés mover, editar o eliminar cualquier parte.', 'fa-Wand-magic-sparkles');
+  showNotificationToast('¡Plantilla "Papa León XIV" aplicada! Podés mover, editar o eliminar cualquier parte.', 'fa-wand-magic-sparkles');
 }
 window.applyVirolaPresetTemplate = applyVirolaPresetTemplate;
 
@@ -6017,11 +6020,16 @@ function initCanvasInteraction() {
       return;
     }
 
-    // 4. Si no hay item activo, seleccionar y mover el elemento más cercano en un radio generoso
+    // Si pointerdown acaba de deseleccionar en este mismo toque móvil, no volver a seleccionar
+    if (studio._lastDeselectTs && (Date.now() - studio._lastDeselectTs) < 350) {
+      return;
+    }
+
+    // 4. Si no hay item activo, seleccionar y mover el elemento más cercano en un radio controlado
     const coords = getPointerCoords(e);
     const { cx, cy, rRing } = STUDIO_CONFIG;
     let closestItem = null;
-    let minDistance = 150;
+    let minDistance = 68;
 
     studio.items.forEach(it => {
       let ix, iy;
@@ -6049,10 +6057,14 @@ function initCanvasInteraction() {
 
   // Deseleccionar el elemento activo al hacer clic o tocar en cualquier otra parte de la web (computadora y celular)
   document.addEventListener('pointerdown', (e) => {
-    // Si el menú de categorías está abierto y se toca fuera, cerrarlo
+    // Cerrar dropdowns abiertos (categorías y tipografías) si se toca fuera
     const catDropdown = document.getElementById('ribbon-category-dropdown');
     if (catDropdown && catDropdown.style.display !== 'none' && !e.target.closest('#ribbon-category-dropdown') && !e.target.closest('#ribbon-category-folder-btn')) {
       catDropdown.style.display = 'none';
+    }
+    const fontDropdown = document.getElementById('ribbon-font-dropdown');
+    if (fontDropdown && fontDropdown.classList.contains('open') && !e.target.closest('#ribbon-font-dropdown') && !e.target.closest('#ribbon-font-select-btn')) {
+      fontDropdown.classList.remove('open');
     }
 
     if (!studio.activeItemId || studio.dragMode) return;
@@ -6083,6 +6095,7 @@ function initCanvasInteraction() {
     }
 
     // Clic en cualquier otra parte de la web o fondo: deseleccionar inmediatamente
+    studio._lastDeselectTs = Date.now();
     studio.activeItemId = null;
     studio.dragMode = null;
     studio.dragItemId = null;
@@ -6733,6 +6746,12 @@ function escapeHtml(str) {
       activeItemId: studio.activeItemId
     });
     const prevState = studio.historyStack.pop();
+    if (prevState.activeProduct && prevState.activeProduct !== studio.activeProduct) {
+      studio.activeProduct = prevState.activeProduct;
+      if (typeof syncCurvatureControlsVisibility === 'function') syncCurvatureControlsVisibility();
+      if (typeof renderModelsDropdown === 'function') renderModelsDropdown();
+      if (typeof updateStageBadge === 'function') updateStageBadge();
+    }
     studio.items = cloneItemsState(prevState.items);
     studio.activeItemId = prevState.activeItemId;
 
@@ -6756,6 +6775,12 @@ function escapeHtml(str) {
       activeItemId: studio.activeItemId
     });
     const nextState = studio.redoStack.pop();
+    if (nextState.activeProduct && nextState.activeProduct !== studio.activeProduct) {
+      studio.activeProduct = nextState.activeProduct;
+      if (typeof syncCurvatureControlsVisibility === 'function') syncCurvatureControlsVisibility();
+      if (typeof renderModelsDropdown === 'function') renderModelsDropdown();
+      if (typeof updateStageBadge === 'function') updateStageBadge();
+    }
     studio.items = cloneItemsState(nextState.items);
     studio.activeItemId = nextState.activeItemId;
 
@@ -6781,8 +6806,9 @@ function escapeHtml(str) {
     });
   }
 
-  // Atajos de teclado globales: Ctrl+Z (Deshacer) y Ctrl+Y / Ctrl+Shift+Z (Rehacer)
+  // Atajos de teclado globales: Ctrl+Z (Deshacer) y Ctrl+Y / Ctrl+Shift+Z (Rehacer) solo dentro del editor
   document.addEventListener('keydown', (e) => {
+    if (studio.flowStep && studio.flowStep !== 'editor') return;
     const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
     if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
 
@@ -7248,7 +7274,8 @@ function escapeHtml(str) {
                   const nr = d[p4], ng = d[p4 + 1], nb = d[p4 + 2];
                   const nLum = 0.299 * nr + 0.587 * ng + 0.114 * nb;
                   const nDist = Math.hypot(nr - bgR, ng - bgG, nb - bgB);
-                  if (nLum > 200 || (nDist < 48 && nLum > 120)) {
+                  // Soportar tanto fondos claros como fondos oscuros uniformes contiguos al borde
+                  if (nLum > 205 || nDist < 42) {
                     isBg[nIdx] = 1;
                     queue[qTail++] = nIdx;
                   }
@@ -7373,8 +7400,8 @@ function escapeHtml(str) {
           const placement = findNonOverlappingPosition('icon');
           itemAngle = studio.activeProduct === 'termo' ? 0 : placement.angle;
           itemRadius = placement.radius;
-          itemX = studio.activeProduct === 'mate' ? placement.x : 250;
-          itemY = studio.activeProduct === 'mate' ? placement.y : 265;
+          itemX = placement.x !== undefined ? placement.x : 250;
+          itemY = placement.y !== undefined ? placement.y : 265;
         }
 
         const newItem = {

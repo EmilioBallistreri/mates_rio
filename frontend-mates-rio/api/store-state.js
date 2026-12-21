@@ -314,12 +314,46 @@ async function readFromSupabase() {
   }
 }
 
-async function writeToSupabase(stateObj) {
+async function writeToSupabase(stateObj, expectedPrevVersion = null) {
   const sb = getSupabaseConfig();
   if (!sb || typeof fetch === 'undefined') return null;
 
   const clean = sanitizeStateForStorage(stateObj);
   try {
+    // Control de concurrencia optimista: si conocemos la versión previa, usar PATCH condicional ?id=eq.main&version=eq.<prev>
+    if (expectedPrevVersion !== null && Number.isInteger(expectedPrevVersion) && expectedPrevVersion > 0) {
+      const patchEndpoint = `${sb.url}/rest/v1/${encodeURIComponent(sb.table)}?id=eq.main&version=eq.${expectedPrevVersion}`;
+      const patchRes = await fetch(patchEndpoint, {
+        method: 'PATCH',
+        headers: buildSupabaseHeaders(sb.key, {
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation'
+        }),
+        body: JSON.stringify({
+          data: clean,
+          version: clean.version,
+          updated_at: clean.updatedAt
+        })
+      });
+
+      if (patchRes.ok) {
+        const updatedRows = await patchRes.json().catch(() => []);
+        if (Array.isArray(updatedRows) && updatedRows.length > 0) {
+          return { mode: 'supabase', error: null };
+        }
+        // 0 filas actualizadas: conflicto de versión concurrente (o la fila aún no existe)
+        const check = await readSupabaseMetaOnly();
+        if (check && !check._error && Number(check.version || 0) !== expectedPrevVersion && Number(check.updatedAt || 0) > 0) {
+          return { mode: 'supabase-conflict', conflict: true, error: 'Conflicto de versión concurrente' };
+        }
+      } else {
+        const errText = await patchRes.text().catch(() => '');
+        console.error('Supabase PATCH error:', patchRes.status, errText.slice(0, 220));
+        return { mode: 'supabase-error', error: `Error guardando en base de datos (${patchRes.status})` };
+      }
+    }
+
+    // Fallback inicial cuando la fila 'main' todavía no existe
     const endpoint = `${sb.url}/rest/v1/${encodeURIComponent(sb.table)}?on_conflict=id`;
     const res = await fetch(endpoint, {
       method: 'POST',
@@ -475,9 +509,9 @@ async function readFromCloudStore() {
   return null;
 }
 
-async function writeToCloudStore(stateObj) {
+async function writeToCloudStore(stateObj, expectedPrevVersion = null) {
   const sb = getSupabaseConfig();
-  if (sb) return await writeToSupabase(stateObj);
+  if (sb) return await writeToSupabase(stateObj, expectedPrevVersion);
 
   const kvUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
   const kvToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -694,11 +728,42 @@ async function handler(req, res) {
 
     let writeResult = { mode: detectedStorageMode, error: null };
     if (changed || (adminUser && patch.forceTimestamp)) {
-      current.version = (Number(current.version) || 0) + 1;
+      const prevVersion = Number(current.version) || 1;
+      current.version = prevVersion + 1;
       current.updatedAt = Date.now();
       memoryState = current;
       writeTmpState(current);
-      writeResult = await writeToCloudStore(current);
+      writeResult = await writeToCloudStore(current, prevVersion);
+
+      // Si hubo conflicto de versión concurrente, re-leer de la nube, reaplicar patch y reintentar 1 vez
+      if (writeResult && writeResult.conflict) {
+        const fresh = await readFromCloudStore();
+        if (fresh && !fresh._error) {
+          const freshClean = sanitizeStateForStorage(fresh);
+          const freshPrev = Number(freshClean.version) || 1;
+          if (adminUser) {
+            ALLOWED_KEYS.forEach((key) => {
+              if (patch[key] !== undefined) freshClean[key] = patch[key];
+            });
+          } else {
+            if (Array.isArray(patch.orders)) {
+              freshClean.orders = safeMergeCustomerArray(freshClean.orders, patch.orders, 'id', sanitizeIncomingCustomerOrder, 5).merged;
+            }
+            if (Array.isArray(patch.wholesaleOrders)) {
+              freshClean.wholesaleOrders = safeMergeCustomerArray(freshClean.wholesaleOrders, patch.wholesaleOrders, 'id', sanitizeIncomingCustomerOrder, 5).merged;
+            }
+            if (Array.isArray(patch.usersDb)) {
+              freshClean.usersDb = safeMergeCustomerArray(freshClean.usersDb, patch.usersDb, 'email', sanitizeIncomingCustomerUser, 3).merged;
+            }
+          }
+          freshClean.version = freshPrev + 1;
+          freshClean.updatedAt = Date.now();
+          current = freshClean;
+          memoryState = current;
+          writeTmpState(current);
+          writeResult = await writeToCloudStore(current, freshPrev);
+        }
+      }
     }
 
     const finalMode = writeResult.mode || detectedStorageMode;

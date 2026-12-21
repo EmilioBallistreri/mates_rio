@@ -345,14 +345,16 @@ function initSlider() {
     clearInterval(slideInterval);
   }
 
-  if (prevBtn) {
+  if (prevBtn && !prevBtn.dataset.sliderBound) {
+    prevBtn.dataset.sliderBound = '1';
     prevBtn.addEventListener('click', () => {
       showSlide(currentSlide - 1);
       startAutoPlay();
     });
   }
 
-  if (nextBtn) {
+  if (nextBtn && !nextBtn.dataset.sliderBound) {
+    nextBtn.dataset.sliderBound = '1';
     nextBtn.addEventListener('click', () => {
       showSlide(currentSlide + 1);
       startAutoPlay();
@@ -360,6 +362,8 @@ function initSlider() {
   }
 
   dots.forEach(dot => {
+    if (dot.dataset.sliderBound) return;
+    dot.dataset.sliderBound = '1';
     dot.addEventListener('click', () => {
       const idx = parseInt(dot.getAttribute('data-slide'), 10);
       showSlide(idx);
@@ -367,7 +371,8 @@ function initSlider() {
     });
   });
 
-  if (sliderContainer) {
+  if (sliderContainer && !sliderContainer.dataset.sliderBound) {
+    sliderContainer.dataset.sliderBound = '1';
     sliderContainer.addEventListener('mouseenter', stopAutoPlay);
     sliderContainer.addEventListener('mouseleave', startAutoPlay);
 
@@ -2892,11 +2897,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   renderCatalogCategoryPills();
-  // 8. Category Filter Pills
-  document.querySelectorAll('.filter-pill').forEach(pill => {
+  // 8. Category Filter Pills (solo pills que declaran data-category; evita interceptar chips de promos.html)
+  document.querySelectorAll('.filter-pill[data-category]').forEach(pill => {
+    if (pill.dataset.catBound) return;
+    pill.dataset.catBound = '1';
     pill.addEventListener('click', () => {
       const cat = pill.getAttribute('data-category');
-      setCategoryFilter(cat);
+      if (cat) setCategoryFilter(cat);
     });
   });
 
@@ -3769,31 +3776,42 @@ function filterPromosLive() {
 
     // 1. Category Filter
     if (state.activeCategory && state.activeCategory !== 'all') {
-      products = products.filter(p => p.category === state.activeCategory);
+      if (state.activeCategory === 'promos') {
+        const directPromos = products.filter(p => p.category === 'promos' || isPromoOrBonifiedBadge(p) || (p.originalPrice && p.originalPrice > p.price));
+        products = directPromos.length > 0 ? directPromos : products.filter(p => p.featured || p.category === 'equipos' || p.category === 'mates');
+      } else {
+        products = products.filter(p => p.category === state.activeCategory);
+      }
     }
 
     // 1.2 Subcategory Filter
     if (state.activeSubcategory && state.activeSubcategory !== 'all') {
-      products = products.filter(p => (p.subcategory || '').toLowerCase() === state.activeSubcategory.toLowerCase());
+      products = products.filter(p => cleanStr(p.subcategory) === cleanStr(state.activeSubcategory));
     }
 
     // 1.5 Promo subfilter
     if (state.promoSubfilter && state.promoSubfilter !== 'all') {
-      const sub = state.promoSubfilter.toLowerCase();
-      products = products.filter(p =>
-        (p.name && p.name.toLowerCase().includes(sub)) ||
-        (p.description && p.description.toLowerCase().includes(sub)) ||
-        (p.badge && p.badge.toLowerCase().includes(sub))
-      );
+      const sub = cleanStr(state.promoSubfilter);
+      if (sub === 'under-80k') {
+        products = products.filter(p => Number(p.price || 0) <= 80000);
+      } else {
+        products = products.filter(p =>
+          cleanStr(p.name).includes(sub) ||
+          cleanStr(p.description).includes(sub) ||
+          cleanStr(p.badge).includes(sub) ||
+          cleanStr(p.categoryName).includes(sub)
+        );
+      }
     }
 
-    // 2. Search Query Filter
+    // 2. Search Query Filter (insensible a tildes y mayúsculas)
     if (state.searchQuery && state.searchQuery.trim() !== '') {
-      const q = state.searchQuery.toLowerCase().trim();
+      const q = cleanStr(state.searchQuery);
       products = products.filter(p =>
-        p.name.toLowerCase().includes(q) ||
-        (p.description && p.description.toLowerCase().includes(q)) ||
-        (p.categoryName && p.categoryName.toLowerCase().includes(q))
+        cleanStr(p.name).includes(q) ||
+        cleanStr(p.description).includes(q) ||
+        cleanStr(p.categoryName).includes(q) ||
+        cleanStr(p.subcategory).includes(q)
       );
     }
 
@@ -3806,11 +3824,13 @@ function filterPromosLive() {
       products = products.filter(p => p.price > 45000);
     }
 
-    // 4. Sort
-    if (state.sortBy === 'price-asc') {
-      products.sort((a, b) => a.price - b.price);
-    } else if (state.sortBy === 'price-desc') {
-      products.sort((a, b) => b.price - a.price);
+    // 4. Sort (soporta price-asc/price-low, price-desc/price-high y rating)
+    if (state.sortBy === 'price-asc' || state.sortBy === 'price-low') {
+      products.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+    } else if (state.sortBy === 'price-desc' || state.sortBy === 'price-high') {
+      products.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+    } else if (state.sortBy === 'rating') {
+      products.sort((a, b) => (Number(b.rating) || 4.8) - (Number(a.rating) || 4.8));
     }
 
     const countEl = document.getElementById('catalog-results-count');

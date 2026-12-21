@@ -165,12 +165,13 @@ module.exports = async function handler(req, res) {
     applyPaymentToList(state.wholesaleOrders);
 
     if (updated) {
-      state.version = (Number(state.version) || 0) + 1;
+      const prevVersion = Number(state.version) || 1;
+      state.version = prevVersion + 1;
       state.updatedAt = Date.now();
-      const writeRes = await writeToCloudStore(state);
+      const writeRes = await writeToCloudStore(state, prevVersion);
       if (writeRes && writeRes.error) {
         console.error('Webhook MP: error persistiendo estado, solicitando reintento:', writeRes.error);
-        return res.status(500).json({ received: false, retry: true });
+        return res.status(writeRes.conflict ? 409 : 500).json({ received: false, retry: true });
       }
     }
 

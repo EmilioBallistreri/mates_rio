@@ -1606,12 +1606,12 @@
         }
       }
 
-      // Resaltar escala activa (50 a 100, 100 a 300, +300 u.)
+      // Resaltar escala activa (50 a 99, 100 a 300, +300 u.) coincidiendo con getWholesaleTierPrice
       const chip50 = document.getElementById(`tier-chip-50-${prodId}`);
       const chip100 = document.getElementById(`tier-chip-100-${prodId}`);
       const chip300 = document.getElementById(`tier-chip-300-${prodId}`);
-      if (chip50) chip50.classList.toggle('is-active', total >= 50 && total <= 100);
-      if (chip100) chip100.classList.toggle('is-active', total > 100 && total <= 300);
+      if (chip50) chip50.classList.toggle('is-active', total >= 50 && total < 100);
+      if (chip100) chip100.classList.toggle('is-active', total >= 100 && total <= 300);
       if (chip300) chip300.classList.toggle('is-active', total > 300);
     }
 
@@ -1674,6 +1674,25 @@
       if (b2bCart[idx].quantity <= 0) {
         b2bCart.splice(idx, 1);
       } else {
+        // Mantener sincronizado colorBreakdown si el ítem tiene desglose de colores
+        const bd = b2bCart[idx].colorBreakdown;
+        if (bd && typeof bd === 'object') {
+          const keys = Object.keys(bd);
+          if (keys.length > 0) {
+            if (delta > 0) {
+              bd[keys[0]] = (Number(bd[keys[0]]) || 0) + delta;
+            } else {
+              let rem = Math.abs(delta);
+              for (let k = keys.length - 1; k >= 0 && rem > 0; k--) {
+                const cur = Number(bd[keys[k]]) || 0;
+                const take = Math.min(cur, rem);
+                bd[keys[k]] = cur - take;
+                rem -= take;
+                if (bd[keys[k]] <= 0) delete bd[keys[k]];
+              }
+            }
+          }
+        }
         const prod = (typeof PRODUCTS_DATA !== 'undefined' ? PRODUCTS_DATA : []).find(p => p.id === prodId);
         if (prod) {
           b2bCart[idx].price = getWholesaleTierPrice(prod, b2bCart[idx].quantity);
@@ -1855,27 +1874,34 @@
 
     function handleWholesaleLogin(e) {
       e.preventDefault();
-      const query = document.getElementById('ws-login-id').value.trim().toLowerCase();
-      if (!query) return;
+      const rawInput = document.getElementById('ws-login-id').value.trim();
+      const query = rawInput.toLowerCase();
+      const queryDigits = rawInput.replace(/\D/g, '');
+      if (!query || query.length < 3) {
+        alert('Ingresá el nombre exacto de tu comercio o tu teléfono completo.');
+        return;
+      }
 
       let accounts = [];
       try {
         accounts = JSON.parse(localStorage.getItem(B2B_ACCOUNTS_KEY)) || [];
       } catch (err) { accounts = []; }
 
-      let found = accounts.find(a =>
-        (a.businessName && a.businessName.toLowerCase().includes(query)) ||
-        (a.phone && a.phone.toLowerCase().includes(query))
-      );
+      // Coincidencia exacta (evita iniciar sesión en la cuenta de otra empresa ingresando una letra o prefijo)
+      let found = accounts.find(a => {
+        const bName = (a.businessName || '').trim().toLowerCase();
+        const aPhone = String(a.phone || '').replace(/\D/g, '');
+        return bName === query || (queryDigits.length >= 7 && aPhone && aPhone === queryDigits);
+      });
 
       if (!found) {
         found = {
           id: 'WS-' + Date.now(),
-          businessName: document.getElementById('ws-login-id').value.trim(),
-          ownerName: document.getElementById('ws-login-id').value.trim(),
+          businessName: rawInput,
+          ownerName: rawInput,
           city: 'Argentina',
           location: 'Argentina',
-          phone: document.getElementById('ws-login-id').value.trim()
+          phone: queryDigits.length >= 7 ? rawInput : ''
         };
       }
 
