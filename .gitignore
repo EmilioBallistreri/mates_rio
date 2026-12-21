@@ -1,0 +1,22 @@
+# Dependencias Node.js
+node_modules/
+**/node_modules/
+
+# Variables de entorno y secretos (nunca commitear)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Archivos temporales, pruebas y scratch
+scratch/
+**/scratch/
+*.log
+npm-debug.log*
+
+# Despliegue y cachés locales
+.vercel/
+.DS_Store
+Thumbs.db

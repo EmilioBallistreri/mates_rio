@@ -352,6 +352,7 @@ const ADMIN_SECTION_LABELS = {
   inventory: 'Control de Inventario & Stock',
   purchases: 'Compras a Proveedores',
   orders: 'Ventas & Gestión de Pedidos',
+  'wholesale-orders': 'Pedidos Mayoristas B2B',
   stats: 'Estadísticas & Rendimiento',
   customizer: 'Personalizador & Grabados Láser',
   'home-design': 'Diseño & Inicio Web',
@@ -457,6 +458,7 @@ function switchAdminSection(sectionId, fromNotifBell = false, isGoingBack = fals
   if (sectionId === 'inventory') renderInventoryTable();
   if (sectionId === 'purchases') renderPurchasesSection();
   if (sectionId === 'orders') renderOrdersTable();
+  if (sectionId === 'wholesale-orders') renderWholesaleOrdersTable();
   if (sectionId === 'stats') renderStatsSection();
   if (sectionId === 'customizer') renderCustomizerAdminSection();
   if (sectionId === 'home-design') renderHomeDesignSection();
@@ -1894,6 +1896,7 @@ function refreshDashboardData() {
   renderDashboardRecentOrders();
   updateInventoryBadges();
   updateOrdersBadge();
+  if (typeof updateWholesaleBadge === 'function') updateWholesaleBadge();
 }
 
 function isOrderCountedAsRevenue(o) {
@@ -3583,11 +3586,17 @@ function getWholesaleOrders() {
 function saveWholesaleOrders(orders) {
   localStorage.setItem('mates_rio_wholesale_orders', JSON.stringify(orders));
   updateWholesaleBadge();
+  if (typeof window.syncStoreToCloud === 'function') {
+    window.syncStoreToCloud({ wholesaleOrders: orders });
+  }
 }
 
 function updateWholesaleBadge() {
   const orders = getWholesaleOrders();
-  const pendingCount = orders.filter(o => o.status.includes('Pendiente') || o.status.includes('Preparación')).length;
+  const pendingCount = orders.filter(o => {
+    const st = String(o.status || '');
+    return st.includes('Pendiente') || st.includes('Preparación');
+  }).length;
   const badge = document.getElementById('sidebar-wholesale-orders-badge');
   if (badge) {
     badge.textContent = pendingCount;
@@ -3662,65 +3671,72 @@ function renderWholesaleOrdersTable() {
   }
 
   tbody.innerHTML = list.map(order => {
+    const statusStr = String(order.status || 'Pendiente de Aprobación');
     let statusClass = 'status-prep';
-    if (order.status.includes('Despachado')) statusClass = 'status-shipped';
-    else if (order.status.includes('Entregado')) statusClass = 'status-delivered';
-    else if (order.status.includes('Cancelado')) statusClass = 'status-cancelled';
-    else if (order.status.includes('Pendiente')) statusClass = 'status-low';
+    if (statusStr.includes('Despachado')) statusClass = 'status-shipped';
+    else if (statusStr.includes('Entregado') || statusStr.includes('Pagado')) statusClass = 'status-delivered';
+    else if (statusStr.includes('Cancelado') || statusStr.includes('Rechazado')) statusClass = 'status-cancelled';
+    else if (statusStr.includes('Pendiente')) statusClass = 'status-low';
 
-    const grossMargin = (order.totalWholesale || 0) - (order.totalCost || 0);
-    const dateFormatted = new Date(order.date).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const grossMargin = (Number(order.totalWholesale || order.total || 0)) - (Number(order.totalCost) || 0);
+    const parsedDate = new Date(order.date);
+    const dateFormatted = isNaN(parsedDate.getTime()) ? escapeHtml(order.date || '-') : parsedDate.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const safeId = escapeHtml(order.id);
+    const safeIdJs = escapeJsAttr(order.id);
+    const cleanWaPhone = String(order.phone || '').replace(/\D/g, '');
+    const summaryText = order.itemsSummary || (Array.isArray(order.items) ? order.items.map(i => `${i.qty || i.quantity || 1}x ${i.name}`).join(', ') : '');
 
     return `
       <tr>
         <td>
-          <strong style="color: var(--admin-gold); font-family: monospace; font-size: 0.88rem;">#${order.id}</strong>
+          <strong style="color: var(--admin-gold); font-family: monospace; font-size: 0.88rem;">#${safeId}</strong>
         </td>
         <td style="font-size: 0.8rem; color: var(--admin-text-muted); white-space: nowrap;">
           ${dateFormatted}
         </td>
         <td>
           <div style="display: flex; flex-direction: column;">
-            <strong style="color: var(--admin-text-main); font-size: 0.86rem;">${order.businessName}</strong>
-            <span style="font-size: 0.72rem; color: var(--admin-text-muted); font-family: monospace;">CUIT: ${order.cuit}</span>
+            <strong style="color: var(--admin-text-main); font-size: 0.86rem;">${escapeHtml(order.businessName || 'Cliente Mayorista')}</strong>
+            <span style="font-size: 0.72rem; color: var(--admin-text-muted); font-family: monospace;">CUIT: ${escapeHtml(order.cuit || '-')}</span>
           </div>
         </td>
         <td>
           <div style="display: flex; flex-direction: column; font-size: 0.78rem;">
-            <span>${order.contactName} (${order.phone})</span>
-            <span style="color: var(--admin-text-muted); font-size: 0.72rem;">${order.location}</span>
+            <span>${escapeHtml(order.contactName || '-')} (${escapeHtml(order.phone || '-')})</span>
+            <span style="color: var(--admin-text-muted); font-size: 0.72rem;">${escapeHtml(order.location || '-')}</span>
           </div>
         </td>
         <td>
-          <span style="font-weight: 800; color: var(--admin-text-main);">${order.totalUnits} un.</span>
-          <div style="font-size: 0.7rem; color: var(--admin-text-muted); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${order.itemsSummary}">
-            ${order.itemsSummary}
+          <span style="font-weight: 800; color: var(--admin-text-main);">${Number(order.totalUnits) || 0} un.</span>
+          <div style="font-size: 0.7rem; color: var(--admin-text-muted); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(summaryText)}">
+            ${escapeHtml(summaryText)}
           </div>
         </td>
         <td>
-          <strong style="color: #27ae60; font-size: 0.95rem;">${formatARS(order.totalWholesale)}</strong>
+          <strong style="color: #27ae60; font-size: 0.95rem;">${formatARS(order.totalWholesale || order.total || 0)}</strong>
         </td>
         <td>
           <span style="font-size: 0.82rem; color: var(--admin-gold); font-weight: 700;">+${formatARS(grossMargin)}</span>
         </td>
         <td>
-          <select class="admin-select" onchange="updateWholesaleOrderStatus('${order.id}', this.value)" style="font-size: 0.72rem; height: 30px; padding: 2px 8px; border-radius: var(--radius-sm);">
-            <option value="Pendiente de Aprobación" ${order.status.includes('Pendiente') ? 'selected' : ''}>🟡 Pendiente</option>
-            <option value="En Preparación / Embalaje" ${order.status.includes('Preparación') ? 'selected' : ''}>🔵 En Preparación</option>
-            <option value="Despachado por Expreso" ${order.status.includes('Despachado') ? 'selected' : ''}>🟣 Despachado</option>
-            <option value="Entregado a Comercio" ${order.status.includes('Entregado') ? 'selected' : ''}>🟢 Entregado</option>
-            <option value="Cancelado" ${order.status.includes('Cancelado') ? 'selected' : ''}>🔴 Cancelado</option>
+          <select class="admin-select" onchange="updateWholesaleOrderStatus('${safeIdJs}', this.value)" style="font-size: 0.72rem; height: 30px; padding: 2px 8px; border-radius: var(--radius-sm);">
+            <option value="Pendiente de Aprobación" ${statusStr.includes('Pendiente') ? 'selected' : ''}>🟡 Pendiente</option>
+            <option value="Pagado (Confirmado por Mercado Pago)" ${statusStr.includes('Pagado') ? 'selected' : ''}>💳 Pagado (MP)</option>
+            <option value="En Preparación / Embalaje" ${statusStr.includes('Preparación') ? 'selected' : ''}>🔵 En Preparación</option>
+            <option value="Despachado por Expreso" ${statusStr.includes('Despachado') ? 'selected' : ''}>🟣 Despachado</option>
+            <option value="Entregado a Comercio" ${statusStr.includes('Entregado') ? 'selected' : ''}>🟢 Entregado</option>
+            <option value="Cancelado" ${statusStr.includes('Cancelado') || statusStr.includes('Rechazado') ? 'selected' : ''}>🔴 Cancelado</option>
           </select>
         </td>
         <td>
           <div class="action-btn-cell">
-            <button type="button" class="btn-table-action" onclick="openWholesaleOrderDetail('${order.id}')" title="Ver Detalle / Remito B2B">
+            <button type="button" class="btn-table-action" onclick="openWholesaleOrderDetail('${safeIdJs}')" title="Ver Detalle / Remito B2B">
               <i class="fas fa-file-invoice"></i>
             </button>
-            <a href="https://wa.me/${(order.phone || '').replace(/\D/g, '')}?text=Hola%20${encodeURIComponent(order.contactName)}%20de%20${encodeURIComponent(order.businessName)},%20te%20escribimos%20de%20Mates%20R%C3%ADo%20por%20tu%20pedido%20mayorista%20#${order.id}." target="_blank" class="btn-table-action" title="Contactar por WhatsApp">
+            <a href="https://wa.me/${cleanWaPhone}?text=Hola%20${encodeURIComponent(order.contactName || '')}%20de%20${encodeURIComponent(order.businessName || '')},%20te%20escribimos%20de%20Mates%20R%C3%ADo%20por%20tu%20pedido%20mayorista%20#${encodeURIComponent(order.id || '')}." target="_blank" rel="noopener noreferrer" class="btn-table-action" title="Contactar por WhatsApp">
               <i class="fab fa-whatsapp" style="color: #25d366;"></i>
             </a>
-            <button type="button" class="btn-table-action" onclick="deleteWholesaleOrder('${order.id}')" title="Eliminar Pedido Mayorista" style="color: #ef4444;">
+            <button type="button" class="btn-table-action" onclick="deleteWholesaleOrder('${safeIdJs}')" title="Eliminar Pedido Mayorista" style="color: #ef4444;">
               <i class="fas fa-trash-can"></i>
             </button>
           </div>
@@ -3764,19 +3780,19 @@ function openWholesaleOrderDetail(id) {
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; background: rgba(255,255,255,0.03); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--admin-border);">
       <div>
         <span style="font-size: 0.72rem; color: var(--admin-text-muted);">Razón Social:</span>
-        <div style="font-weight: 800; font-size: 0.95rem;">${order.businessName}</div>
-        <div style="font-size: 0.78rem; font-family: monospace; color: var(--admin-gold);">CUIT: ${order.cuit}</div>
-        <div style="font-size: 0.78rem; color: var(--admin-text-muted);">Rubro: ${order.businessType || 'Comercial'}</div>
+        <div style="font-weight: 800; font-size: 0.95rem;">${escapeHtml(order.businessName || 'Cliente Mayorista')}</div>
+        <div style="font-size: 0.78rem; font-family: monospace; color: var(--admin-gold);">CUIT: ${escapeHtml(order.cuit || '-')}</div>
+        <div style="font-size: 0.78rem; color: var(--admin-text-muted);">Rubro: ${escapeHtml(order.businessType || 'Comercial')}</div>
       </div>
       <div>
-        <span style="font-size: 0.72rem; color: var(--admin-text-muted);">Contacto & Despacho:</span>
-        <div style="font-weight: 700; font-size: 0.88rem;">${order.contactName}</div>
-        <div style="font-size: 0.78rem;">${order.phone} • ${order.email}</div>
-        <div style="font-size: 0.78rem; color: var(--admin-text-muted);">Localidad: ${order.location}</div>
+        <span style="font-size: 0.72rem; color: var(--admin-text-muted);">Contacto &amp; Despacho:</span>
+        <div style="font-weight: 700; font-size: 0.88rem;">${escapeHtml(order.contactName || '-')}</div>
+        <div style="font-size: 0.78rem;">${escapeHtml(order.phone || '-')} • ${escapeHtml(order.email || '-')}</div>
+        <div style="font-size: 0.78rem; color: var(--admin-text-muted);">Localidad: ${escapeHtml(order.location || '-')}</div>
       </div>
     </div>
 
-    <h4 style="font-size: 0.9rem; margin-bottom: 8px;"><i class="fas fa-boxes-stacked" style="color: var(--admin-gold);"></i> Detalle de Bultos & Mercadería:</h4>
+    <h4 style="font-size: 0.9rem; margin-bottom: 8px;"><i class="fas fa-boxes-stacked" style="color: var(--admin-gold);"></i> Detalle de Bultos &amp; Mercadería:</h4>
     <div class="table-responsive-card" style="margin-bottom: 16px;">
       <table class="admin-data-table">
         <thead>
@@ -3789,15 +3805,20 @@ function openWholesaleOrderDetail(id) {
           </tr>
         </thead>
         <tbody>
-          ${(order.items || []).map(it => `
+          ${(order.items || []).map(it => {
+            const q = Number(it.qty || it.quantity || 1);
+            const pr = Number(it.price) || 0;
+            const co = Number(it.cost) || 0;
+            return `
             <tr>
-              <td>${it.name}</td>
-              <td><strong>${it.qty} un.</strong></td>
-              <td>${formatARS(it.price)}</td>
-              <td style="color: var(--admin-text-muted);">${formatARS(it.cost)}</td>
-              <td><strong style="color: #27ae60;">${formatARS(it.price * it.qty)}</strong></td>
+              <td>${escapeHtml(it.name || 'Producto')}</td>
+              <td><strong>${q} un.</strong></td>
+              <td>${formatARS(pr)}</td>
+              <td style="color: var(--admin-text-muted);">${formatARS(co)}</td>
+              <td><strong style="color: #27ae60;">${formatARS(pr * q)}</strong></td>
             </tr>
-          `).join('')}
+          `;
+          }).join('')}
         </tbody>
       </table>
     </div>
@@ -3809,13 +3830,13 @@ function openWholesaleOrderDetail(id) {
       </div>
       <div style="text-align: right;">
         <span style="font-size: 0.75rem; color: var(--admin-text-muted);">Total Mayorista Final:</span>
-        <div style="font-size: 1.3rem; font-weight: 900; color: #27ae60;">${formatARS(order.totalWholesale)}</div>
+        <div style="font-size: 1.3rem; font-weight: 900; color: #27ae60;">${formatARS(order.totalWholesale || order.total || 0)}</div>
       </div>
     </div>
 
     ${order.notes ? `
       <div style="margin-top: 14px; font-size: 0.8rem; background: rgba(255,255,255,0.02); padding: 10px; border-radius: 6px; border-left: 3px solid var(--admin-gold);">
-        <strong>Nota de Despacho:</strong> ${order.notes}
+        <strong>Nota de Despacho:</strong> ${escapeHtml(order.notes)}
       </div>
     ` : ''}
 
