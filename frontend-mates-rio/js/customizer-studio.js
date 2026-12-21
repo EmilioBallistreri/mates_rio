@@ -373,8 +373,7 @@ function switchRibbonTab(tabKey) {
   }
 
   // Cerrar dropdown de fuentes si estuviera abierto
-  const fontDropdown = document.getElementById('ribbon-font-dropdown');
-  if (fontDropdown) fontDropdown.classList.remove('open');
+  if (typeof closeRibbonFontDropdown === 'function') closeRibbonFontDropdown();
 }
 
 function openTemplatesRibbonTab() {
@@ -388,7 +387,33 @@ function switchStudioTab(tabKey) {
   switchRibbonTab(tabKey);
 }
 
-// Alternar dropdown de fuentes (ITEM 3: POPUP PROFESIONAL ELEGANTE Y POSICIONADO)
+function positionRibbonFontDropdown() {
+  const fontDropdown = document.getElementById('ribbon-font-dropdown');
+  const btn = document.getElementById('ribbon-font-select-btn');
+  if (!fontDropdown || !btn || !fontDropdown.classList.contains('open')) return;
+
+  const rect = btn.getBoundingClientRect();
+  const dropW = Math.min(290, Math.max(220, window.innerWidth - 20));
+  const left = Math.max(10, Math.min(rect.left, window.innerWidth - dropW - 10));
+  const bottomReserve = window.innerWidth <= 768 ? 80 : 16;
+  const spaceBelow = window.innerHeight - rect.bottom - bottomReserve;
+  const maxH = Math.max(180, Math.min(360, spaceBelow));
+
+  fontDropdown.style.width = `${dropW}px`;
+  fontDropdown.style.left = `${left}px`;
+  fontDropdown.style.top = `${rect.bottom + 8}px`;
+  fontDropdown.style.maxHeight = `${maxH}px`;
+}
+
+function closeRibbonFontDropdown() {
+  const fontDropdown = document.getElementById('ribbon-font-dropdown');
+  if (fontDropdown) {
+    fontDropdown.classList.remove('open');
+    fontDropdown.style.display = 'none';
+  }
+}
+
+// Alternar dropdown de fuentes (PORTAL EN BODY + POSICIÓN FIJA RESPONSIVA)
 function toggleRibbonFontDropdown() {
   const fontDropdown = document.getElementById('ribbon-font-dropdown');
   const btn = document.getElementById('ribbon-font-select-btn');
@@ -396,17 +421,28 @@ function toggleRibbonFontDropdown() {
 
   const isOpen = fontDropdown.classList.contains('open');
   if (isOpen) {
-    fontDropdown.classList.remove('open');
-    fontDropdown.style.display = 'none';
+    closeRibbonFontDropdown();
   } else {
+    if (typeof closeRibbonCategoryDropdown === 'function') closeRibbonCategoryDropdown();
+    if (fontDropdown.parentNode !== document.body) {
+      document.body.appendChild(fontDropdown);
+    }
     renderRibbonFontDropdown();
-    const rect = btn.getBoundingClientRect();
-    fontDropdown.style.top = `${rect.bottom + 8}px`;
-    fontDropdown.style.left = `${Math.max(10, Math.min(window.innerWidth - 305, rect.left))}px`;
     fontDropdown.style.display = 'block';
     fontDropdown.classList.add('open');
+    positionRibbonFontDropdown();
+
+    if (!window._ribbonFontDropdownListenersBound) {
+      window._ribbonFontDropdownListenersBound = true;
+      window.addEventListener('resize', positionRibbonFontDropdown, { passive: true });
+      window.addEventListener('scroll', closeRibbonFontDropdown, { passive: true });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeRibbonFontDropdown();
+      });
+    }
   }
 }
+window.closeRibbonFontDropdown = closeRibbonFontDropdown;
 
 function renderRibbonFontDropdown() {
   const container = document.getElementById('ribbon-font-dropdown');
@@ -3362,6 +3398,7 @@ function selectProductInFlow(prodKey) {
 
 function switchEditorSection(section, opts = {}) {
   if (typeof closeRibbonCategoryDropdown === 'function') closeRibbonCategoryDropdown();
+  if (typeof closeRibbonFontDropdown === 'function') closeRibbonFontDropdown();
   const target = section === 'templates' ? 'templates' : 'custom';
   studio.editorSection = target;
   if (target === 'templates' && !opts.keepGallery) {
@@ -6032,7 +6069,7 @@ function initCanvasInteraction() {
     }
     const fontDropdown = document.getElementById('ribbon-font-dropdown');
     if (fontDropdown && fontDropdown.classList.contains('open') && !e.target.closest('#ribbon-font-dropdown') && !e.target.closest('#ribbon-font-select-btn')) {
-      fontDropdown.classList.remove('open');
+      closeRibbonFontDropdown();
     }
 
     if (!studio.activeItemId || studio.dragMode) return;

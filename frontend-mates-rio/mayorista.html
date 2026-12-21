@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css?v=20261221-ui2" />
+  <link rel="stylesheet" href="css/styles.css?v=20261221-mob" />
 
   <style>
     /* ==========================================================================
@@ -265,7 +265,7 @@
       aspect-ratio: 1 / 1;
       margin: 12px 12px 0;
       border-radius: 12px;
-      background: #f6f6f5;
+      background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -277,6 +277,7 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
+      mix-blend-mode: multiply;
       transition: opacity 0.18s ease, transform 0.22s ease;
     }
 
@@ -825,6 +826,14 @@
         height: 36px !important;
         font-size: 0.76rem !important;
         border-radius: 9px !important;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .wholesale-tab-btn {
+        font-size: 0.71rem !important;
+        padding: 9px 4px !important;
+        gap: 4px !important;
       }
     }
 
@@ -1423,7 +1432,7 @@
   </footer>
 
   <!-- Scripts -->
-  <script src="js/products.js?v=20261221-ui2"></script>
+  <script src="js/products.js?v=20261221-mob"></script>
   <script>
     // ==========================================================================
     // LÓGICA DE TIENDA MAYORISTA Y CARRITO MAYORISTA INDEPENDIENTE (B2B)
@@ -3128,8 +3137,8 @@
 
   <!-- Mercado Pago SDK & Checkout -->
   <script src="https://sdk.mercadopago.com/js/v2"></script>
-  <script src="js/mercadopago-checkout.js?v=20261221-ui2"></script>
-  <script src="js/app.js?v=20261221-ui2"></script>
+  <script src="js/mercadopago-checkout.js?v=20261221-mob"></script>
+  <script src="js/app.js?v=20261221-mob"></script>
 </body>
 
 </html>
