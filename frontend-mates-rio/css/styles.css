@@ -6153,7 +6153,7 @@ body.theme-dark .purchase-type-card {
 
 /* 4. ÁREA CENTRAL: STAGE DEL CANVAS DE LA VIROLA */
 .studio-canvas-stage {
-  position: sticky;
+  position: relative;
   top: 92px;
   background: radial-gradient(circle at center, #161618 0%, #141416 65%, #09090b 100%);
   border: 1.5px solid rgba(255, 255, 255, 0.45);
@@ -6165,7 +6165,6 @@ body.theme-dark .purchase-type-card {
   justify-content: center;
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45);
   min-height: 590px;
-  position: relative;
   overflow: hidden;
 }
 
@@ -13065,7 +13064,6 @@ html.theme-light .ribbon-icon-quick-btn:hover {
 /* 6. Grabado Láser Vectorial en la Virola Metálica y Caja (Escudos nítidos sin volverse silueta negra) */
 .virola-sticker-group image {
   /* Nitidez de grabado láser CNC */
-  image-rendering: -webkit-optimize-contrast !important;
   image-rendering: crisp-edges !important;
 }
 
@@ -15229,18 +15227,23 @@ body.theme-inverted #mobile-menu-btn i {
   .mobile-nav-overlay {
     top: 62px !important;
     height: calc(100vh - 62px) !important;
-    height: calc(100dvh - 62px) !important;
     z-index: 1140 !important;
   }
 
   .mobile-nav-drawer {
     top: 62px !important;
     height: calc(100vh - 62px) !important;
-    height: calc(100dvh - 62px) !important;
     z-index: 1150 !important;
     overscroll-behavior: contain !important;
     -webkit-overflow-scrolling: touch !important;
     touch-action: pan-y !important;
+  }
+
+  @supports (height: 100dvh) {
+    .mobile-nav-overlay,
+    .mobile-nav-drawer {
+      height: calc(100dvh - 62px) !important;
+    }
   }
 }
 
@@ -20373,6 +20376,7 @@ body.page-customizer:not(.studio-in-editor) .mobile-sticky-action-bar {
     line-height: 1.24 !important;
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
@@ -20382,6 +20386,7 @@ body.page-customizer:not(.studio-in-editor) .mobile-sticky-action-bar {
     line-height: 1.32 !important;
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
     margin-bottom: 6px !important;
@@ -20765,6 +20770,7 @@ body.theme-dark .ribbon-cat-dropdown-item.active .ribbon-cat-item-check {
   line-height: 1.45;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   flex: 1;
