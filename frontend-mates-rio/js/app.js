@@ -711,11 +711,12 @@ function renderProducts() {
     const installmentPrice = Math.round(prod.price / 3);
     const transferPrice = Math.round(prod.price * (1 - CONFIG.transferDiscountRate));
     const subcatDisplay = prod.subcategory ? ` • <span style="color: var(--accent-gold);">${prod.subcategory}</span>` : '';
+    const prodImgSrc = /^assets\/images\/products\/[^?]+$/i.test(prod.image || '') ? `${prod.image}?v=20261222` : prod.image;
 
     return `
       <div class="product-card" data-id="${prod.id}">
         <div class="product-image-wrap" onclick="openQuickView('${prod.id}')">
-          <img src="${prod.image}" alt="${prod.name}" class="product-img" loading="lazy" />
+          <img src="${prodImgSrc}" alt="${prod.name}" class="product-img" loading="lazy" />
           <div class="product-badges">
             ${prod.badge ? `<span class="badge-tag ${prod.badgeType || 'promo'}">${prod.badge}</span>` : ''}
           </div>
@@ -777,11 +778,12 @@ function renderFeaturedProducts() {
     const transferPrice = prod.transferPrice || Math.round(prod.price * (1 - (CONFIG.transferDiscountRate || 0.10)));
     const transferPct = prod.price > 0 ? Math.round((1 - transferPrice / prod.price) * 100) : 10;
     const subcatDisplay = prod.subcategory ? ` • <span style="color: var(--accent-gold);">${prod.subcategory}</span>` : '';
+    const featImgSrc = /^assets\/images\/products\/[^?]+$/i.test(prod.image || '') ? `${prod.image}?v=20261222` : prod.image;
 
     return `
       <div class="product-card featured-product-card" data-id="${prod.id}">
         <div class="product-image-wrap" onclick="openQuickView('${prod.id}')">
-          <img src="${prod.image}" alt="${prod.name}" class="product-img" loading="lazy" />
+          <img src="${featImgSrc}" alt="${prod.name}" class="product-img" loading="lazy" />
           <div class="product-badges">
             <span class="badge-tag featured" style="background: #10b981; color: #ffffff; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
               <i class="fas fa-star" style="font-size: 0.7rem;"></i> DESTACADO
