@@ -640,45 +640,118 @@ function updateInventoryBadges() {
   }
 }
 
+function resetInventoryFilters() {
+  const s = document.getElementById('inventory-search-input');
+  const c = document.getElementById('inventory-cat-filter');
+  const st = document.getElementById('inventory-stock-filter');
+  const ph = document.getElementById('inventory-photo-filter');
+  if (s) s.value = '';
+  if (c) c.value = 'all';
+  if (st) st.value = 'all';
+  if (ph) ph.value = 'all';
+  renderInventoryTable();
+}
+
 function renderInventoryTable() {
   const inv = getInventory();
   const tbody = document.getElementById('inventory-table-tbody');
   if (!tbody) return;
 
+  const allItems = Object.values(inv);
+
+  // Actualizar KPIs de Control de Stock sobre todo el catálogo
+  let totalUnits = 0;
+  let totalValue = 0;
+  let outCount = 0;
+  let lowCount = 0;
+  let withPhotoCount = 0;
+
+  allItems.forEach(p => {
+    const qty = Number(p.stock) || 0;
+    const minQty = typeof p.minStock === 'number' ? p.minStock : 5;
+    totalUnits += qty;
+    totalValue += qty * (Number(p.price) || 0);
+    if (qty === 0) outCount++;
+    else if (qty <= minQty) lowCount++;
+    if (p.image && String(p.image).trim()) withPhotoCount++;
+  });
+
+  const withoutPhotoCount = Math.max(0, allItems.length - withPhotoCount);
+  const kpiTotal = document.getElementById('kpi-inv-total');
+  const kpiPhotosMeta = document.getElementById('kpi-inv-photos-meta');
+  const kpiUnits = document.getElementById('kpi-inv-units');
+  const kpiAlerts = document.getElementById('kpi-inv-alerts');
+  const kpiAlertsMeta = document.getElementById('kpi-inv-alerts-meta');
+  const kpiValue = document.getElementById('kpi-inv-value');
+
+  if (kpiTotal) kpiTotal.textContent = allItems.length;
+  if (kpiPhotosMeta) kpiPhotosMeta.textContent = `${withPhotoCount} con foto · ${withoutPhotoCount} sin foto`;
+  if (kpiUnits) kpiUnits.textContent = `${totalUnits.toLocaleString('es-AR')} un.`;
+  if (kpiAlerts) kpiAlerts.textContent = outCount + lowCount;
+  if (kpiAlertsMeta) kpiAlertsMeta.textContent = `${outCount} agotados · ${lowCount} bajos`;
+  if (kpiValue) kpiValue.textContent = formatARS(totalValue);
+
   const searchQuery = cleanStr(document.getElementById('inventory-search-input')?.value);
   const catFilter = document.getElementById('inventory-cat-filter')?.value || 'all';
   const stockFilter = document.getElementById('inventory-stock-filter')?.value || 'all';
+  const photoFilter = document.getElementById('inventory-photo-filter')?.value || 'all';
 
-  let list = Object.values(inv);
+  let list = [...allItems];
 
   // Filter by category
   if (catFilter !== 'all') {
-    list = list.filter(p => p.category.toLowerCase() === catFilter.toLowerCase());
+    list = list.filter(p => String(p.category || '').toLowerCase() === catFilter.toLowerCase());
   }
 
-  // Filter by search
+  // Filter by search (nombre, ID, SKU, subcategoría o colores)
   if (searchQuery) {
-    list = list.filter(p => cleanStr(p.name).includes(searchQuery) || cleanStr(p.id).includes(searchQuery));
+    list = list.filter(p => {
+      const colorsStr = Array.isArray(p.colors) ? p.colors.join(' ') : '';
+      return (
+        cleanStr(p.name).includes(searchQuery) ||
+        cleanStr(p.id).includes(searchQuery) ||
+        cleanStr(p.sku).includes(searchQuery) ||
+        cleanStr(p.subcategory).includes(searchQuery) ||
+        cleanStr(colorsStr).includes(searchQuery)
+      );
+    });
   }
 
   // Filter by stock status
   if (stockFilter === 'low') {
-    list = list.filter(p => p.stock > 0 && p.stock <= p.minStock);
+    list = list.filter(p => p.stock > 0 && p.stock <= (typeof p.minStock === 'number' ? p.minStock : 5));
   } else if (stockFilter === 'out') {
     list = list.filter(p => p.stock === 0);
   } else if (stockFilter === 'healthy') {
-    list = list.filter(p => p.stock > p.minStock);
+    list = list.filter(p => p.stock > (typeof p.minStock === 'number' ? p.minStock : 5));
+  }
+
+  // Filter by image presence
+  if (photoFilter === 'with') {
+    list = list.filter(p => Boolean(p.image && String(p.image).trim()));
+  } else if (photoFilter === 'without') {
+    list = list.filter(p => !p.image || !String(p.image).trim());
   }
 
   const countLabel = document.getElementById('inventory-count-label');
-  if (countLabel) countLabel.textContent = `Mostrando ${list.length} de ${Object.keys(inv).length} productos`;
+  if (countLabel) {
+    countLabel.textContent = list.length === allItems.length
+      ? `${allItems.length} ${allItems.length === 1 ? 'producto' : 'productos'}`
+      : `${list.length} de ${allItems.length} productos`;
+  }
 
   if (list.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" style="text-align: center; padding: 36px 14px; color: var(--admin-text-muted);">
-          <i class="fas fa-boxes-packing" style="font-size: 2rem; margin-bottom: 8px; opacity: 0.4;"></i>
-          <p>No se encontraron productos con los filtros seleccionados.</p>
+        <td colspan="6">
+          <div class="pro-empty-state">
+            <div class="pro-empty-icon"><i class="fas fa-search"></i></div>
+            <p class="pro-empty-title">No se encontraron productos</p>
+            <p class="pro-empty-desc">Probá con otro término de búsqueda o restablecé los filtros activos.</p>
+            <button type="button" class="pro-btn-secondary" onclick="resetInventoryFilters()" style="margin-top: 6px;">
+              <i class="fas fa-rotate-left"></i> Restablecer filtros
+            </button>
+          </div>
         </td>
       </tr>
     `;
@@ -686,70 +759,94 @@ function renderInventoryTable() {
   }
 
   tbody.innerHTML = list.map(item => {
-    let stockBadgeClass = 'stock-good';
-    let stockBadgeText = 'En Stock';
-    let stockIcon = 'fa-check';
+    const minQty = typeof item.minStock === 'number' ? item.minStock : 5;
+    let stockPillClass = 'is-good';
+    let stockPillText = 'En stock';
 
     if (item.stock === 0) {
-      stockBadgeClass = 'stock-out';
-      stockBadgeText = 'Agotado';
-      stockIcon = 'fa-circle-xmark';
-    } else if (item.stock <= item.minStock) {
-      stockBadgeClass = 'stock-low';
-      stockBadgeText = `Bajo (${item.stock})`;
-      stockIcon = 'fa-triangle-exclamation';
+      stockPillClass = 'is-out';
+      stockPillText = 'Agotado';
+    } else if (item.stock <= minQty) {
+      stockPillClass = 'is-low';
+      stockPillText = `Bajo (${item.stock})`;
     }
 
     const hasImg = Boolean(item.image && String(item.image).trim());
+    const photoCount = Array.isArray(item.images) ? item.images.filter(Boolean).length : (hasImg ? 1 : 0);
     const thumbHtml = hasImg
-      ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="table-product-thumb" />`
-      : `<div class="table-product-thumb" style="display:flex;align-items:center;justify-content:center;background:#f4f4f5;color:#71717a;font-size:0.62rem;font-weight:700;text-align:center;line-height:1.1;padding:4px;border:1px dashed #d4d4d8;">Sin<br>imagen</div>`;
+      ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="pro-prod-thumb" loading="lazy" />`
+      : `<div class="pro-prod-thumb-empty" title="Sin imagen cargada"><i class="far fa-image"></i><span>Sin foto</span></div>`;
+
+    const safeIdJs = escapeJsAttr(item.id);
+    const skuLabel = item.sku || item.id;
+    const colorsArr = Array.isArray(item.colors) ? item.colors.filter(Boolean) : [];
+    const metaParts = [`<span class="pro-sku-tag">${escapeHtml(skuLabel)}</span>`];
+    if (colorsArr.length > 0) {
+      metaParts.push(`<span title="${escapeHtml(colorsArr.join(', '))}">${colorsArr.length} ${colorsArr.length === 1 ? 'color' : 'colores'}</span>`);
+    }
+    if (photoCount > 1) {
+      metaParts.push(`<span>${photoCount} fotos</span>`);
+    }
+
+    const priceSubParts = [];
+    if (typeof item.transferPrice === 'number' && item.transferPrice > 0) {
+      priceSubParts.push(`Transf. ${formatARS(item.transferPrice)}`);
+    }
+    if (typeof item.wholesalePrice === 'number' && item.wholesalePrice > 0) {
+      priceSubParts.push(`May. ${formatARS(item.wholesalePrice)}`);
+    }
+
+    const catDisplay = item.categoryName || String(item.category || 'General').toUpperCase();
 
     return `
       <tr>
         <td>
-          <div class="product-row-item">
+          <div class="pro-prod-cell">
             ${thumbHtml}
-            <div class="table-product-info">
-              <span class="table-product-name">${escapeHtml(item.name)} ${item.isCustom ? '<span style="font-size: 0.65rem; background: #111111; color: #ffffff; padding: 2px 6px; border-radius: 4px; font-weight: 700; margin-left: 4px;">NUEVO</span>' : ''}</span>
-              <span class="table-product-sku">ID: <code>${escapeHtml(item.id)}</code></span>
+            <div class="pro-prod-info">
+              <div class="pro-prod-name-row">
+                <span class="pro-prod-name">${escapeHtml(item.name)}</span>
+                ${item.isCustom ? '<span class="pro-prod-new-badge">Nuevo</span>' : ''}
+              </div>
+              <div class="pro-prod-meta-row">
+                ${metaParts.join('<span class="pro-meta-dot">•</span>')}
+              </div>
             </div>
           </div>
         </td>
         <td>
-          <span class="sidebar-badge badge-info" style="font-size: 0.65rem;">${item.categoryName || item.category.toUpperCase()}</span>
+          <span class="pro-cat-pill">${escapeHtml(catDisplay)}</span>
+          ${item.subcategory ? `<span class="pro-cell-secondary">${escapeHtml(item.subcategory)}</span>` : ''}
         </td>
-        <td>
-          <strong style="color: var(--admin-text-main);">${formatARS(item.price)}</strong>
+        <td class="is-num">
+          <div class="pro-price-stack">
+            <span class="pro-price-main">${item.originalPrice && item.originalPrice > item.price ? `<span class="pro-price-orig">${formatARS(item.originalPrice)}</span>` : ''}${formatARS(item.price)}</span>
+            ${priceSubParts.length > 0 ? `<span class="pro-price-sub">${priceSubParts.join(' · ')}</span>` : ''}
+          </div>
         </td>
-        <td>
-          <span style="font-size: 0.95rem; font-weight: 800;">${item.stock}</span> un.
-        </td>
-        <td>
-          <span class="badge-stock ${stockBadgeClass}">
-            <i class="fas ${stockIcon}"></i> ${stockBadgeText}
-          </span>
-        </td>
-        <td>
-          <div class="stock-counter-pill">
-            <button type="button" class="stock-btn-step" onclick="quickAdjustStock('${item.id}', -1)" title="Restar 1 unidad">−</button>
-            <span class="stock-val-display">${item.stock}</span>
-            <button type="button" class="stock-btn-step" onclick="quickAdjustStock('${item.id}', 1)" title="Sumar 1 unidad">+</button>
+        <td class="is-center">
+          <div class="pro-stepper">
+            <button type="button" class="pro-stepper-btn" onclick="quickAdjustStock('${safeIdJs}', -1)" title="Restar 1 unidad" aria-label="Restar 1">−</button>
+            <span class="pro-stepper-val">${item.stock}</span>
+            <button type="button" class="pro-stepper-btn" onclick="quickAdjustStock('${safeIdJs}', 1)" title="Sumar 1 unidad" aria-label="Sumar 1">+</button>
           </div>
         </td>
         <td>
-          <div class="action-btn-cell">
-            <button type="button" class="btn-table-action" onclick="toggleProductFeatured('${item.id}')" title="${item.featured ? 'Quitar de Destacados' : 'Marcar como Destacado en Inicio'}" style="${item.featured ? 'color: #f59e0b; background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4);' : 'color: var(--admin-text-muted);'}">
+          <span class="pro-stock-pill ${stockPillClass}">${stockPillText}</span>
+        </td>
+        <td class="is-center">
+          <div class="pro-actions-group">
+            <button type="button" class="pro-icon-btn ${item.featured ? 'is-featured' : ''}" onclick="toggleProductFeatured('${safeIdJs}')" title="${item.featured ? 'Quitar de Destacados' : 'Marcar como Destacado en Inicio'}">
               <i class="${item.featured ? 'fas' : 'far'} fa-star"></i>
             </button>
-            <button type="button" class="btn-table-action btn-action-edit" onclick="openEditProductModal('${item.id}')" title="Editar Producto">
+            <button type="button" class="pro-icon-btn" onclick="openEditProductModal('${safeIdJs}')" title="Editar producto">
               <i class="fas fa-pen"></i>
             </button>
-            <button type="button" class="btn-table-action" onclick="quickAdjustStock('${item.id}', 10)" title="Reabastecer +10">
+            <button type="button" class="pro-icon-btn" onclick="quickAdjustStock('${safeIdJs}', 10)" title="Reabastecer +10 unidades">
               <i class="fas fa-truck-ramp-box"></i>
             </button>
-            <button type="button" class="btn-table-action btn-action-delete" onclick="deleteProduct('${item.id}')" title="Eliminar Producto del Catálogo">
-              <i class="fas fa-trash-alt"></i>
+            <button type="button" class="pro-icon-btn is-danger" onclick="deleteProduct('${safeIdJs}')" title="Eliminar producto del catálogo">
+              <i class="fas fa-trash-can"></i>
             </button>
           </div>
         </td>

@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- Custom Admin Styles -->
-  <link rel="stylesheet" href="css/admin.css?v=20261223-pro" />
+  <link rel="stylesheet" href="css/admin.css?v=20261223-stock" />
 
   <!-- Immediate Theme Initializer (Modo Claro Exclusivo) -->
   <script>
@@ -403,35 +403,77 @@
         <!-- ==================================================================
              SECTION 2: CONTROL DE INVENTARIO Y STOCK
              ================================================================== -->
-        <section class="admin-section" id="sec-inventory">
-          <div class="section-head-bar">
-            <div>
-              <h2 class="section-page-title">Control de Inventario & Stock</h2>
-              <p class="section-page-desc">Monitoreá la disponibilidad de mates, termos, combos y accesorios en tiempo real.</p>
+        <section class="admin-section pro-section" id="sec-inventory">
+          <div class="pro-section-header">
+            <div class="pro-header-text">
+              <div class="pro-title-row">
+                <h2 class="pro-title">Control de Stock</h2>
+                <span class="pro-tag-badge">Catálogo</span>
+              </div>
+              <p class="pro-subtitle">Gestión de inventario, precios minoristas, mayoristas y disponibilidad en tiempo real.</p>
             </div>
-            <div class="section-actions">
-              <button class="btn-admin btn-admin-gold" onclick="openCreateProductModal()">
-                <i class="fas fa-plus-circle"></i> Nuevo Producto
+            <div class="pro-header-actions">
+              <button type="button" class="pro-btn-secondary" onclick="exportInventoryCSV()" title="Descargar CSV del inventario">
+                <i class="fas fa-file-csv"></i> Exportar CSV
               </button>
-              <button class="btn-admin btn-admin-outline" onclick="restockAllProducts(10)">
-                <i class="fas fa-boxes-packing"></i> Reabastecer Todo (+10)
+              <button type="button" class="pro-btn-secondary" onclick="restockAllProducts(10)" title="Sumar +10 unidades a productos con bajo stock o agotados">
+                <i class="fas fa-boxes-packing"></i> Reabastecer +10
               </button>
-              <button class="btn-admin btn-admin-primary" onclick="exportInventoryCSV()">
-                <i class="fas fa-file-csv"></i> Descargar Inventario
+              <button type="button" class="pro-btn-primary" onclick="openCreateProductModal()">
+                <i class="fas fa-plus"></i> Nuevo Producto
               </button>
             </div>
           </div>
 
+          <!-- KPIs de Inventario -->
+          <div class="pro-kpi-grid pro-kpi-grid-4">
+            <div class="pro-kpi-card">
+              <div class="pro-kpi-head">
+                <span class="pro-kpi-label">Productos Activos</span>
+                <span class="pro-kpi-icon"><i class="fas fa-box-open"></i></span>
+              </div>
+              <div class="pro-kpi-value" id="kpi-inv-total">0</div>
+              <div class="pro-kpi-meta" id="kpi-inv-photos-meta">0 con foto · 0 sin foto</div>
+            </div>
+
+            <div class="pro-kpi-card">
+              <div class="pro-kpi-head">
+                <span class="pro-kpi-label">Unidades en Stock</span>
+                <span class="pro-kpi-icon"><i class="fas fa-cubes"></i></span>
+              </div>
+              <div class="pro-kpi-value" id="kpi-inv-units">0</div>
+              <div class="pro-kpi-meta">Stock total disponible</div>
+            </div>
+
+            <div class="pro-kpi-card">
+              <div class="pro-kpi-head">
+                <span class="pro-kpi-label">Alertas de Stock</span>
+                <span class="pro-kpi-icon"><i class="fas fa-triangle-exclamation"></i></span>
+              </div>
+              <div class="pro-kpi-value" id="kpi-inv-alerts">0</div>
+              <div class="pro-kpi-meta" id="kpi-inv-alerts-meta">0 agotados · 0 bajos</div>
+            </div>
+
+            <div class="pro-kpi-card">
+              <div class="pro-kpi-head">
+                <span class="pro-kpi-label">Valor Inventario</span>
+                <span class="pro-kpi-icon"><i class="fas fa-coins"></i></span>
+              </div>
+              <div class="pro-kpi-value" id="kpi-inv-value">$ 0</div>
+              <div class="pro-kpi-meta">Valuación a precio lista</div>
+            </div>
+          </div>
+
           <!-- Inventory Filter Bar -->
-          <div class="table-filter-bar">
-            <div class="filter-group-left">
-              <div class="admin-input-wrap">
-                <i class="fas fa-search admin-input-icon"></i>
-                <input type="text" class="admin-search-input" id="inventory-search-input" placeholder="Buscar por nombre o ID..." oninput="filterInventoryTable()" />
+          <div class="pro-toolbar">
+            <div class="pro-toolbar-controls">
+              <div class="pro-search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="inventory-search-input" placeholder="Buscar por nombre, SKU, ID o color..." oninput="filterInventoryTable()" />
               </div>
 
-              <select class="admin-select" id="inventory-cat-filter" onchange="filterInventoryTable()">
-                <option value="all">Todas las Categorías</option>
+              <select class="pro-select" id="inventory-cat-filter" onchange="filterInventoryTable()">
+                <option value="all">Todas las categorías</option>
                 <option value="promos">Promos</option>
                 <option value="mates">Mates</option>
                 <option value="termos">Termos</option>
@@ -440,31 +482,38 @@
                 <option value="equipos">Materas</option>
               </select>
 
-              <select class="admin-select" id="inventory-stock-filter" onchange="filterInventoryTable()">
-                <option value="all">Todos los Estados</option>
-                <option value="low">🟡 Bajo Stock (<= 5)</option>
-                <option value="out">🔴 Agotados (0)</option>
-                <option value="healthy">🟢 Stock Saludable</option>
+              <select class="pro-select" id="inventory-stock-filter" onchange="filterInventoryTable()">
+                <option value="all">Todos los estados</option>
+                <option value="healthy">En stock</option>
+                <option value="low">Bajo stock (≤ 5)</option>
+                <option value="out">Agotados (0)</option>
               </select>
+
+              <select class="pro-select" id="inventory-photo-filter" onchange="filterInventoryTable()">
+                <option value="all">Todas las fotos</option>
+                <option value="with">Con imagen</option>
+                <option value="without">Sin imagen</option>
+              </select>
+
+              <button type="button" class="pro-btn-icon-reset" onclick="resetInventoryFilters()" title="Limpiar filtros" aria-label="Limpiar filtros">
+                <i class="fas fa-rotate-left"></i>
+              </button>
             </div>
 
-            <div style="font-size: 0.8rem; font-weight: 700; color: var(--admin-text-muted);" id="inventory-count-label">
-              Mostrando productos
-            </div>
+            <span class="pro-count-pill" id="inventory-count-label">0 productos</span>
           </div>
 
           <!-- Inventory Table -->
-          <div class="table-responsive-card">
-            <table class="admin-data-table">
+          <div class="pro-table-card">
+            <table class="pro-data-table pro-inv-table">
               <thead>
                 <tr>
                   <th>Producto</th>
                   <th>Categoría</th>
-                  <th>Precio Venta</th>
-                  <th>Stock Actual</th>
+                  <th class="is-num">Precios</th>
+                  <th class="is-center">Stock</th>
                   <th>Estado</th>
-                  <th>Ajuste Rápido</th>
-                  <th>Acciones</th>
+                  <th class="is-center">Acciones</th>
                 </tr>
               </thead>
               <tbody id="inventory-table-tbody">
@@ -2183,8 +2232,8 @@
   <div class="admin-toast-box" id="admin-toast-box"></div>
 
   <!-- Shared product catalog data -->
-  <script src="js/products.js?v=20261223-pro"></script>
+  <script src="js/products.js?v=20261223-stock"></script>
   <!-- Admin Engine -->
-  <script src="js/admin.js?v=20261223-pro"></script>
+  <script src="js/admin.js?v=20261223-stock"></script>
 </body>
 </html>
