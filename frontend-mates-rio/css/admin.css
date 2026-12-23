@@ -5768,6 +5768,49 @@ html.admin-dark-mode .occasion-emoji-cat-btn.active {
   border-color: #fcd34d;
 }
 
+/* Color Swatches inside Control de Stock rows */
+.pro-inv-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.pro-inv-swatch-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid #cbd5e1;
+  padding: 0;
+  cursor: pointer;
+  display: inline-block;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.pro-inv-swatch-dot:hover {
+  transform: scale(1.18);
+}
+
+.pro-inv-swatch-dot.is-active {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px #09090b;
+  transform: scale(1.12);
+}
+
+.pro-active-color-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.63rem;
+  font-weight: 700;
+  color: #18181b;
+  background: #f4f4f5;
+  border: 1px solid #e4e4e7;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+
 
 
 

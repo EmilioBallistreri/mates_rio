@@ -552,6 +552,7 @@ function initInventoryDB() {
       images: finalImages,
       hasRealPhoto: Boolean(finalImage || finalImages.length > 0),
       colors: Array.isArray(p.colors) ? p.colors : [],
+      colorImages: (p.colorImages && typeof p.colorImages === 'object') ? p.colorImages : {},
       stock: stockVal,
       minStock: minStockVal,
       inStock: stockVal > 0,
@@ -640,15 +641,67 @@ function updateInventoryBadges() {
   }
 }
 
+const inventorySelectedColorByProduct = {};
+
+function normalizeInvColorKey(c) {
+  const k = String(c || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+  if (k === 'negra') return 'negro';
+  if (k === 'blanca') return 'blanco';
+  return k;
+}
+
+function getFullCatalogProduct(item) {
+  if (!item) return null;
+  if (typeof PRODUCTS_DATA !== 'undefined' && Array.isArray(PRODUCTS_DATA)) {
+    const found = PRODUCTS_DATA.find(p => p && p.id === item.id);
+    if (found) {
+      return Object.assign({}, found, item, {
+        colors: (Array.isArray(item.colors) && item.colors.length > 0) ? item.colors : (found.colors || []),
+        colorImages: (item.colorImages && Object.keys(item.colorImages).length > 0) ? item.colorImages : (found.colorImages || {})
+      });
+    }
+  }
+  return item;
+}
+
+function getProductMatchingColor(product, filterColorKey) {
+  if (!product || !filterColorKey || filterColorKey === 'all') return null;
+  const target = normalizeInvColorKey(filterColorKey);
+  const colorsArr = Array.isArray(product.colors) ? product.colors : [];
+  for (const c of colorsArr) {
+    if (normalizeInvColorKey(c) === target) return c;
+  }
+  const nameNorm = normalizeInvColorKey(product.name);
+  if (target === 'negro' && /\b(negro|negra)\b/.test(nameNorm)) return 'Negro';
+  if (target === 'blanco' && /\b(blanco|blanca)\b/.test(nameNorm)) return 'Blanco';
+  if (target === 'cuero crudo' && nameNorm.includes('cuero crudo')) return 'Cuero Crudo';
+  if (target === 'animal print' && nameNorm.includes('animal print')) return 'Animal Print';
+  if (target && nameNorm.includes(target)) {
+    return target.charAt(0).toUpperCase() + target.slice(1);
+  }
+  return null;
+}
+
+function selectInventoryRowColor(productId, colorName) {
+  if (!productId) return;
+  inventorySelectedColorByProduct[productId] = colorName;
+  renderInventoryTable();
+}
+
 function resetInventoryFilters() {
   const s = document.getElementById('inventory-search-input');
   const c = document.getElementById('inventory-cat-filter');
   const st = document.getElementById('inventory-stock-filter');
-  const ph = document.getElementById('inventory-photo-filter');
+  const col = document.getElementById('inventory-color-filter');
   if (s) s.value = '';
   if (c) c.value = 'all';
   if (st) st.value = 'all';
-  if (ph) ph.value = 'all';
+  if (col) col.value = 'all';
+  Object.keys(inventorySelectedColorByProduct).forEach(k => delete inventorySelectedColorByProduct[k]);
   renderInventoryTable();
 }
 
@@ -657,14 +710,14 @@ function renderInventoryTable() {
   const tbody = document.getElementById('inventory-table-tbody');
   if (!tbody) return;
 
-  const allItems = Object.values(inv);
+  const allItems = Object.values(inv).map(getFullCatalogProduct);
 
   // Actualizar KPIs de Control de Stock sobre todo el catálogo
   let totalUnits = 0;
   let totalValue = 0;
   let outCount = 0;
   let lowCount = 0;
-  let withPhotoCount = 0;
+  let withColorsCount = 0;
 
   allItems.forEach(p => {
     const qty = Number(p.stock) || 0;
@@ -673,19 +726,18 @@ function renderInventoryTable() {
     totalValue += qty * (Number(p.price) || 0);
     if (qty === 0) outCount++;
     else if (qty <= minQty) lowCount++;
-    if (p.image && String(p.image).trim()) withPhotoCount++;
+    if (Array.isArray(p.colors) && p.colors.length > 0) withColorsCount++;
   });
 
-  const withoutPhotoCount = Math.max(0, allItems.length - withPhotoCount);
   const kpiTotal = document.getElementById('kpi-inv-total');
-  const kpiPhotosMeta = document.getElementById('kpi-inv-photos-meta');
+  const kpiColorsMeta = document.getElementById('kpi-inv-colors-meta');
   const kpiUnits = document.getElementById('kpi-inv-units');
   const kpiAlerts = document.getElementById('kpi-inv-alerts');
   const kpiAlertsMeta = document.getElementById('kpi-inv-alerts-meta');
   const kpiValue = document.getElementById('kpi-inv-value');
 
   if (kpiTotal) kpiTotal.textContent = allItems.length;
-  if (kpiPhotosMeta) kpiPhotosMeta.textContent = `${withPhotoCount} con foto · ${withoutPhotoCount} sin foto`;
+  if (kpiColorsMeta) kpiColorsMeta.textContent = `${withColorsCount} con variantes de color`;
   if (kpiUnits) kpiUnits.textContent = `${totalUnits.toLocaleString('es-AR')} un.`;
   if (kpiAlerts) kpiAlerts.textContent = outCount + lowCount;
   if (kpiAlertsMeta) kpiAlertsMeta.textContent = `${outCount} agotados · ${lowCount} bajos`;
@@ -694,7 +746,7 @@ function renderInventoryTable() {
   const searchQuery = cleanStr(document.getElementById('inventory-search-input')?.value);
   const catFilter = document.getElementById('inventory-cat-filter')?.value || 'all';
   const stockFilter = document.getElementById('inventory-stock-filter')?.value || 'all';
-  const photoFilter = document.getElementById('inventory-photo-filter')?.value || 'all';
+  const colorFilter = document.getElementById('inventory-color-filter')?.value || 'all';
 
   let list = [...allItems];
 
@@ -726,11 +778,9 @@ function renderInventoryTable() {
     list = list.filter(p => p.stock > (typeof p.minStock === 'number' ? p.minStock : 5));
   }
 
-  // Filter by image presence
-  if (photoFilter === 'with') {
-    list = list.filter(p => Boolean(p.image && String(p.image).trim()));
-  } else if (photoFilter === 'without') {
-    list = list.filter(p => !p.image || !String(p.image).trim());
+  // Filter by Excel color
+  if (colorFilter !== 'all') {
+    list = list.filter(p => Boolean(getProductMatchingColor(p, colorFilter)));
   }
 
   const countLabel = document.getElementById('inventory-count-label');
@@ -745,9 +795,9 @@ function renderInventoryTable() {
       <tr>
         <td colspan="6">
           <div class="pro-empty-state">
-            <div class="pro-empty-icon"><i class="fas fa-search"></i></div>
+            <div class="pro-empty-icon"><i class="fas fa-palette"></i></div>
             <p class="pro-empty-title">No se encontraron productos</p>
-            <p class="pro-empty-desc">Probá con otro término de búsqueda o restablecé los filtros activos.</p>
+            <p class="pro-empty-desc">Probá con otro color, término de búsqueda o restablecé los filtros activos.</p>
             <button type="button" class="pro-btn-secondary" onclick="resetInventoryFilters()" style="margin-top: 6px;">
               <i class="fas fa-rotate-left"></i> Restablecer filtros
             </button>
@@ -771,21 +821,52 @@ function renderInventoryTable() {
       stockPillText = `Bajo (${item.stock})`;
     }
 
-    const hasImg = Boolean(item.image && String(item.image).trim());
+    const colorsArr = Array.isArray(item.colors) ? item.colors.filter(Boolean) : [];
+    const matchedFilterColor = colorFilter !== 'all' ? getProductMatchingColor(item, colorFilter) : null;
+    const activeColor = matchedFilterColor || inventorySelectedColorByProduct[item.id] || (colorsArr.length > 0 ? colorsArr[0] : null);
+
+    // Resolver la imagen según el color filtrado o seleccionado en la fila
+    let displayImg = item.image && String(item.image).trim() ? item.image : '';
+    let activeColorHasExact = false;
+    if (activeColor && typeof window.getProductImageForColor === 'function') {
+      const colorImgRes = window.getProductImageForColor(item, activeColor);
+      if (colorImgRes && colorImgRes.src) {
+        displayImg = colorImgRes.src;
+        activeColorHasExact = Boolean(colorImgRes.hasExact);
+      }
+    }
+
+    const hasImg = Boolean(displayImg && String(displayImg).trim());
     const photoCount = Array.isArray(item.images) ? item.images.filter(Boolean).length : (hasImg ? 1 : 0);
     const thumbHtml = hasImg
-      ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="pro-prod-thumb" loading="lazy" />`
+      ? `<img src="${escapeHtml(displayImg)}" alt="${escapeHtml(item.name)}${activeColor ? ' - ' + escapeHtml(activeColor) : ''}" class="pro-prod-thumb" loading="lazy" />`
       : `<div class="pro-prod-thumb-empty" title="Sin imagen cargada"><i class="far fa-image"></i><span>Sin foto</span></div>`;
 
     const safeIdJs = escapeJsAttr(item.id);
     const skuLabel = item.sku || item.id;
-    const colorsArr = Array.isArray(item.colors) ? item.colors.filter(Boolean) : [];
     const metaParts = [`<span class="pro-sku-tag">${escapeHtml(skuLabel)}</span>`];
+
     if (colorsArr.length > 0) {
-      metaParts.push(`<span title="${escapeHtml(colorsArr.join(', '))}">${colorsArr.length} ${colorsArr.length === 1 ? 'color' : 'colores'}</span>`);
+      const swatchesHtml = colorsArr.map(colName => {
+        const sw = typeof window.getProductColorSwatch === 'function'
+          ? window.getProductColorSwatch(colName)
+          : { bg: '#71717a', border: '#52525b' };
+        const isActive = activeColor && normalizeInvColorKey(colName) === normalizeInvColorKey(activeColor);
+        const safeColJs = escapeJsAttr(colName);
+        return `<button type="button" class="pro-inv-swatch-dot ${isActive ? 'is-active' : ''}" onclick="selectInventoryRowColor('${safeIdJs}', '${safeColJs}')" title="Ver color: ${escapeHtml(colName)}" aria-label="Color ${escapeHtml(colName)}" style="background: ${sw.bg}; border-color: ${sw.border};"></button>`;
+      }).join('');
+      metaParts.push(`<span class="pro-inv-swatches">${swatchesHtml}</span>`);
+      if (activeColor) {
+        metaParts.push(`<span class="pro-active-color-tag">${escapeHtml(activeColor)}</span>`);
+      }
+    } else if (matchedFilterColor) {
+      metaParts.push(`<span class="pro-active-color-tag">${escapeHtml(matchedFilterColor)}</span>`);
     }
-    if (photoCount > 1) {
+
+    if (photoCount > 1 && !matchedFilterColor) {
       metaParts.push(`<span>${photoCount} fotos</span>`);
+    } else if (matchedFilterColor && activeColorHasExact) {
+      metaParts.push(`<span style="color: #047857; font-weight: 600;">Foto color</span>`);
     }
 
     const priceSubParts = [];

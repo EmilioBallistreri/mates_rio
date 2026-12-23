@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- Custom Admin Styles -->
-  <link rel="stylesheet" href="css/admin.css?v=20261223-stock" />
+  <link rel="stylesheet" href="css/admin.css?v=20261223-colors" />
 
   <!-- Immediate Theme Initializer (Modo Claro Exclusivo) -->
   <script>
@@ -433,7 +433,7 @@
                 <span class="pro-kpi-icon"><i class="fas fa-box-open"></i></span>
               </div>
               <div class="pro-kpi-value" id="kpi-inv-total">0</div>
-              <div class="pro-kpi-meta" id="kpi-inv-photos-meta">0 con foto · 0 sin foto</div>
+              <div class="pro-kpi-meta" id="kpi-inv-colors-meta">0 con variantes de color</div>
             </div>
 
             <div class="pro-kpi-card">
@@ -489,10 +489,19 @@
                 <option value="out">Agotados (0)</option>
               </select>
 
-              <select class="pro-select" id="inventory-photo-filter" onchange="filterInventoryTable()">
-                <option value="all">Todas las fotos</option>
-                <option value="with">Con imagen</option>
-                <option value="without">Sin imagen</option>
+              <select class="pro-select" id="inventory-color-filter" onchange="filterInventoryTable()">
+                <option value="all">Todos los colores</option>
+                <option value="negro">Negro</option>
+                <option value="borravino">Borravino</option>
+                <option value="amaderado">Amaderado</option>
+                <option value="chocolate">Chocolate</option>
+                <option value="rosa">Rosa</option>
+                <option value="blanco">Blanco</option>
+                <option value="verde">Verde</option>
+                <option value="salmon">Salmón</option>
+                <option value="cuero crudo">Cuero Crudo</option>
+                <option value="acero">Acero</option>
+                <option value="animal print">Animal Print</option>
               </select>
 
               <button type="button" class="pro-btn-icon-reset" onclick="resetInventoryFilters()" title="Limpiar filtros" aria-label="Limpiar filtros">
@@ -2232,8 +2241,8 @@
   <div class="admin-toast-box" id="admin-toast-box"></div>
 
   <!-- Shared product catalog data -->
-  <script src="js/products.js?v=20261223-stock"></script>
+  <script src="js/products.js?v=20261223-colors"></script>
   <!-- Admin Engine -->
-  <script src="js/admin.js?v=20261223-stock"></script>
+  <script src="js/admin.js?v=20261223-colors"></script>
 </body>
 </html>
