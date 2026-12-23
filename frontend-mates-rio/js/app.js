@@ -15,28 +15,13 @@ const state = {
   currentUser: JSON.parse(localStorage.getItem('mates_rio_user')) || null,
   usersDb: JSON.parse(localStorage.getItem('mates_rio_users_db')) || [
     {
-      name: "Juan Matero",
-      email: "juan@ejemplo.com",
-      phone: "1155554444",
-      password: "123",
-      role: "customer"
-    },
-    {
       name: "Administrador General Mates Río",
       email: "matesrio6@gmail.com",
       phone: "3513830111",
       role: "admin"
     }
   ],
-  orders: JSON.parse(localStorage.getItem('mates_rio_orders')) || [
-    {
-      id: "RIO-9842",
-      date: "20/09/2026",
-      items: "1x Mate Imperial Artesanal Cuero Negro, 1x Bombilla Alpaca Maciza",
-      total: 63400,
-      status: "Entregado"
-    }
-  ]
+  orders: JSON.parse(localStorage.getItem('mates_rio_orders')) || []
 };
 
 // Constant Config

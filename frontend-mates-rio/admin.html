@@ -279,8 +279,7 @@
               </div>
               <div class="kpi-value" id="kpi-total-revenue">$ 0</div>
               <div class="kpi-footer-sub">
-                <span class="trend-pill trend-up"><i class="fas fa-arrow-trend-up"></i> +18.4%</span>
-                <span>vs. mes anterior</span>
+                <span>Ventas confirmadas</span>
               </div>
             </div>
 
@@ -433,13 +432,12 @@
 
               <select class="admin-select" id="inventory-cat-filter" onchange="filterInventoryTable()">
                 <option value="all">Todas las Categorías</option>
-                <option value="promos">Combos & Promos</option>
-                <option value="mates">Mates Imperiales & Torpedos</option>
+                <option value="promos">Promos</option>
+                <option value="mates">Mates</option>
                 <option value="termos">Termos</option>
-                <option value="bombillas">Bombillas</option>
-                <option value="accesorios">Accesorios</option>
-                <option value="yerbas">Yerbas Seleccionadas</option>
-                <option value="equipos">Equipos de Mate</option>
+                <option value="bombillas">Bombillas/Bombillones</option>
+                <option value="yerbas">Yerbas</option>
+                <option value="equipos">Materas</option>
               </select>
 
               <select class="admin-select" id="inventory-stock-filter" onchange="filterInventoryTable()">
@@ -451,7 +449,7 @@
             </div>
 
             <div style="font-size: 0.8rem; font-weight: 700; color: var(--admin-text-muted);" id="inventory-count-label">
-              Mostrando 20 productos
+              Mostrando productos
             </div>
           </div>
 
@@ -496,9 +494,6 @@
               <p class="section-page-desc">Administrá los pedidos de clientes, actualizá estados y coordiná despachos.</p>
             </div>
             <div class="section-actions">
-              <button class="btn-admin btn-admin-outline" onclick="createSampleOrder()">
-                <i class="fas fa-plus"></i> Generar Pedido de Prueba
-              </button>
               <button class="btn-admin btn-admin-primary" onclick="exportSalesReportCSV()">
                 <i class="fas fa-download"></i> Exportar Órdenes
               </button>
@@ -559,9 +554,6 @@
               <p class="section-page-desc">Gestioná órdenes de comercios, distribuidores y clientes mayoristas con control de márgenes y despachos.</p>
             </div>
             <div class="section-actions">
-              <button class="btn-admin btn-admin-outline" onclick="createSampleWholesaleOrder()">
-                <i class="fas fa-plus"></i> Pedido B2B de Prueba
-              </button>
             </div>
           </div>
 
@@ -672,45 +664,8 @@
               <div class="stat-box-header">
                 <h3 class="stat-box-title">Métricas de Virola & Grabado</h3>
               </div>
-              <div style="display: flex; flex-direction: column; gap: 14px;">
-                <div class="payment-method-row">
-                  <div class="payment-method-info">
-                    <div class="payment-method-icon"><i class="fas fa-bolt" style="color: var(--admin-gold);"></i></div>
-                    <div>
-                      <div class="payment-method-name">Grabado Láser HD</div>
-                      <div class="payment-method-sub">Técnica preferida por clientes</div>
-                    </div>
-                  </div>
-                  <div class="payment-method-stat">
-                    <div class="payment-method-pct">68%</div>
-                  </div>
-                </div>
-
-                <div class="payment-method-row">
-                  <div class="payment-method-info">
-                    <div class="payment-method-icon"><i class="fas fa-gem" style="color: var(--admin-leather);"></i></div>
-                    <div>
-                      <div class="payment-method-name">Cincelado Orfebre</div>
-                      <div class="payment-method-sub">Grabado artesanal clásico</div>
-                    </div>
-                  </div>
-                  <div class="payment-method-stat">
-                    <div class="payment-method-pct">24%</div>
-                  </div>
-                </div>
-
-                <div class="payment-method-row">
-                  <div class="payment-method-info">
-                    <div class="payment-method-icon"><i class="fas fa-award" style="color: #2980b9;"></i></div>
-                    <div>
-                      <div class="payment-method-name">Fotograbado Satinado</div>
-                      <div class="payment-method-sub">Retratos y logos especiales</div>
-                    </div>
-                  </div>
-                  <div class="payment-method-stat">
-                    <div class="payment-method-pct">8%</div>
-                  </div>
-                </div>
+              <div id="engraving-metrics-list" style="display: flex; flex-direction: column; gap: 14px;">
+                <!-- Populated dynamically from real orders -->
               </div>
             </div>
           </div>
@@ -2228,8 +2183,8 @@
   <div class="admin-toast-box" id="admin-toast-box"></div>
 
   <!-- Shared product catalog data -->
-  <script src="js/products.js?v=20261223-admin"></script>
+  <script src="js/products.js?v=20261223-clean"></script>
   <!-- Admin Engine -->
-  <script src="js/admin.js?v=20261223-admin"></script>
+  <script src="js/admin.js?v=20261223-clean"></script>
 </body>
 </html>

@@ -503,116 +503,113 @@ function initInventoryDB() {
   const deletedRaw = localStorage.getItem('mates_rio_deleted_products');
   const deletedIds = new Set(deletedRaw ? (JSON.parse(deletedRaw) || []) : []);
 
+  if (typeof window.syncProductsFromStorage === 'function') {
+    window.syncProductsFromStorage();
+  }
+
+  let editsMap = {};
+  try {
+    editsMap = JSON.parse(localStorage.getItem('mates_rio_edited_products') || '{}') || {};
+  } catch (e) {}
+
+  const realProductsById = new Map();
+  if (typeof PRODUCTS_DATA !== 'undefined' && Array.isArray(PRODUCTS_DATA)) {
+    PRODUCTS_DATA.forEach(p => {
+      if (p && p.id && !deletedIds.has(p.id)) {
+        realProductsById.set(p.id, p);
+      }
+    });
+  }
+
+  const buildInventoryEntry = (p, prevItem = null) => {
+    const stockVal = prevItem && typeof prevItem.stock === 'number'
+      ? prevItem.stock
+      : (typeof p.stock === 'number' ? p.stock : 20);
+    const minStockVal = prevItem && typeof prevItem.minStock === 'number'
+      ? prevItem.minStock
+      : (typeof p.minStock === 'number' ? p.minStock : 5);
+    const hasCustomUpload = prevItem && (
+      (typeof prevItem.image === 'string' && (/^https?:\/\//i.test(prevItem.image) || prevItem.image.startsWith('data:image/'))) ||
+      (Array.isArray(prevItem.images) && prevItem.images.some(src => typeof src === 'string' && (/^https?:\/\//i.test(src) || src.startsWith('data:image/'))))
+    );
+    const finalImage = hasCustomUpload ? prevItem.image : (p.image || '');
+    const finalImages = hasCustomUpload
+      ? (Array.isArray(prevItem.images) ? prevItem.images : (prevItem.image ? [prevItem.image] : []))
+      : (Array.isArray(p.images) ? p.images : (p.image ? [p.image] : []));
+    return {
+      id: p.id,
+      name: p.name,
+      category: p.category,
+      categoryName: p.categoryName || (p.category ? p.category.toUpperCase() : 'GENERAL'),
+      subcategory: p.subcategory || '',
+      price: p.price,
+      transferPrice: p.transferPrice || null,
+      originalPrice: p.originalPrice || null,
+      cost: typeof p.cost === 'number' ? p.cost : (prevItem && typeof prevItem.cost === 'number' ? prevItem.cost : null),
+      wholesalePrice: typeof p.wholesalePrice === 'number' ? p.wholesalePrice : (prevItem && typeof prevItem.wholesalePrice === 'number' ? prevItem.wholesalePrice : null),
+      sku: p.sku || (prevItem && prevItem.sku) || '',
+      image: finalImage,
+      images: finalImages,
+      hasRealPhoto: Boolean(finalImage || finalImages.length > 0),
+      colors: Array.isArray(p.colors) ? p.colors : [],
+      stock: stockVal,
+      minStock: minStockVal,
+      inStock: stockVal > 0,
+      badge: p.badge || '',
+      badgeType: p.badgeType || 'new',
+      description: p.description || '',
+      specs: p.specs || {},
+      featured: Boolean(p.featured),
+      isCustom: !!p.isCustom
+    };
+  };
+
   if (!inventory || Object.keys(inventory).length === 0) {
     inventory = {};
-    
-    // Seed realistic stock levels based on PRODUCTS_DATA
-    if (typeof PRODUCTS_DATA !== 'undefined') {
-      const mockStocks = {
-        'promo-1': 8,
-        'promo-2': 12,
-        'promo-3': 3, // Low stock demo!
-        'mate-1': 14,
-        'mate-2': 9,
-        'mate-3': 2, // Low stock demo!
-        'mate-4': 6,
-        'termo-1': 11,
-        'termo-2': 5,
-        'termo-3': 0, // Out of stock demo!
-        'acc-1': 24,
-        'acc-2': 18,
-        'acc-3': 15,
-        'acc-4': 7,
-        'yerba-1': 35,
-        'yerba-2': 28,
-        'yerba-3': 20,
-        'equipo-1': 5,
-        'equipo-2': 3, // Low stock demo!
-        'equipo-3': 9
-      };
-
-      PRODUCTS_DATA.forEach(p => {
-        if (deletedIds.has(p.id)) return;
-        inventory[p.id] = {
-          id: p.id,
-          name: p.name,
-          category: p.category,
-          categoryName: p.categoryName || (p.category ? p.category.toUpperCase() : 'GENERAL'),
-          price: p.price,
-          originalPrice: p.originalPrice || null,
-          image: p.image,
-          stock: mockStocks[p.id] !== undefined ? mockStocks[p.id] : 10,
-          minStock: 5,
-          inStock: (mockStocks[p.id] !== undefined ? mockStocks[p.id] : 10) > 0,
-          badge: p.badge || '',
-          badgeType: p.badgeType || 'new',
-          description: p.description || '',
-          isCustom: !!p.isCustom
-        };
-      });
-    }
-
+    realProductsById.forEach(p => {
+      inventory[p.id] = buildInventoryEntry(p, null);
+    });
     localStorage.setItem('mates_rio_inventory', JSON.stringify(inventory));
   } else {
     let changed = false;
 
-    // Quitar del inventario productos que hayan sido eliminados
-    deletedIds.forEach(id => {
-      if (inventory[id]) {
+    // Quitar del inventario productos eliminados o legados de ejemplo que ya no existen en el catálogo real
+    Object.keys(inventory).forEach(id => {
+      const item = inventory[id];
+      if (deletedIds.has(id) || (!realProductsById.has(id) && !(item && item.isCustom === true))) {
         delete inventory[id];
         changed = true;
       }
     });
 
-    // Sincronizar productos nuevos o editados por otros administradores en PRODUCTS_DATA
-    if (typeof window.syncProductsFromStorage === 'function') {
-      window.syncProductsFromStorage();
-    }
-    let editsMap = {};
-    try {
-      editsMap = JSON.parse(localStorage.getItem('mates_rio_edited_products') || '{}') || {};
-    } catch (e) {}
-
-    if (typeof PRODUCTS_DATA !== 'undefined') {
-      PRODUCTS_DATA.forEach(p => {
-        if (deletedIds.has(p.id)) return;
-        if (!inventory[p.id]) {
-          inventory[p.id] = {
-            id: p.id,
-            name: p.name,
-            category: p.category,
-            categoryName: p.categoryName || (p.category ? p.category.toUpperCase() : 'GENERAL'),
-            subcategory: p.subcategory || '',
-            price: p.price,
-            originalPrice: p.originalPrice || null,
-            image: p.image,
-            images: Array.isArray(p.images) ? p.images : [p.image],
-            stock: p.stock !== undefined ? p.stock : 10,
-            minStock: p.minStock !== undefined ? p.minStock : 5,
-            inStock: (p.stock !== undefined ? p.stock : 10) > 0,
-            badge: p.badge || '',
-            badgeType: p.badgeType || 'new',
-            description: p.description || '',
-            specs: p.specs || [],
-            isCustom: !!p.isCustom
-          };
-          changed = true;
-        } else if (editsMap[p.id] || p.isCustom) {
-          const src = editsMap[p.id] || p;
-          if (src.name && inventory[p.id].name !== src.name) { inventory[p.id].name = src.name; changed = true; }
-          if (typeof src.price === 'number' && inventory[p.id].price !== src.price) { inventory[p.id].price = src.price; changed = true; }
-          if (src.image && inventory[p.id].image !== src.image) { inventory[p.id].image = src.image; changed = true; }
-          if (Array.isArray(src.images) && src.images.length > 0) { inventory[p.id].images = src.images; }
-          if (src.category && inventory[p.id].category !== src.category) { inventory[p.id].category = src.category; changed = true; }
-          if (src.categoryName && inventory[p.id].categoryName !== src.categoryName) { inventory[p.id].categoryName = src.categoryName; changed = true; }
-          if (typeof src.stock === 'number' && inventory[p.id].stock !== src.stock) {
-            inventory[p.id].stock = src.stock;
-            inventory[p.id].inStock = src.stock > 0;
-            changed = true;
-          }
+    realProductsById.forEach(p => {
+      const prev = inventory[p.id] || null;
+      const next = buildInventoryEntry(p, prev);
+      if (editsMap[p.id] || p.isCustom) {
+        const src = editsMap[p.id] || p;
+        if (src.name) next.name = src.name;
+        if (typeof src.price === 'number') next.price = src.price;
+        if (src.category) next.category = src.category;
+        if (src.categoryName) next.categoryName = src.categoryName;
+        if (typeof src.stock === 'number') {
+          next.stock = src.stock;
+          next.inStock = src.stock > 0;
         }
-      });
-    }
+      }
+      if (
+        !prev ||
+        prev.name !== next.name ||
+        prev.price !== next.price ||
+        prev.image !== next.image ||
+        prev.category !== next.category ||
+        prev.categoryName !== next.categoryName ||
+        Boolean(prev.hasRealPhoto) !== Boolean(next.hasRealPhoto)
+      ) {
+        inventory[p.id] = next;
+        changed = true;
+      }
+    });
+
     if (changed) {
       localStorage.setItem('mates_rio_inventory', JSON.stringify(inventory));
     }
@@ -703,14 +700,19 @@ function renderInventoryTable() {
       stockIcon = 'fa-triangle-exclamation';
     }
 
+    const hasImg = Boolean(item.image && String(item.image).trim());
+    const thumbHtml = hasImg
+      ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="table-product-thumb" />`
+      : `<div class="table-product-thumb" style="display:flex;align-items:center;justify-content:center;background:#f4f4f5;color:#71717a;font-size:0.62rem;font-weight:700;text-align:center;line-height:1.1;padding:4px;border:1px dashed #d4d4d8;">Sin<br>imagen</div>`;
+
     return `
       <tr>
         <td>
           <div class="product-row-item">
-            <img src="${item.image}" alt="${item.name}" class="table-product-thumb" />
+            ${thumbHtml}
             <div class="table-product-info">
-              <span class="table-product-name">${item.name} ${item.isCustom ? '<span style="font-size: 0.65rem; background: #111111; color: #ffffff; padding: 2px 6px; border-radius: 4px; font-weight: 700; margin-left: 4px;">NUEVO</span>' : ''}</span>
-              <span class="table-product-sku">ID: <code>${item.id}</code></span>
+              <span class="table-product-name">${escapeHtml(item.name)} ${item.isCustom ? '<span style="font-size: 0.65rem; background: #111111; color: #ffffff; padding: 2px 6px; border-radius: 4px; font-weight: 700; margin-left: 4px;">NUEVO</span>' : ''}</span>
+              <span class="table-product-sku">ID: <code>${escapeHtml(item.id)}</code></span>
             </div>
           </div>
         </td>
@@ -1017,13 +1019,13 @@ function openEditProductModal(productId) {
   const minStockEl = document.getElementById('edit-prod-min-stock');
   if (minStockEl) minStockEl.value = prod.minStock !== undefined ? prod.minStock : 5;
 
-  // Cargar lista de imágenes
+  // Cargar lista de imágenes (sin inyectar imágenes de ejemplo si el producto no tiene foto)
   if (Array.isArray(prod.images) && prod.images.length > 0) {
-    uploadedImagesEdit = [...prod.images];
+    uploadedImagesEdit = prod.images.filter(Boolean);
   } else if (prod.image) {
     uploadedImagesEdit = [prod.image];
   } else {
-    uploadedImagesEdit = ['assets/images/prod_mate_imperial.jpg'];
+    uploadedImagesEdit = [];
   }
   renderUploadedImagesPreview('edit');
 
@@ -1074,8 +1076,8 @@ function saveProductEdits() {
   const stock = parseInt(document.getElementById('edit-prod-stock')?.value, 10);
   const minStock = parseInt(document.getElementById('edit-prod-min-stock')?.value, 10) || 5;
 
-  const mainImage = uploadedImagesEdit.length > 0 ? uploadedImagesEdit[0] : 'assets/images/prod_mate_imperial.jpg';
-  const allImages = uploadedImagesEdit.length > 0 ? [...uploadedImagesEdit] : [mainImage];
+  const mainImage = uploadedImagesEdit.length > 0 ? uploadedImagesEdit[0] : '';
+  const allImages = uploadedImagesEdit.length > 0 ? [...uploadedImagesEdit] : [];
 
   const desc = document.getElementById('edit-prod-desc')?.value.trim();
   const specMaterial = document.getElementById('edit-prod-spec-material')?.value.trim();
@@ -1090,13 +1092,13 @@ function saveProductEdits() {
   }
 
   const catNamesMap = {
-    'mates': 'MATES',
-    'promos': 'PROMOS',
-    'termos': 'TERMOS',
-    'bombillas': 'BOMBILLAS',
-    'accesorios': 'ACCESORIOS',
-    'yerbas': 'YERBAS',
-    'equipos': 'EQUIPOS DE MATE'
+    'mates': 'Mates',
+    'promos': 'Promos',
+    'termos': 'Termos',
+    'bombillas': 'Bombillas/Bombillones',
+    'accesorios': 'Accesorios',
+    'yerbas': 'Yerbas',
+    'equipos': 'Materas'
   };
   const categoryName = catNamesMap[category] || category.toUpperCase();
 
@@ -1288,8 +1290,8 @@ function handleCreateProduct() {
   const badge = document.getElementById('new-prod-badge')?.value.trim();
   const badgeType = document.getElementById('new-prod-badge-type')?.value || 'new';
 
-  const mainImage = uploadedImagesNew.length > 0 ? uploadedImagesNew[0] : 'assets/images/prod_mate_imperial.jpg';
-  const allImages = uploadedImagesNew.length > 0 ? [...uploadedImagesNew] : [mainImage];
+  const mainImage = uploadedImagesNew.length > 0 ? uploadedImagesNew[0] : '';
+  const allImages = uploadedImagesNew.length > 0 ? [...uploadedImagesNew] : [];
 
   const desc = document.getElementById('new-prod-desc')?.value.trim();
   const specMaterial = document.getElementById('new-prod-spec-material')?.value.trim();
@@ -1305,13 +1307,13 @@ function handleCreateProduct() {
 
   const prodId = `prod-custom-${Date.now()}`;
   const catNamesMap = {
-    'mates': 'MATES',
-    'promos': 'PROMOS',
-    'termos': 'TERMOS',
-    'bombillas': 'BOMBILLAS',
-    'accesorios': 'ACCESORIOS',
-    'yerbas': 'YERBAS',
-    'equipos': 'EQUIPOS DE MATE'
+    'mates': 'Mates',
+    'promos': 'Promos',
+    'termos': 'Termos',
+    'bombillas': 'Bombillas/Bombillones',
+    'accesorios': 'Accesorios',
+    'yerbas': 'Yerbas',
+    'equipos': 'Materas'
   };
 
   const newProduct = {
@@ -1470,103 +1472,9 @@ function deleteCustomProduct(productId) {
 // 5. SALES & ORDERS MANAGEMENT
 // ==========================================================================
 function initOrdersDB() {
-  let orders = JSON.parse(localStorage.getItem('mates_rio_orders'));
-
-  if (!orders || orders.length === 0) {
-    orders = [
-      {
-        id: "RIO-9847",
-        date: "26/09/2026",
-        customerName: "Gonzalo Herrera",
-        customerPhone: "1165432109",
-        customerEmail: "gonzalo.h@gmail.com",
-        items: "1x Mochila Matera Cuero Genuino Suela con Separadores",
-        total: 89900,
-        status: "Entregado",
-        address: "Av. Cabildo 2400, CABA",
-        paymentMethod: "transferencia",
-        hasCustomEngraving: false
-      },
-      {
-        id: "RIO-9846",
-        date: "25/09/2026",
-        customerName: "Valentina Rossi",
-        customerPhone: "1143219876",
-        customerEmail: "valen_rossi@hotmail.com",
-        items: "1x Set Matero Camionero Marrón + Matera de Cuero Vacuno",
-        total: 72500,
-        status: "Enviado",
-        address: "Calle 14 Nº 580, La Plata",
-        paymentMethod: "tarjeta",
-        hasCustomEngraving: false
-      },
-      {
-        id: "RIO-9845",
-        date: "25/09/2026",
-        customerName: "Lucas Benítez",
-        customerPhone: "1123456789",
-        customerEmail: "lucasb@yahoo.com.ar",
-        items: "1x Termo Media Manija Cuero Acero Inoxidable 1L",
-        total: 42900,
-        status: "Confirmado - En preparación artesanal",
-        address: "San Martín 820, Rosario",
-        paymentMethod: "transferencia",
-        hasCustomEngraving: false
-      },
-      {
-        id: "RIO-9844",
-        date: "24/09/2026",
-        customerName: "Marcos Di Palma",
-        customerPhone: "1198765432",
-        customerEmail: "marcos_dip@gmail.com",
-        items: "1x Mate Imperial Deluxe Base Esculpida Alpaca 100%",
-        total: 52000,
-        status: "Enviado",
-        address: "Belgrano 110, Arrecifes",
-        paymentMethod: "tarjeta",
-        hasCustomEngraving: true,
-        engravingDetails: {
-          text: "ESCUDO AFA 3 ESTRELLAS",
-          technique: "Grabado Láser HD",
-          font: "Gauchesca Criolla",
-          location: "Frente Centrado"
-        }
-      },
-      {
-        id: "RIO-9843",
-        date: "23/09/2026",
-        customerName: "Sofía Albarracín",
-        customerPhone: "1133445566",
-        customerEmail: "sofia_albarracin@gmail.com",
-        items: "1x Combo Río Imperial Black + Termo 1L + Bombilla Alpaca",
-        total: 84900,
-        status: "Confirmado - En preparación artesanal",
-        address: "Corrientes 1540, CABA",
-        paymentMethod: "transferencia",
-        hasCustomEngraving: true,
-        engravingDetails: {
-          text: "SOFÍA & TEO",
-          technique: "Cincelado Orfebre",
-          font: "Cursiva Elegante",
-          location: "Frente y Dorso"
-        }
-      },
-      {
-        id: "RIO-9842",
-        date: "20/09/2026",
-        customerName: "Juan Matero",
-        customerPhone: "1155554444",
-        customerEmail: "juan@ejemplo.com",
-        items: "1x Mate Imperial Artesanal Cuero Negro, 1x Bombilla Alpaca Maciza",
-        total: 63400,
-        status: "Entregado",
-        address: "Av. Libertador 4200, CABA",
-        paymentMethod: "transferencia",
-        hasCustomEngraving: false
-      }
-    ];
-
-    localStorage.setItem('mates_rio_orders', JSON.stringify(orders));
+  const raw = localStorage.getItem('mates_rio_orders');
+  if (raw === null) {
+    localStorage.setItem('mates_rio_orders', '[]');
   }
 }
 
@@ -2120,24 +2028,60 @@ function renderStatsSection() {
 
   if (sorted.length === 0) {
     container.innerHTML = `<div style="font-size: 0.82rem; color: var(--admin-text-muted); padding: 18px 0; text-align: center;">Aún no hay ventas confirmadas para generar el ranking de productos más vendidos.</div>`;
-    return;
+  } else {
+    const maxUnits = sorted[0].units || 1;
+    container.innerHTML = sorted.map((item, idx) => {
+      const pct = Math.round((item.units / maxUnits) * 100);
+      return `
+        <div class="bar-row">
+          <div class="bar-labels">
+            <span><b>#${idx + 1}</b> ${escapeHtml(item.name)}</span>
+            <span style="color: var(--admin-leather); font-weight: 800;">${item.units} vendida(s)</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${pct}%;"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
-  const maxUnits = sorted[0].units || 1;
-  container.innerHTML = sorted.map((item, idx) => {
-    const pct = Math.round((item.units / maxUnits) * 100);
-    return `
-      <div class="bar-row">
-        <div class="bar-labels">
-          <span><b>#${idx + 1}</b> ${escapeHtml(item.name)}</span>
-          <span style="color: var(--admin-leather); font-weight: 800;">${item.units} vendida(s)</span>
+  // Métricas reales de Virola & Grabado calculadas desde pedidos confirmados
+  const engContainer = document.getElementById('engraving-metrics-list');
+  if (engContainer) {
+    const engravedOrders = orders.filter(o => o.hasCustomEngraving);
+    const totalEng = engravedOrders.length;
+    if (totalEng === 0) {
+      engContainer.innerHTML = `<div style="font-size: 0.82rem; color: var(--admin-text-muted); padding: 18px 0; text-align: center;">Aún no hay pedidos con grabado personalizado registrados.</div>`;
+    } else {
+      const counts = { laser: 0, cincelado: 0, foto: 0 };
+      engravedOrders.forEach(o => {
+        const tech = String((o.engravingDetails && o.engravingDetails.technique) || '').toLowerCase();
+        if (tech.includes('cincel')) counts.cincelado++;
+        else if (tech.includes('foto')) counts.foto++;
+        else counts.laser++;
+      });
+      const rows = [
+        { icon: 'fa-bolt', color: 'var(--admin-gold)', name: 'Grabado Láser HD', sub: 'Personalización láser de precisión', pct: Math.round((counts.laser / totalEng) * 100) },
+        { icon: 'fa-gem', color: 'var(--admin-leather)', name: 'Cincelado Orfebre', sub: 'Grabado artesanal clásico', pct: Math.round((counts.cincelado / totalEng) * 100) },
+        { icon: 'fa-award', color: '#2980b9', name: 'Fotograbado Satinado', sub: 'Retratos y logos especiales', pct: Math.round((counts.foto / totalEng) * 100) }
+      ];
+      engContainer.innerHTML = rows.map(r => `
+        <div class="payment-method-row">
+          <div class="payment-method-info">
+            <div class="payment-method-icon"><i class="fas ${r.icon}" style="color: ${r.color};"></i></div>
+            <div>
+              <div class="payment-method-name">${r.name}</div>
+              <div class="payment-method-sub">${r.sub}</div>
+            </div>
+          </div>
+          <div class="payment-method-stat">
+            <div class="payment-method-pct">${r.pct}%</div>
+          </div>
         </div>
-        <div class="bar-track">
-          <div class="bar-fill" style="width: ${pct}%;"></div>
-        </div>
-      </div>
-    `;
-  }).join('');
+      `).join('');
+    }
+  }
 }
 
 // ==========================================================================
@@ -2146,7 +2090,7 @@ function renderStatsSection() {
 function initUsersDB() {
   let users = JSON.parse(localStorage.getItem('mates_rio_users_db'));
 
-  if (!users) {
+  if (!Array.isArray(users) || users.length === 0) {
     users = [
       {
         name: "Administrador General Mates Río",
@@ -2155,8 +2099,22 @@ function initUsersDB() {
         role: "admin"
       }
     ];
-
     localStorage.setItem('mates_rio_users_db', JSON.stringify(users));
+  } else {
+    // Asegurar que no queden cuentas de ejemplo y que exista el admin actual
+    const cleaned = users.filter(u => u && String(u.email || '').toLowerCase() !== 'juan@ejemplo.com' && String(u.email || '').toLowerCase() !== 'mates.rio6@gmail.com');
+    const hasAdmin = cleaned.some(u => String(u.email || '').toLowerCase() === 'matesrio6@gmail.com');
+    if (!hasAdmin) {
+      cleaned.unshift({
+        name: "Administrador General Mates Río",
+        email: "matesrio6@gmail.com",
+        phone: "3513830111",
+        role: "admin"
+      });
+    }
+    if (cleaned.length !== users.length || !hasAdmin) {
+      localStorage.setItem('mates_rio_users_db', JSON.stringify(cleaned));
+    }
   }
 }
 
@@ -3507,74 +3465,8 @@ function onWholesalePriceChange(prefix) {
 // GESTIÓN EXCLUSIVA DE VENTAS Y PEDIDOS MAYORISTAS (CANAL B2B)
 // ==========================================================================
 function initWholesaleOrders() {
-  if (!localStorage.getItem('mates_rio_wholesale_orders')) {
-    const initialB2BOrders = [
-      {
-        id: 'B2B-201',
-        date: new Date(Date.now() - 36 * 3600000).toISOString(),
-        businessName: 'Regalería Serrana Alta Gracia',
-        cuit: '30-71649281-4',
-        contactName: 'Marcelo Rossi',
-        phone: '3547-582319',
-        email: 'ventas@regaleriaserrana.com.ar',
-        location: 'Alta Gracia, Córdoba',
-        businessType: 'Regalería & Artículos Regionales',
-        itemsSummary: '20x Mates Imperiales Alpaca, 10x Termos 1L Cuero Negro, 25x Bombillas Alpaca',
-        items: [
-          { name: 'Mate Imperial Cuero Negro Virola Alpaca', qty: 20, price: 32500, cost: 22000 },
-          { name: 'Termo 1 Litro Acero Cuero Negro', qty: 10, price: 34000, cost: 24000 },
-          { name: 'Bombilla Alpaca Maciza Pico de Loro', qty: 25, price: 9500, cost: 5200 }
-        ],
-        totalUnits: 55,
-        totalWholesale: 1227500,
-        totalCost: 810000,
-        status: 'En Preparación / Embalaje',
-        notes: 'Despachar por Expreso Lancioni con doble embalaje de burbuja.'
-      },
-      {
-        id: 'B2B-202',
-        date: new Date(Date.now() - 84 * 3600000).toISOString(),
-        businessName: 'Bazar Matero Rosario Central',
-        cuit: '33-68941235-9',
-        contactName: 'Lucía Santillán',
-        phone: '341-4829104',
-        email: 'lucia@bazarmaterorosario.com',
-        location: 'Rosario, Santa Fe',
-        businessType: 'Bazar Especializado Matero',
-        itemsSummary: '15x Mates Torpedo Uruguayo, 15x Mates Camioneros',
-        items: [
-          { name: 'Mate Torpedo Uruguayo Alpaca', qty: 15, price: 29800, cost: 19500 },
-          { name: 'Mate Camionero Cuero Vaqueta', qty: 15, price: 27500, cost: 18000 }
-        ],
-        totalUnits: 30,
-        totalWholesale: 859500,
-        totalCost: 562500,
-        status: 'Despachado por Expreso',
-        notes: 'Remito comercial N° 0004-00012891 adjunto.'
-      },
-      {
-        id: 'B2B-203',
-        date: new Date(Date.now() - 14 * 3600000).toISOString(),
-        businessName: 'Distribuidora Gaucha Cuyo',
-        cuit: '30-70984512-3',
-        contactName: 'Esteban Morales',
-        phone: '261-6192843',
-        email: 'compras@gauchacuyo.com.ar',
-        location: 'Mendoza Capital, Mendoza',
-        businessType: 'Distribuidor Regional Mayorista',
-        itemsSummary: '40x Combos Materos Express, 20x Canastas Materas Cuero',
-        items: [
-          { name: 'Combo Matero Express', qty: 40, price: 34900, cost: 23500 },
-          { name: 'Canasta Matera Cuero Vacuno', qty: 20, price: 31000, cost: 21000 }
-        ],
-        totalUnits: 60,
-        totalWholesale: 2016000,
-        totalCost: 1360000,
-        status: 'Pendiente de Aprobación',
-        notes: 'Cliente solicita factura A y comprobante de transferencia bancaria.'
-      }
-    ];
-    localStorage.setItem('mates_rio_wholesale_orders', JSON.stringify(initialB2BOrders));
+  if (localStorage.getItem('mates_rio_wholesale_orders') === null) {
+    localStorage.setItem('mates_rio_wholesale_orders', '[]');
   }
 }
 
@@ -4108,8 +4000,8 @@ saveProductEdits = function() {
     return;
   }
 
-  const mainImage = uploadedImagesEdit.length > 0 ? uploadedImagesEdit[0] : 'assets/images/prod_mate_imperial.jpg';
-  const allImages = uploadedImagesEdit.length > 0 ? [...uploadedImagesEdit] : [mainImage];
+  const mainImage = uploadedImagesEdit.length > 0 ? uploadedImagesEdit[0] : '';
+  const allImages = uploadedImagesEdit.length > 0 ? [...uploadedImagesEdit] : [];
 
   const desc = document.getElementById('edit-prod-desc')?.value.trim() || name;
   const specMaterial = document.getElementById('edit-prod-spec-material')?.value.trim();
@@ -4121,10 +4013,10 @@ saveProductEdits = function() {
     'mates': 'Mates',
     'promos': 'Promos',
     'termos': 'Termos',
-    'bombillas': 'Bombillas',
+    'bombillas': 'Bombillas/Bombillones',
     'accesorios': 'Accesorios',
     'yerbas': 'Yerbas',
-    'equipos': 'Equipos de Mate'
+    'equipos': 'Materas'
   };
   const categoryName = catNamesMap[category] || category.toUpperCase();
 
@@ -4226,8 +4118,8 @@ handleCreateProduct = function() {
   const badge = document.getElementById('new-prod-badge')?.value.trim() || '';
   const badgeType = document.getElementById('new-prod-badge-type')?.value || 'promo';
 
-  const mainImage = uploadedImagesNew.length > 0 ? uploadedImagesNew[0] : 'assets/images/prod_mate_imperial.jpg';
-  const allImages = uploadedImagesNew.length > 0 ? [...uploadedImagesNew] : [mainImage];
+  const mainImage = uploadedImagesNew.length > 0 ? uploadedImagesNew[0] : '';
+  const allImages = uploadedImagesNew.length > 0 ? [...uploadedImagesNew] : [];
 
   const desc = document.getElementById('new-prod-desc')?.value.trim() || name;
   const specMaterial = document.getElementById('new-prod-spec-material')?.value.trim();
@@ -4249,10 +4141,10 @@ handleCreateProduct = function() {
     'mates': 'Mates',
     'promos': 'Promos',
     'termos': 'Termos',
-    'bombillas': 'Bombillas',
+    'bombillas': 'Bombillas/Bombillones',
     'accesorios': 'Accesorios',
     'yerbas': 'Yerbas',
-    'equipos': 'Equipos de Mate'
+    'equipos': 'Materas'
   };
   const categoryName = catNamesMap[category] || category.toUpperCase();
 

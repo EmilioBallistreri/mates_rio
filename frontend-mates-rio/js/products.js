@@ -4158,6 +4158,39 @@ const PRODUCTS_DATA = [
     "sku": "MR-EQU-099",
     "stock": 20,
     "colorImages": {}
+  },
+  {
+    "id": "promo-5",
+    "name": "Combo Matero Express: Mate Torpedo + Yerbera de Cuero + Bombilla",
+    "category": "promos",
+    "subcategory": "Combos",
+    "categoryName": "Promos",
+    "price": 49900,
+    "transferPrice": 44910,
+    "originalPrice": 58000,
+    "badge": "SUPER PRECIO",
+    "badgeType": "promo",
+    "image": "assets/images/cat_promos.jpg",
+    "images": [
+      "assets/images/cat_promos.jpg"
+    ],
+    "hasRealPhoto": true,
+    "colors": [],
+    "description": "Excelente set accesible para todos los días o para llevar a la oficina y facultad. Mate Torpedo en cuero vacuno, yerbera hermética de cuero con pico vertedor y bombilla de alpaca estándar.",
+    "specs": {
+      "material": "Calabaza mediana y cuero vaqueta",
+      "virola": "Acero pulido brillante",
+      "yerbera": "Cuero vacuno con cierre y forro antihumedad",
+      "bombilla": "Alpaca maciza con resorte limpiador",
+      "garantia": "Garantía oficial Mates Río"
+    },
+    "featured": false,
+    "inStock": true,
+    "cost": 24000,
+    "wholesalePrice": 33900,
+    "sku": "MR-PRM-001",
+    "stock": 24,
+    "colorImages": {}
   }
 ];
 
@@ -4442,40 +4475,7 @@ function saveSpecialOccasionConfig(config) {
 // ==========================================================================
 // COMPRAS A PROVEEDORES (PANEL DE ADMINISTRACIÓN)
 // ==========================================================================
-const DEFAULT_SUPPLIER_PURCHASES = [
-  {
-    id: 'COMP-101',
-    date: '2026-11-01',
-    supplier: 'Orfebrería Criolla del Sur',
-    category: 'Mates / Insumos',
-    productId: 'mate-1',
-    item: 'Mate Imperial Virola Cincelada Alpaca',
-    items: '20x Mate Imperial Virola Cincelada Alpaca',
-    quantity: 20,
-    unitCost: 24475,
-    totalCost: 489500,
-    paymentMethod: 'Transferencia Bancaria',
-    status: 'Recibido',
-    notes: 'Remito #00124 - Lote seleccionado',
-    stockAdded: true
-  },
-  {
-    id: 'COMP-102',
-    date: '2026-11-02',
-    supplier: 'Importadora Térmica CBA',
-    category: 'Termos',
-    productId: 'termo-1',
-    item: 'Termo Media Manija Acero Inox 1 Litro',
-    items: '15x Termo Media Manija Acero Inox 1 Litro',
-    quantity: 15,
-    unitCost: 25795,
-    totalCost: 386925,
-    paymentMethod: 'Transferencia Bancaria',
-    status: 'Recibido',
-    notes: 'Factura A #00419',
-    stockAdded: true
-  }
-];
+const DEFAULT_SUPPLIER_PURCHASES = [];
 
 function getSupplierPurchases() {
   if (typeof localStorage === 'undefined') return DEFAULT_SUPPLIER_PURCHASES;
@@ -4667,9 +4667,9 @@ function syncProductsFromStorage() {
       const inv = JSON.parse(invRaw) || {};
       const existingIds = new Set(PRODUCTS_DATA.map(p => p.id));
 
-      // Si en inventory existe un producto custom que aún no estaba en PRODUCTS_DATA, incorporarlo
+      // Si en inventory existe un producto custom creado desde el panel que aún no estaba en PRODUCTS_DATA, incorporarlo
       Object.values(inv).forEach(item => {
-        if (item && item.id && item.name && item.price && !existingIds.has(item.id) && !deletedIds.has(item.id) && !isRetiredPromoProduct(item)) {
+        if (item && item.isCustom === true && item.id && item.name && item.price && !existingIds.has(item.id) && !deletedIds.has(item.id) && !isRetiredPromoProduct(item)) {
           PRODUCTS_DATA.push(JSON.parse(JSON.stringify(item)));
           existingIds.add(item.id);
         }
@@ -5374,11 +5374,18 @@ window.syncProductsFromStorage = syncProductsFromStorage;
       if (typeof window.renderAuditTable === 'function') {
         window.renderAuditTable();
       }
-      if (typeof window.updateKPIs === 'function') {
-        window.updateKPIs();
+      if (typeof window.refreshDashboardData === 'function') {
+        window.refreshDashboardData();
+      } else {
+        if (typeof window.updateKPIs === 'function') {
+          window.updateKPIs();
+        }
+        if (typeof window.renderDashboardRecentOrders === 'function') {
+          window.renderDashboardRecentOrders();
+        }
       }
-      if (typeof window.renderDashboardRecentOrders === 'function') {
-        window.renderDashboardRecentOrders();
+      if (typeof window.renderStatsSection === 'function') {
+        window.renderStatsSection();
       }
       if (typeof state !== 'undefined' && state) {
         try {
