@@ -22719,3 +22719,44 @@ body.page-customizer #floating-cart-btn .floating-cart-badge {
   background-color: #ffffff !important;
 }
 
+/* Botón "Finalizar Pedido" más grande, visible y destacado en el Personalizador */
+.stage-top-right-finish-btn,
+.ribbon-top-right-finish-btn {
+  padding: 13px 26px !important;
+  font-size: 0.94rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.65px !important;
+  border-radius: 999px !important;
+  box-shadow: 0 6px 20px rgba(9, 9, 11, 0.22) !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease !important;
+}
+
+.stage-top-right-finish-btn i,
+.ribbon-top-right-finish-btn i {
+  font-size: 1.05rem !important;
+}
+
+.stage-top-right-finish-btn:hover,
+.ribbon-top-right-finish-btn:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 10px 26px rgba(9, 9, 11, 0.30) !important;
+}
+
+@media (max-width: 768px) {
+  .stage-top-right-finish-btn,
+  .ribbon-top-right-finish-btn {
+    padding: 11px 20px !important;
+    font-size: 0.85rem !important;
+  }
+}
+
+/* Botones de Reemplazar por Texto / Diseño en la barra del elemento seleccionado */
+.item-quick-btn.item-quick-btn-label {
+  width: auto !important;
+  padding: 0 10px !important;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+

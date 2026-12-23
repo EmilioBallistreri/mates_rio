@@ -64,6 +64,7 @@ const studio = {
   selectedTemplateCategory: null,
   activeTemplateId: null,
   activeTemplateName: null,
+  templateFixedRings: null, // { rOuter, rInner } cuando una plantilla de mate fija sus 2 círculos
   rotation360: 0,
   isAutoRotating: false,
   autoRotateTimer: null,
@@ -506,6 +507,7 @@ function selectStudioFont(fontId) {
 function switchActiveProduct(prodKey) {
   if (!PRODUCTS_CATALOG[prodKey]) return;
   studio.activeProduct = prodKey;
+  studio.templateFixedRings = null;
   const prodDef = PRODUCTS_CATALOG[prodKey];
   studio.selectedMateId = prodDef.defaultModel;
 
@@ -1224,6 +1226,7 @@ function applyStructuredTemplate(prodKey, tpl) {
   studio.activeItemId = studio.items.length > 0 ? studio.items[0].id : null;
   studio.activeTemplateId = tpl.id;
   studio.activeTemplateName = tpl.name;
+  studio.templateFixedRings = null;
 
   renderVirolaCanvas();
   if (typeof renderTextLayersUI === 'function') renderTextLayersUI();
@@ -1233,6 +1236,506 @@ function applyStructuredTemplate(prodKey, tpl) {
   if (studio.viewMode === '360' && typeof render360Canvas === 'function') render360Canvas();
 
   showNotificationToast(`Plantilla "${tpl.name}" cargada. Podés editar textos, íconos y posiciones libremente.`, 'fa-check');
+}
+
+// Caché en memoria de plantillas ya segmentadas en capas editables individuales
+const _extractedTemplateCache = {};
+
+function extractEditableTemplateFromImage(tpl, targetProduct) {
+  const cacheKey = `${targetProduct}:${tpl.id}:${tpl.file}:${tpl.is360 ? '360' : 'std'}`;
+  if (_extractedTemplateCache[cacheKey]) {
+    const cached = _extractedTemplateCache[cacheKey];
+    const ts = Date.now();
+    return Promise.resolve({
+      fixedRings: cached.fixedRings ? { ...cached.fixedRings } : null,
+      items: cached.items.map((it, idx) => ({ ...it, id: `tpl_el_${ts}_${idx}` }))
+    });
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const natW = img.naturalWidth || img.width || 600;
+        const natH = img.naturalHeight || img.height || 600;
+        const maxDim = 640;
+        const sc = Math.min(1, maxDim / Math.max(natW, natH));
+        const w = Math.max(1, Math.round(natW * sc));
+        const h = Math.max(1, Math.round(natH * sc));
+
+        const workCanvas = document.createElement('canvas');
+        workCanvas.width = w;
+        workCanvas.height = h;
+        const ctx = workCanvas.getContext('2d', { willReadFrequently: true });
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const buf = imgData.data;
+
+        // Máscara de píxeles oscuros (soporta PNG con fondo transparente o blanco)
+        const total = w * h;
+        const ink = new Uint8Array(total);
+        let oMinX = w, oMaxX = 0, oMinY = h, oMaxY = 0;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const p = y * w + x;
+            const i4 = p * 4;
+            const a = buf[i4 + 3];
+            const lum = (buf[i4] + buf[i4 + 1] + buf[i4 + 2]) / 3;
+            if (a > 60 && lum < 200) {
+              ink[p] = 1;
+              if (x < oMinX) oMinX = x;
+              if (x > oMaxX) oMaxX = x;
+              if (y < oMinY) oMinY = y;
+              if (y > oMaxY) oMaxY = y;
+            }
+          }
+        }
+
+        if (oMaxX <= oMinX || oMaxY <= oMinY) {
+          resolve(null);
+          return;
+        }
+
+        const isMate = targetProduct === 'mate';
+        let hasRings = false;
+        let ocx = (oMinX + oMaxX) / 2;
+        let ocy = (oMinY + oMaxY) / 2;
+        let orx = (oMaxX - oMinX) / 2;
+        let ory = (oMaxY - oMinY) / 2;
+        let icx = ocx, icy = ocy, irx = 0, iry = 0;
+
+        // 1. En plantillas de Mate: detectar los 2 círculos exactos (agujero central + borde externo) y separarlos
+        const ringMask = new Uint8Array(total);
+        if (isMate) {
+          const centerHole = new Uint8Array(total);
+          const q = new Int32Array(total);
+          const startP = ((h >> 1) * w) + (w >> 1);
+          if (!ink[startP]) {
+            let qh = 0, qt = 0;
+            centerHole[startP] = 1;
+            q[qt++] = startP;
+            let hMinX = w, hMaxX = 0, hMinY = h, hMaxY = 0;
+            let touchesEdge = false;
+            while (qh < qt) {
+              const cur = q[qh++];
+              const cx0 = cur % w;
+              const cy0 = (cur - cx0) / w;
+              if (cx0 === 0 || cx0 === w - 1 || cy0 === 0 || cy0 === h - 1) touchesEdge = true;
+              if (cx0 < hMinX) hMinX = cx0;
+              if (cx0 > hMaxX) hMaxX = cx0;
+              if (cy0 < hMinY) hMinY = cy0;
+              if (cy0 > hMaxY) hMaxY = cy0;
+              if (cx0 > 0) { const np = cur - 1; if (!centerHole[np] && !ink[np]) { centerHole[np] = 1; q[qt++] = np; } }
+              if (cx0 + 1 < w) { const np = cur + 1; if (!centerHole[np] && !ink[np]) { centerHole[np] = 1; q[qt++] = np; } }
+              if (cy0 > 0) { const np = cur - w; if (!centerHole[np] && !ink[np]) { centerHole[np] = 1; q[qt++] = np; } }
+              if (cy0 + 1 < h) { const np = cur + w; if (!centerHole[np] && !ink[np]) { centerHole[np] = 1; q[qt++] = np; } }
+            }
+            if (!touchesEdge && (hMaxX - hMinX) > w * 0.42 && (hMaxY - hMinY) > h * 0.42) {
+              icx = (hMinX + hMaxX) / 2;
+              icy = (hMinY + hMaxY) / 2;
+              irx = (hMaxX - hMinX) / 2;
+              iry = (hMaxY - hMinY) / 2;
+              hasRings = true;
+            }
+          }
+
+          if (hasRings && orx > 20 && ory > 20 && irx > 20 && iry > 20) {
+            const avgOut = (orx + ory) * 0.5;
+            const avgIn = (irx + iry) * 0.5;
+            for (let y = 0; y < h; y++) {
+              for (let x = 0; x < w; x++) {
+                const p = y * w + x;
+                if (!ink[p]) continue;
+                const eIn = Math.hypot((x - icx) / irx, (y - icy) / iry);
+                const dInPx = Math.abs(eIn - 1) * avgIn;
+                const eOut = Math.hypot((x - ocx) / orx, (y - ocy) / ory);
+                const dOutPx = Math.abs(eOut - 1) * avgOut;
+                if (dInPx <= 3.6 || dOutPx <= 3.8 || eOut > 1.01) {
+                  ink[p] = 0;
+                  ringMask[p] = 1;
+                }
+              }
+            }
+          }
+        }
+
+        // 2. Componentes conexas (8 vecinos) sobre la tinta restante (sin los círculos)
+        const labels = new Int32Array(total);
+        const comps = [];
+        const bfsQ = new Int32Array(total);
+        const dx8 = [-1, 0, 1, -1, 1, -1, 0, 1];
+        const dy8 = [-1, -1, -1, 0, 0, 1, 1, 1];
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const p = y * w + x;
+            if (!ink[p] || labels[p] !== 0) continue;
+            const cid = comps.length + 1;
+            let cMinX = x, cMaxX = x, cMinY = y, cMaxY = y, cnt = 0;
+            let qh = 0, qt = 0;
+            labels[p] = cid;
+            bfsQ[qt++] = p;
+            while (qh < qt) {
+              const cur = bfsQ[qh++];
+              const cx0 = cur % w;
+              const cy0 = (cur - cx0) / w;
+              cnt++;
+              if (cx0 < cMinX) cMinX = cx0;
+              if (cx0 > cMaxX) cMaxX = cx0;
+              if (cy0 < cMinY) cMinY = cy0;
+              if (cy0 > cMaxY) cMaxY = cy0;
+              for (let d = 0; d < 8; d++) {
+                const nx = cx0 + dx8[d];
+                const ny = cy0 + dy8[d];
+                if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+                const np = ny * w + nx;
+                if (ink[np] && labels[np] === 0) {
+                  labels[np] = cid;
+                  bfsQ[qt++] = np;
+                }
+              }
+            }
+            if (cnt >= 5) {
+              comps.push({
+                cid,
+                minX: cMinX, maxX: cMaxX, minY: cMinY, maxY: cMaxY,
+                w: cMaxX - cMinX + 1, h: cMaxY - cMinY + 1,
+                count: cnt
+              });
+            }
+          }
+        }
+
+        if (comps.length === 0) {
+          resolve(null);
+          return;
+        }
+
+        // 3. Agrupación inteligente (Union-Find con límites para no unir íconos vecinos distintos)
+        const n = comps.length;
+        const parent = new Int32Array(n);
+        const gMinX = new Int32Array(n);
+        const gMaxX = new Int32Array(n);
+        const gMinY = new Int32Array(n);
+        const gMaxY = new Int32Array(n);
+        for (let i = 0; i < n; i++) {
+          parent[i] = i;
+          gMinX[i] = comps[i].minX;
+          gMaxX[i] = comps[i].maxX;
+          gMinY[i] = comps[i].minY;
+          gMaxY[i] = comps[i].maxY;
+        }
+
+        const find = (i) => {
+          while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; }
+          return i;
+        };
+        const union = (a, b) => {
+          const ra = find(a), rb = find(b);
+          if (ra === rb) return;
+          parent[rb] = ra;
+          if (gMinX[rb] < gMinX[ra]) gMinX[ra] = gMinX[rb];
+          if (gMaxX[rb] > gMaxX[ra]) gMaxX[ra] = gMaxX[rb];
+          if (gMinY[rb] < gMinY[ra]) gMinY[ra] = gMinY[rb];
+          if (gMaxY[rb] > gMaxY[ra]) gMaxY[ra] = gMaxY[rb];
+        };
+
+        const overlapFracSmaller = (a, b) => {
+          const ix = Math.max(0, Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX) + 1);
+          const iy = Math.max(0, Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY) + 1);
+          const inter = ix * iy;
+          const smaller = Math.min(a.w * a.h, b.w * b.h);
+          return smaller > 0 ? inter / smaller : 0;
+        };
+
+        const baseDim = Math.max(w, h);
+        const touchThresh = isMate ? 2.1 : 1.3;
+
+        // Pasada 1: Contención interna (letras dentro de un escudo/foto) o contacto directo
+        for (let i = 0; i < n; i++) {
+          const a = comps[i];
+          for (let j = i + 1; j < n; j++) {
+            const b = comps[j];
+            const gapX = Math.max(0, Math.max(a.minX - b.maxX, b.minX - a.maxX));
+            const gapY = Math.max(0, Math.max(a.minY - b.maxY, b.minY - a.maxY));
+            const gap = Math.hypot(gapX, gapY);
+            if (overlapFracSmaller(a, b) >= 0.45 || gap <= touchThresh) {
+              union(i, j);
+            }
+          }
+        }
+
+        // Pasada 2: Agrupar letras/números en palabras y frases sin encadenar íconos grandes
+        const letterMax = baseDim * 0.056; // ~36px sobre 640px
+        const letterGap = baseDim * 0.0125; // ~8px sobre 640px
+        const maxWordGroupDim = baseDim * (isMate ? 0.30 : 0.48);
+        for (let i = 0; i < n; i++) {
+          const a = comps[i];
+          if (Math.max(a.w, a.h) > letterMax) continue;
+          for (let j = i + 1; j < n; j++) {
+            const b = comps[j];
+            if (Math.max(b.w, b.h) > letterMax) continue;
+            const gapX = Math.max(0, Math.max(a.minX - b.maxX, b.minX - a.maxX));
+            const gapY = Math.max(0, Math.max(a.minY - b.maxY, b.minY - a.maxY));
+            const gap = Math.hypot(gapX, gapY);
+            if (gap > letterGap) continue;
+            const ra = find(i), rb = find(j);
+            if (ra === rb) continue;
+            const mergedW = Math.max(gMaxX[ra], gMaxX[rb]) - Math.min(gMinX[ra], gMinX[rb]) + 1;
+            const mergedH = Math.max(gMaxY[ra], gMaxY[rb]) - Math.min(gMinY[ra], gMinY[rb]) + 1;
+            if (Math.max(mergedW, mergedH) <= maxWordGroupDim) {
+              union(ra, rb);
+            }
+          }
+        }
+
+        // Mapear cada cid -> root group
+        const cidToRoot = new Int32Array(comps.length + 1);
+        const groupMap = new Map();
+        for (let i = 0; i < n; i++) {
+          const r = find(i);
+          cidToRoot[comps[i].cid] = r + 1;
+          if (!groupMap.has(r)) {
+            groupMap.set(r, {
+              root: r + 1,
+              minX: comps[i].minX, maxX: comps[i].maxX,
+              minY: comps[i].minY, maxY: comps[i].maxY,
+              count: comps[i].count
+            });
+          } else {
+            const g = groupMap.get(r);
+            if (comps[i].minX < g.minX) g.minX = comps[i].minX;
+            if (comps[i].maxX > g.maxX) g.maxX = comps[i].maxX;
+            if (comps[i].minY < g.minY) g.minY = comps[i].minY;
+            if (comps[i].maxY > g.maxY) g.maxY = comps[i].maxY;
+            g.count += comps[i].count;
+          }
+        }
+
+        // 4. Transformación de coordenadas de la imagen al lienzo 500x500 del estudio
+        const { cx, cy } = STUDIO_CONFIG;
+        let mapScaleX = 1, mapScaleY = 1, srcOriginX = 0, srcOriginY = 0, dstOriginX = cx, dstOriginY = cy;
+        let fixedRings = null;
+
+        if (isMate) {
+          const srcOuterR = hasRings ? ((orx + ory) * 0.5) : (Math.max(oMaxX - oMinX, oMaxY - oMinY) * 0.5);
+          const targetOuterR = 234;
+          const s = targetOuterR / Math.max(10, srcOuterR);
+          mapScaleX = s;
+          mapScaleY = s;
+          srcOriginX = ocx;
+          srcOriginY = ocy;
+          dstOriginX = cx;
+          dstOriginY = cy;
+          if (hasRings) {
+            const srcInnerR = (irx + iry) * 0.5;
+            const targetInnerR = Math.max(118, Math.min(188, srcInnerR * s));
+            fixedRings = {
+              rOuter: targetOuterR,
+              rInner: Number(targetInnerR.toFixed(1))
+            };
+          } else {
+            fixedRings = { rOuter: 232, rInner: 162 };
+          }
+        } else if (targetProduct === 'termo') {
+          const contentW = Math.max(10, oMaxX - oMinX + 1);
+          const contentH = Math.max(10, oMaxY - oMinY + 1);
+          const boxW = tpl.is360 ? 446 : 162;
+          const boxH = tpl.is360 ? 276 : 418;
+          const s = Math.min(boxW / contentW, boxH / contentH);
+          mapScaleX = s;
+          mapScaleY = s;
+          srcOriginX = (oMinX + oMaxX) / 2;
+          srcOriginY = (oMinY + oMaxY) / 2;
+          dstOriginX = cx;
+          dstOriginY = cy;
+        } else {
+          // Caja vertical (270 x 410 en 500x500)
+          const contentW = Math.max(10, oMaxX - oMinX + 1);
+          const contentH = Math.max(10, oMaxY - oMinY + 1);
+          const s = Math.min(244 / contentW, 382 / contentH);
+          mapScaleX = s;
+          mapScaleY = s;
+          srcOriginX = (oMinX + oMaxX) / 2;
+          srcOriginY = (oMinY + oMaxY) / 2;
+          dstOriginX = cx;
+          dstOriginY = cy;
+        }
+
+        // 5. Recortar cada grupo como PNG transparente independiente y convertirlo en capa editable
+        const baseSize = targetProduct === 'caja' ? 48 : 44;
+        const ts = Date.now();
+        const items = [];
+        const groupsList = Array.from(groupMap.values())
+          .filter(g => g.count >= 16)
+          .sort((a, b) => (a.minY - b.minY) || (a.minX - b.minX));
+
+        const pad = 2;
+        groupsList.forEach((g, idx) => {
+          const x0 = Math.max(0, g.minX - pad);
+          const y0 = Math.max(0, g.minY - pad);
+          const x1 = Math.min(w - 1, g.maxX + pad);
+          const y1 = Math.min(h - 1, g.maxY + pad);
+          const bw = x1 - x0 + 1;
+          const bh = y1 - y0 + 1;
+          if (bw < 3 || bh < 3) return;
+
+          const cropCanvas = document.createElement('canvas');
+          cropCanvas.width = bw;
+          cropCanvas.height = bh;
+          const cctx = cropCanvas.getContext('2d');
+          const outImg = cctx.createImageData(bw, bh);
+          const outBuf = outImg.data;
+
+          for (let yy = 0; yy < bh; yy++) {
+            const sy = y0 + yy;
+            for (let xx = 0; xx < bw; xx++) {
+              const sx = x0 + xx;
+              const sp = sy * w + sx;
+              const lbl = labels[sp];
+              if (lbl > 0 && cidToRoot[lbl] === g.root) {
+                const si4 = sp * 4;
+                const di4 = (yy * bw + xx) * 4;
+                const lum = (buf[si4] + buf[si4 + 1] + buf[si4 + 2]) / 3;
+                const srcAlpha = buf[si4 + 3];
+                const darkness = Math.max(0, Math.min(255, Math.round((255 - lum) * 1.15)));
+                const finalAlpha = Math.round((darkness * srcAlpha) / 255);
+                outBuf[di4] = 15;
+                outBuf[di4 + 1] = 15;
+                outBuf[di4 + 2] = 15;
+                outBuf[di4 + 3] = Math.min(255, Math.max(finalAlpha, 190));
+              }
+            }
+          }
+          cctx.putImageData(outImg, 0, 0);
+          const dataUrl = cropCanvas.toDataURL('image/png');
+
+          const centerSrcX = (x0 + x1) / 2;
+          const centerSrcY = (y0 + y1) / 2;
+          const svgX = dstOriginX + (centerSrcX - srcOriginX) * mapScaleX;
+          const svgY = dstOriginY + (centerSrcY - srcOriginY) * mapScaleY;
+          const svgW = Math.max(10, bw * mapScaleX);
+          const svgH = Math.max(10, bh * mapScaleY);
+          const maxSide = Math.max(svgW, svgH);
+          const itemScale = Number((maxSide / baseSize).toFixed(3));
+          const wRatio = Number((svgW / (baseSize * itemScale)).toFixed(3));
+          const hRatio = Number((svgH / (baseSize * itemScale)).toFixed(3));
+
+          items.push({
+            id: `tpl_el_${ts}_${idx}`,
+            type: 'icon',
+            graphicId: `${tpl.id}_el_${idx + 1}`,
+            name: `Elemento ${idx + 1} (${tpl.name.split('—')[0].trim()})`,
+            file: dataUrl,
+            fileBlack: dataUrl,
+            fileWhite: dataUrl,
+            isTemplateArtwork: true,
+            isTemplateElement: true,
+            angle: 0,
+            radius: 0,
+            rotation: 0,
+            scale: itemScale,
+            wRatio,
+            hRatio,
+            x: Number(svgX.toFixed(2)),
+            y: Number(svgY.toFixed(2))
+          });
+        });
+
+        if (items.length === 0) {
+          resolve(null);
+          return;
+        }
+
+        _extractedTemplateCache[cacheKey] = {
+          fixedRings,
+          items: items.map(it => ({ ...it }))
+        };
+
+        resolve({ fixedRings, items });
+      } catch (err) {
+        console.warn('Error segmentando plantilla editable:', err);
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = tpl.file;
+  });
+}
+
+function replaceActiveItemWithText() {
+  if (!studio.activeItemId) return;
+  const idx = studio.items.findIndex(i => i.id === studio.activeItemId);
+  if (idx === -1) return;
+  const old = studio.items[idx];
+  const { cx, cy, rRing } = STUDIO_CONFIG;
+  const targetX = old.x !== undefined ? old.x : cx;
+  const targetY = old.y !== undefined ? old.y : cy;
+
+  if (typeof saveStudioHistoryState === 'function') {
+    saveStudioHistoryState();
+  }
+
+  studio.items.splice(idx, 1);
+
+  const newId = `text_${Date.now()}`;
+  const angleRad = Math.atan2(targetY - cy, targetX - cx);
+  const angleDeg = (angleRad * 180) / Math.PI;
+  const newText = {
+    id: newId,
+    type: 'text',
+    text: 'TU TEXTO',
+    font: studio.selectedFont || 'Cinzel',
+    fontSize: 20,
+    arcPosition: 'straight',
+    angle: isNaN(angleDeg) ? 270 : angleDeg,
+    radius: rRing,
+    rotation: old.rotation || 0,
+    scale: 1.0,
+    x: targetX,
+    y: targetY
+  };
+
+  studio.items.push(newText);
+  studio.activeItemId = newId;
+  renderVirolaCanvas();
+  if (typeof renderTextLayersUI === 'function') renderTextLayersUI();
+  if (typeof updateActiveItemFloatingBar === 'function') updateActiveItemFloatingBar();
+  if (typeof switchRibbonTab === 'function') switchRibbonTab('text');
+
+  const input = document.getElementById('active-text-input');
+  if (input) {
+    input.value = newText.text;
+    input.focus();
+    input.select();
+  }
+  showNotificationToast('Elemento reemplazado por texto editable. Escribí tu nueva frase o número.', 'fa-font');
+}
+
+function replaceActiveItemWithDesign() {
+  if (!studio.activeItemId) return;
+  const idx = studio.items.findIndex(i => i.id === studio.activeItemId);
+  if (idx === -1) return;
+  const old = studio.items[idx];
+  window._pendingReplaceCoords = { x: old.x, y: old.y, rotation: old.rotation || 0 };
+
+  if (typeof saveStudioHistoryState === 'function') {
+    saveStudioHistoryState();
+  }
+
+  studio.items.splice(idx, 1);
+  studio.activeItemId = null;
+  renderVirolaCanvas();
+  if (typeof renderTextLayersUI === 'function') renderTextLayersUI();
+  if (typeof updateActiveItemFloatingBar === 'function') updateActiveItemFloatingBar();
+  if (typeof openDesignCatalogModal === 'function') {
+    openDesignCatalogModal();
+  } else if (typeof switchRibbonTab === 'function') {
+    switchRibbonTab('icons');
+  }
+  showNotificationToast('Elemento eliminado. Elegí el nuevo escudo o ícono para colocar en su lugar.', 'fa-shield-halved');
 }
 
 function applyImageTemplate(prodKey, tpl) {
@@ -1280,106 +1783,60 @@ function applyImageTemplate(prodKey, tpl) {
     }
   }
 
-  const { cx, cy } = STUDIO_CONFIG;
-  const ts = Date.now();
-  let itemConfig;
-
-  if (targetProduct === 'mate') {
-    itemConfig = {
-      id: `tpl_art_${ts}`,
-      type: 'icon',
-      graphicId: tpl.id,
-      name: tpl.name,
-      file: tpl.file,
-      fileBlack: tpl.file,
-      fileWhite: tpl.file,
-      isTemplateArtwork: true,
-      isFullVirolaTemplate: true,
-      angle: 0,
-      radius: 0,
-      rotation: 0,
-      scale: 10.55,
-      wRatio: 1.0,
-      hRatio: 1.0,
-      x: cx,
-      y: cy
-    };
-  } else if (targetProduct === 'termo') {
-    if (tpl.is360) {
-      itemConfig = {
-        id: `tpl_art_${ts}`,
-        type: 'icon',
-        graphicId: tpl.id,
-        name: tpl.name,
-        file: tpl.file,
-        fileBlack: tpl.file,
-        fileWhite: tpl.file,
-        isTemplateArtwork: true,
-        is360Template: true,
-        angle: 0,
-        radius: 0,
-        rotation: 0,
-        scale: 6.3,
-        wRatio: 1.28,
-        hRatio: 1.0,
-        x: cx,
-        y: cy
-      };
-    } else {
-      itemConfig = {
-        id: `tpl_art_${ts}`,
-        type: 'icon',
-        graphicId: tpl.id,
-        name: tpl.name,
-        file: tpl.file,
-        fileBlack: tpl.file,
-        fileWhite: tpl.file,
-        isTemplateArtwork: true,
-        angle: 0,
-        radius: 0,
-        rotation: 0,
-        scale: 9.0,
-        wRatio: 0.36,
-        hRatio: 1.0,
-        x: cx,
-        y: cy
-      };
-    }
-  } else {
-    // Caja vertical (270 x 410 en lienzo 500 x 500)
-    itemConfig = {
-      id: `tpl_art_${ts}`,
-      type: 'icon',
-      graphicId: tpl.id,
-      name: tpl.name,
-      file: tpl.file,
-      fileBlack: tpl.file,
-      fileWhite: tpl.file,
-      isTemplateArtwork: true,
-      angle: 0,
-      radius: 0,
-      rotation: 0,
-      scale: 7.4,
-      wRatio: 0.74,
-      hRatio: 1.0,
-      x: cx,
-      y: cy
-    };
-  }
-
-  studio.items = [itemConfig];
-  studio.activeItemId = null;
   studio.activeTemplateId = tpl.id;
   studio.activeTemplateName = tpl.name;
 
-  renderVirolaCanvas();
-  if (typeof renderTextLayersUI === 'function') renderTextLayersUI();
-  if (typeof updateActiveItemFloatingBar === 'function') updateActiveItemFloatingBar();
-  if (typeof updatePriceDisplay === 'function') updatePriceDisplay();
-  if (typeof updateEditorContextBar === 'function') updateEditorContextBar();
-  if (studio.viewMode === '360' && typeof render360Canvas === 'function') render360Canvas();
+  // Extraer automáticamente cada ícono, escudo, foto, número y frase como capa independiente editable
+  extractEditableTemplateFromImage(tpl, targetProduct).then((extracted) => {
+    // Verificar que el usuario no haya cambiado de plantilla mientras cargaba
+    if (studio.activeTemplateId !== tpl.id) return;
 
-  showNotificationToast(`Plantilla "${tpl.name}" cargada. Podés agregar tu nombre, textos o íconos libremente.`, 'fa-check');
+    if (extracted && Array.isArray(extracted.items) && extracted.items.length > 0) {
+      studio.templateFixedRings = targetProduct === 'mate' ? (extracted.fixedRings || { rOuter: 234, rInner: 162 }) : null;
+      studio.items = extracted.items;
+      studio.activeItemId = null;
+
+      renderVirolaCanvas();
+      if (typeof renderTextLayersUI === 'function') renderTextLayersUI();
+      if (typeof updateActiveItemFloatingBar === 'function') updateActiveItemFloatingBar();
+      if (typeof updatePriceDisplay === 'function') updatePriceDisplay();
+      if (typeof updateEditorContextBar === 'function') updateEditorContextBar();
+      if (studio.viewMode === '360' && typeof render360Canvas === 'function') render360Canvas();
+
+      showNotificationToast(`Plantilla "${tpl.name}" cargada con ${extracted.items.length} elementos editables. Hacé clic en cualquiera para moverlo, eliminarlo o reemplazarlo.`, 'fa-check');
+      return;
+    }
+
+    // Fallback seguro si no se pudo descomponer la imagen
+    const { cx, cy } = STUDIO_CONFIG;
+    const ts = Date.now();
+    studio.templateFixedRings = targetProduct === 'mate' ? { rOuter: 234, rInner: 162 } : null;
+    studio.items = [{
+      id: `tpl_art_${ts}`,
+      type: 'icon',
+      graphicId: tpl.id,
+      name: tpl.name,
+      file: tpl.file,
+      fileBlack: tpl.file,
+      fileWhite: tpl.file,
+      isTemplateArtwork: true,
+      isFullVirolaTemplate: targetProduct === 'mate',
+      angle: 0,
+      radius: 0,
+      rotation: 0,
+      scale: targetProduct === 'mate' ? 10.55 : (targetProduct === 'termo' ? (tpl.is360 ? 6.3 : 9.0) : 7.4),
+      wRatio: targetProduct === 'mate' ? 1.0 : (targetProduct === 'termo' ? (tpl.is360 ? 1.28 : 0.36) : 0.74),
+      hRatio: 1.0,
+      x: cx,
+      y: cy
+    }];
+    studio.activeItemId = null;
+    renderVirolaCanvas();
+    if (typeof renderTextLayersUI === 'function') renderTextLayersUI();
+    if (typeof updateActiveItemFloatingBar === 'function') updateActiveItemFloatingBar();
+    if (typeof updatePriceDisplay === 'function') updatePriceDisplay();
+    if (typeof updateEditorContextBar === 'function') updateEditorContextBar();
+  });
 }
 
 const PRODUCT_TEMPLATES = {
@@ -3539,6 +3996,7 @@ function confirmProductInFlow(prodKey) {
   studio.activeModelSubcat = 'all';
   studio.activeTemplateId = null;
   studio.activeTemplateName = null;
+  studio.templateFixedRings = null;
   studio.selectedTemplateCategory = null;
   studio.editorSection = 'custom';
   studio.templateSubView = 'categories';
@@ -4579,6 +5037,9 @@ function addVectorToVirola(itemId, catKey) {
   const angle = suggestedAngles[existingCount % suggestedAngles.length];
   const rad = (angle * Math.PI) / 180;
 
+  const pendingCoords = window._pendingReplaceCoords || null;
+  window._pendingReplaceCoords = null;
+
   const newItem = {
     id: 'icon_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
     type: 'icon',
@@ -4587,10 +5048,10 @@ function addVectorToVirola(itemId, catKey) {
     file: itemDef.file,
     angle: angle,
     radius: rRing,
-    rotation: 0,
+    rotation: pendingCoords && typeof pendingCoords.rotation === 'number' ? pendingCoords.rotation : 0,
     scale: 1.0,
-    x: cx + rRing * Math.cos(rad),
-    y: cy + rRing * Math.sin(rad)
+    x: pendingCoords && typeof pendingCoords.x === 'number' ? pendingCoords.x : (cx + rRing * Math.cos(rad)),
+    y: pendingCoords && typeof pendingCoords.y === 'number' ? pendingCoords.y : (cy + rRing * Math.sin(rad))
   };
 
   studio.items.push(newItem);
@@ -5187,7 +5648,10 @@ function renderVirolaCanvas() {
 
   // RENDER SEGÚN PRODUCTO: MATE, TERMO O CAJA
   if (studio.activeProduct === 'mate') {
-    const hasFullVirolaTpl = studio.items.some(i => i.isFullVirolaTemplate);
+    const fixedRings = studio.templateFixedRings;
+    const hasFullVirolaTpl = Boolean(fixedRings) || studio.items.some(i => i.isFullVirolaTemplate);
+    const activeOuterR = fixedRings ? fixedRings.rOuter : rOuter;
+    const activeInnerR = fixedRings ? fixedRings.rInner : rInner;
     // VIROLA CIRCULAR DE ALPACA MACIZA (MATE - 100% BITONO B&W)
     svg.innerHTML = `
       <defs>
@@ -5219,12 +5683,12 @@ function renderVirolaCanvas() {
         </mask>
 
         <clipPath id="metal-ring-clip">
-          <path d="M ${cx} ${cy - rOuter} 
-                   A ${rOuter} ${rOuter} 0 1 0 ${cx} ${cy + rOuter} 
-                   A ${rOuter} ${rOuter} 0 1 0 ${cx} ${cy - rOuter} Z
-                   M ${cx} ${cy - rInner} 
-                   A ${rInner} ${rInner} 0 1 1 ${cx} ${cy + rInner} 
-                   A ${rInner} ${rInner} 0 1 1 ${cx} ${cy - rInner} Z"
+          <path d="M ${cx} ${cy - activeOuterR} 
+                   A ${activeOuterR} ${activeOuterR} 0 1 0 ${cx} ${cy + activeOuterR} 
+                   A ${activeOuterR} ${activeOuterR} 0 1 0 ${cx} ${cy - activeOuterR} Z
+                   M ${cx} ${cy - activeInnerR} 
+                   A ${activeInnerR} ${activeInnerR} 0 1 1 ${cx} ${cy + activeInnerR} 
+                   A ${activeInnerR} ${activeInnerR} 0 1 1 ${cx} ${cy - activeInnerR} Z"
                 fill-rule="evenodd" />
         </clipPath>
 
@@ -5234,17 +5698,23 @@ function renderVirolaCanvas() {
       <!-- Fondo completamente blanco sin sombras ni gradientes -->
       <rect width="500" height="500" fill="#ffffff" />
 
-      <!-- Corona de la Virola: si hay plantilla completa de anillo, dejamos que se vea limpia sin doble borde interno -->
-      ${hasFullVirolaTpl
-        ? `<circle cx="${cx}" cy="${cy}" r="${rOuter + 4}" fill="#ffffff" stroke="rgba(0,0,0,0.08)" stroke-width="1.2" pointer-events="none" />`
-        : `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#ffffff" stroke="#000000" stroke-width="2.5" pointer-events="none" />
-           <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#ffffff" stroke="#000000" stroke-width="2.5" pointer-events="none" />`
+      <!-- Corona de la Virola:
+           Si hay plantilla seleccionada con sus propios 2 círculos (fixedRings), se elimina la virola anterior
+           y quedan fijos únicamente los dos círculos exactos de la plantilla -->
+      ${fixedRings
+        ? `<circle cx="${cx}" cy="${cy}" r="${activeOuterR}" fill="#ffffff" stroke="#000000" stroke-width="2.2" pointer-events="none" />
+           <circle cx="${cx}" cy="${cy}" r="${activeInnerR}" fill="#ffffff" stroke="#000000" stroke-width="2.2" pointer-events="none" />`
+        : (hasFullVirolaTpl
+          ? `<circle cx="${cx}" cy="${cy}" r="${rOuter + 4}" fill="#ffffff" stroke="rgba(0,0,0,0.08)" stroke-width="1.2" pointer-events="none" />`
+          : `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#ffffff" stroke="#000000" stroke-width="2.5" pointer-events="none" />
+             <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#ffffff" stroke="#000000" stroke-width="2.5" pointer-events="none" />`
+        )
       }
 
-      <!-- Ranuras concéntricas opcionales -->
-      ${circularLinesHtml}
+      <!-- Ranuras concéntricas opcionales (solo cuando no hay plantilla con círculos propios) -->
+      ${fixedRings ? '' : circularLinesHtml}
 
-      <!-- Grabados Láser (las plantillas completas de virola se muestran sin recorte interno para preservar detalles finos) -->
+      <!-- Grabados Láser (editables individualmente; sin recorte brusco cuando hay plantilla activa) -->
       <g class="virola-engravings-container" ${hasFullVirolaTpl ? '' : 'clip-path="url(#metal-ring-clip)"'}>
         <g class="virola-icons-layer">${iconsHtml}</g>
         <g class="virola-texts-layer">${textsHtml}</g>
@@ -6570,10 +7040,14 @@ function autoCenterAndBalanceVirola() {
 function resetVirolaStudio() {
   studio.items = [];
   studio.activeItemId = null;
+  studio.activeTemplateId = null;
+  studio.activeTemplateName = null;
+  studio.templateFixedRings = null;
   renderVirolaCanvas();
   renderTextLayersUI();
   updateActiveItemFloatingBar();
   updatePriceDisplay();
+  if (typeof updateEditorContextBar === 'function') updateEditorContextBar();
   if (studio.viewMode === '360') render360Canvas();
   showNotificationToast('Lienzo limpio. Podés comenzar tu diseño de cero.', 'fa-trash-can');
 }

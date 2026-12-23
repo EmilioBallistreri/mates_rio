@@ -31,7 +31,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css?v=20261223-ux" />
+  <link rel="stylesheet" href="css/styles.css?v=20261223-tpl" />
 
   <!-- Immediate Theme Initializer (Modo Claro Exclusivo) -->
   <script>
@@ -891,6 +891,13 @@
               title="Girar 15° a la izquierda"><i class="fas fa-rotate-left"></i></button>
             <button type="button" class="item-quick-btn" onclick="stepItemRotation(15)"
               title="Girar 15° a la derecha"><i class="fas fa-rotate-right"></i></button>
+
+            <div class="active-item-divider"></div>
+
+            <button type="button" class="item-quick-btn item-quick-btn-label" onclick="replaceActiveItemWithText()"
+              title="Reemplazar este elemento por un texto editable"><i class="fas fa-font"></i> <span>Texto</span></button>
+            <button type="button" class="item-quick-btn item-quick-btn-label" onclick="replaceActiveItemWithDesign()"
+              title="Reemplazar este elemento por otro escudo o diseño"><i class="fas fa-arrows-rotate"></i> <span>Reemplazar</span></button>
 
             <div class="active-item-divider"></div>
 
@@ -1815,10 +1822,10 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts -->
-  <script src="js/products.js?v=20261223-ux"></script>
-  <script src="js/mercadopago-checkout.js?v=20261223-ux"></script>
-  <script src="js/app.js?v=20261223-ux"></script>
-  <script src="js/customizer-studio.js?v=20261223-ux"></script>
+  <script src="js/products.js?v=20261223-tpl"></script>
+  <script src="js/mercadopago-checkout.js?v=20261223-tpl"></script>
+  <script src="js/app.js?v=20261223-tpl"></script>
+  <script src="js/customizer-studio.js?v=20261223-tpl"></script>
   <script src="https://sdk.mercadopago.com/js/v2" async defer></script>
 </body>
 
