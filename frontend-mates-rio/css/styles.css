@@ -22206,7 +22206,7 @@ body.theme-inverted .hero-slide.hero-slide--dark-bg .hero-description {
   border-color: #09090b !important;
 }
 
-/* 2. Circulito contador del botón de carrito: fondo blanco, contorno negro, número negro legible */
+/* 2. Circulito contador del botón de carrito y botón flotante siempre visibles y nítidos */
 .cart-count-badge,
 body.theme-light .cart-count-badge,
 body.theme-inverted .cart-count-badge,
@@ -22218,6 +22218,31 @@ body.theme-inverted .cart-count-badge,
   border: 2px solid #09090b !important;
   font-weight: 800 !important;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+body.theme-light .floating-cart-btn,
+body.theme-inverted .floating-cart-btn,
+#floating-cart-btn {
+  background: #09090b !important;
+  color: #ffffff !important;
+  border: 1.5px solid #09090b !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24) !important;
+}
+
+body.theme-light .floating-cart-btn:hover,
+body.theme-inverted .floating-cart-btn:hover,
+#floating-cart-btn:hover {
+  background: #27272a !important;
+  border-color: #27272a !important;
+}
+
+body.theme-light .floating-cart-btn .floating-cart-icon-wrap,
+body.theme-inverted .floating-cart-btn .floating-cart-icon-wrap,
+body.theme-light .floating-cart-btn i,
+body.theme-inverted .floating-cart-btn i,
+#floating-cart-btn i {
+  color: #ffffff !important;
+  font-size: 1.2rem !important;
 }
 
 /* 3. Ancho cómodo del pop-up Productos y nombre Bombillas/Bombillones sin desbordes */

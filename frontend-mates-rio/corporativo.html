@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css?v=20261223-home" />
+  <link rel="stylesheet" href="css/styles.css?v=20261223-corp" />
 
   <!-- Immediate Theme Initializer (Modo Claro Exclusivo) -->
   <script>
@@ -254,7 +254,7 @@
       </li>
       <li class="mobile-nav-item">
         <a href="blogs.html" onclick="closeMobileDrawer()">
-          <span><i class="fas fa-play-circle" style="width: 22px; color: var(--accent-gold);"></i> Blogs & Videos</span>
+          <span><i class="fas fa-play-circle" style="width: 22px; color: var(--accent-gold);"></i> Vlogs & Videos</span>
         </a>
       </li>
       <li class="mobile-nav-item">
@@ -651,7 +651,7 @@
             <li><a href="mayorista.html">Portal Mayorista B2B</a></li>
             <li><a href="promos.html">Promos &amp; Ofertas</a></li>
             <li><a href="corporativo.html">Ventas Corporativas</a></li>
-            <li><a href="blogs.html">Blogs &amp; Videos Oficiales</a></li>
+            <li><a href="blogs.html">Vlogs &amp; Videos Oficiales</a></li>
             <li><a href="contacto.html">Quiénes Somos &amp; Contacto</a></li>
           </ul>
         </div>
@@ -897,9 +897,61 @@
     </div>
   </div>
 
-  <!-- Floating Cart Button -->
+  <!-- Back to Top Button -->
+  <button class="back-to-top-btn" id="back-to-top-btn" aria-label="Volver arriba" title="Volver al inicio">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <!-- Floating WhatsApp Button & Chat Popup (igual al Inicio) -->
+  <div class="floating-whatsapp-container">
+    <div class="whatsapp-chat-popup" id="whatsapp-chat-popup">
+      <div class="chat-popup-header">
+        <img src="assets/images/logo.jpg" alt="Asesor Mates Río" class="chat-avatar" />
+        <div class="chat-title-info">
+          <h5>Mates Río</h5>
+          <span class="chat-status">En línea ahora</span>
+        </div>
+        <button class="chat-popup-close" onclick="toggleWhatsAppChat()" aria-label="Cerrar chat">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="chat-popup-body">
+        <div class="chat-bubble">
+          ¡Hola! 👋 Bienvenido a <b>Mates Río Corporativo</b>. ¿Querés cotizar regalos empresariales o mates grabados con el logo de tu marca?
+          <time>Ahora</time>
+        </div>
+
+        <div class="chat-quick-options">
+          <button class="chat-quick-chip" onclick="startDirectWhatsAppChat('¡Hola Mates Río! Quisiera solicitar un presupuesto corporativo para mi empresa.')">
+            🏢 Solicitar presupuesto corporativo
+          </button>
+          <button class="chat-quick-chip" onclick="startDirectWhatsAppChat('¡Hola Mates Río! Quisiera consultar por mates y termos grabados con nuestro logo.')">
+            ✨ Grabado con logo empresarial
+          </button>
+          <button class="chat-quick-chip" onclick="startDirectWhatsAppChat('¡Hola! ¿Cuáles son los plazos de entrega y envíos para pedidos corporativos?')">
+            🚚 Plazos y envíos corporativos
+          </button>
+        </div>
+      </div>
+
+      <div class="chat-popup-footer">
+        <button class="chat-start-btn" onclick="startDirectWhatsAppChat('¡Hola Mates Río! Quisiera asesoramiento para un pedido corporativo.')">
+          <i class="fab fa-whatsapp"></i> Iniciar conversación libre
+        </button>
+      </div>
+    </div>
+
+    <button class="floating-whatsapp-btn" onclick="toggleWhatsAppChat()" aria-label="Abrir asesor por WhatsApp" title="¿Necesitás ayuda? Escribinos por WhatsApp">
+      <i class="fab fa-whatsapp"></i>
+    </button>
+  </div>
+
+  <!-- Floating Cart Button (misma estructura que en toda la web) -->
   <button class="floating-cart-btn" id="floating-cart-btn" onclick="openCartDrawer()" title="Ver Carrito de Compras" aria-label="Ver Carrito de Compras">
-    <i class="fas fa-shopping-bag"></i>
+    <div class="floating-cart-icon-wrap">
+      <i class="fas fa-shopping-bag"></i>
+    </div>
     <span class="floating-cart-badge" id="floating-cart-badge">0</span>
   </button>
 
@@ -907,10 +959,10 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts -->
-  <script src="js/products.js?v=20261221-mob"></script>
-  <script src="https://sdk.mercadopago.com/js/v2"></script>
-  <script src="js/mercadopago-checkout.js?v=20261221-mob"></script>
-  <script src="js/app.js?v=20261221-mob"></script>
+  <script src="js/products.js?v=20261223-corp"></script>
+  <script src="js/mercadopago-checkout.js?v=20261223-corp"></script>
+  <script src="js/app.js?v=20261223-corp"></script>
+  <script src="https://sdk.mercadopago.com/js/v2" async defer></script>
 </body>
 </html>
 
