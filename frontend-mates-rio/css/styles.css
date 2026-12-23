@@ -22337,3 +22337,202 @@ body.theme-inverted .cart-count-badge,
     height: auto;
   }
 }
+
+/* ==========================================================================
+   SECCIÓN PRODUCTOS: CIRCULITOS DE COLORES, CARRUSEL AUTOMÁTICO Y "NO TIENE IMAGEN"
+   ========================================================================== */
+
+/* Estado limpio "No tiene imagen" en tarjetas de producto, Vista Rápida y Carrito */
+.product-image-wrap--empty {
+  background: #f4f4f5 !important;
+  border-bottom: 1px solid #e4e4e7;
+}
+
+.product-no-image-box,
+.qv-no-image-box {
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #f4f4f5;
+  color: #71717a;
+  text-align: center;
+  padding: 20px;
+  user-select: none;
+}
+
+.qv-no-image-box {
+  min-height: 320px;
+  border-radius: 12px;
+}
+
+.product-no-image-box i,
+.qv-no-image-box i {
+  font-size: 2.1rem;
+  color: #a1a1aa;
+}
+
+.product-no-image-box span,
+.qv-no-image-box span {
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: #52525b;
+  text-transform: uppercase;
+}
+
+.cart-item-no-img {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4f4f5;
+  color: #a1a1aa;
+  font-size: 1.25rem;
+}
+
+/* Transición suave y controles discretos del carrusel automático en tarjetas */
+.product-img {
+  transition: opacity 0.22s ease, transform 0.35s ease !important;
+}
+
+.product-img.is-swapping {
+  opacity: 0.22 !important;
+}
+
+.card-carousel-dots {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(9, 9, 11, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.card-carousel-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(9, 9, 11, 0.25);
+  transition: width 0.22s ease, background 0.22s ease;
+}
+
+.card-carousel-dot.active {
+  width: 14px;
+  border-radius: 999px;
+  background: #09090b;
+}
+
+.card-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(9, 9, 11, 0.14);
+  color: #09090b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 0.2s ease, background 0.18s ease, color 0.18s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.product-card:hover .card-carousel-arrow {
+  opacity: 1;
+}
+
+.card-carousel-arrow:hover {
+  background: #09090b;
+  color: #ffffff;
+  border-color: #09090b;
+}
+
+.card-carousel-prev {
+  left: 8px;
+}
+
+.card-carousel-next {
+  right: 8px;
+}
+
+/* Circulitos selectores de color debajo del nombre del producto (estilo tienda smartphones) */
+.card-color-swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 8px;
+  min-height: 24px;
+  flex-wrap: wrap;
+}
+
+.card-color-dots-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.card-color-dot {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1.5px solid #cbd5e1;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.card-color-dot:hover {
+  transform: scale(1.16);
+}
+
+.card-color-dot.active {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.6px #09090b;
+  transform: scale(1.08);
+}
+
+.card-color-active-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #52525b;
+  letter-spacing: 0.2px;
+  line-height: 1.1;
+}
+
+@media (max-width: 768px) {
+  .card-carousel-arrow {
+    display: none;
+  }
+
+  .card-color-dot {
+    width: 15px;
+    height: 15px;
+  }
+
+  .card-color-active-name {
+    font-size: 0.68rem;
+  }
+}

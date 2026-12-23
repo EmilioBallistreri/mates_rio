@@ -21,7 +21,27 @@ const PRODUCTS_DATA = [
       "assets/images/products/imp_liso/2.jpg",
       "assets/images/products/imp_liso/3.jpg",
       "assets/images/products/imp_liso/4.jpg",
-      "assets/images/products/imp_liso/5.jpg"
+      "assets/images/products/imp_liso/5.jpg",
+      "assets/images/products/imp_liso/6.jpg",
+      "assets/images/products/imp_liso/7.jpg",
+      "assets/images/products/imp_liso/8.jpg",
+      "assets/images/products/imp_liso/9.jpg",
+      "assets/images/products/imp_liso/10.jpg",
+      "assets/images/products/imp_liso/11.jpg",
+      "assets/images/products/imp_liso/12.jpg",
+      "assets/images/products/imp_liso/13.jpg",
+      "assets/images/products/imp_liso/14.jpg",
+      "assets/images/products/imp_liso/15.jpg",
+      "assets/images/products/imp_liso/16.jpg",
+      "assets/images/products/imp_liso/17.jpg",
+      "assets/images/products/imp_liso/18.jpg",
+      "assets/images/products/imp_liso/19.jpg",
+      "assets/images/products/imp_liso/20.jpg",
+      "assets/images/products/imp_liso/21.jpg",
+      "assets/images/products/imp_liso/22.jpg",
+      "assets/images/products/imp_liso/23.jpg",
+      "assets/images/products/imp_liso/24.jpg",
+      "assets/images/products/imp_liso/25.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -48,7 +68,44 @@ const PRODUCTS_DATA = [
       "t301": 18800
     },
     "sku": "MR-MAT-001",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/imp_liso/1.jpg",
+        "assets/images/products/imp_liso/2.jpg",
+        "assets/images/products/imp_liso/3.jpg",
+        "assets/images/products/imp_liso/4.jpg",
+        "assets/images/products/imp_liso/5.jpg"
+      ],
+      "Amaderado": [
+        "assets/images/products/imp_liso/6.jpg",
+        "assets/images/products/imp_liso/7.jpg",
+        "assets/images/products/imp_liso/8.jpg",
+        "assets/images/products/imp_liso/9.jpg",
+        "assets/images/products/imp_liso/10.jpg"
+      ],
+      "Blanco": [
+        "assets/images/products/imp_liso/11.jpg",
+        "assets/images/products/imp_liso/12.jpg",
+        "assets/images/products/imp_liso/13.jpg",
+        "assets/images/products/imp_liso/14.jpg",
+        "assets/images/products/imp_liso/15.jpg"
+      ],
+      "Rosa": [
+        "assets/images/products/imp_liso/16.jpg",
+        "assets/images/products/imp_liso/17.jpg",
+        "assets/images/products/imp_liso/18.jpg",
+        "assets/images/products/imp_liso/19.jpg",
+        "assets/images/products/imp_liso/20.jpg"
+      ],
+      "Borravino": [
+        "assets/images/products/imp_liso/21.jpg",
+        "assets/images/products/imp_liso/22.jpg",
+        "assets/images/products/imp_liso/23.jpg",
+        "assets/images/products/imp_liso/24.jpg",
+        "assets/images/products/imp_liso/25.jpg"
+      ]
+    }
   },
   {
     "id": "mate-imp-cincelado",
@@ -65,7 +122,14 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_cincelado/1.jpg",
       "assets/images/products/imp_cincelado/2.jpg",
-      "assets/images/products/imp_cincelado/3.jpg"
+      "assets/images/products/imp_cincelado/3.jpg",
+      "assets/images/products/imp_cincelado/4.jpg",
+      "assets/images/products/imp_cincelado/5.jpg",
+      "assets/images/products/imp_cincelado/6.jpg",
+      "assets/images/products/imp_cincelado/7.jpg",
+      "assets/images/products/imp_cincelado/8.jpg",
+      "assets/images/products/imp_cincelado/9.jpg",
+      "assets/images/products/imp_cincelado/10.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -90,7 +154,23 @@ const PRODUCTS_DATA = [
       "t301": 31000
     },
     "sku": "MR-MAT-002",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/imp_cincelado/1.jpg",
+        "assets/images/products/imp_cincelado/2.jpg",
+        "assets/images/products/imp_cincelado/3.jpg",
+        "assets/images/products/imp_cincelado/4.jpg",
+        "assets/images/products/imp_cincelado/5.jpg"
+      ],
+      "Borravino": [
+        "assets/images/products/imp_cincelado/6.jpg",
+        "assets/images/products/imp_cincelado/7.jpg",
+        "assets/images/products/imp_cincelado/8.jpg",
+        "assets/images/products/imp_cincelado/9.jpg",
+        "assets/images/products/imp_cincelado/10.jpg"
+      ]
+    }
   },
   {
     "id": "mate-imp-repujado",
@@ -107,7 +187,14 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_repujado/1.jpg",
       "assets/images/products/imp_repujado/2.jpg",
-      "assets/images/products/imp_repujado/3.jpg"
+      "assets/images/products/imp_repujado/3.jpg",
+      "assets/images/products/imp_repujado/4.jpg",
+      "assets/images/products/imp_repujado/5.jpg",
+      "assets/images/products/imp_repujado/6.jpg",
+      "assets/images/products/imp_repujado/7.jpg",
+      "assets/images/products/imp_repujado/8.jpg",
+      "assets/images/products/imp_repujado/9.jpg",
+      "assets/images/products/imp_repujado/10.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -132,7 +219,23 @@ const PRODUCTS_DATA = [
       "t301": 23700
     },
     "sku": "MR-MAT-003",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/imp_repujado/1.jpg",
+        "assets/images/products/imp_repujado/2.jpg",
+        "assets/images/products/imp_repujado/3.jpg",
+        "assets/images/products/imp_repujado/4.jpg",
+        "assets/images/products/imp_repujado/5.jpg"
+      ],
+      "Borravino": [
+        "assets/images/products/imp_repujado/6.jpg",
+        "assets/images/products/imp_repujado/7.jpg",
+        "assets/images/products/imp_repujado/8.jpg",
+        "assets/images/products/imp_repujado/9.jpg",
+        "assets/images/products/imp_repujado/10.jpg"
+      ]
+    }
   },
   {
     "id": "mate-imp-liso-base",
@@ -149,7 +252,9 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_liso_con_base/1.jpg",
       "assets/images/products/imp_liso_con_base/2.jpg",
-      "assets/images/products/imp_liso_con_base/3.jpg"
+      "assets/images/products/imp_liso_con_base/3.jpg",
+      "assets/images/products/imp_liso_con_base/4.jpg",
+      "assets/images/products/imp_liso_con_base/5.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -174,7 +279,16 @@ const PRODUCTS_DATA = [
       "t301": 31000
     },
     "sku": "MR-MAT-004",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/imp_liso_con_base/1.jpg",
+        "assets/images/products/imp_liso_con_base/2.jpg",
+        "assets/images/products/imp_liso_con_base/3.jpg",
+        "assets/images/products/imp_liso_con_base/4.jpg",
+        "assets/images/products/imp_liso_con_base/5.jpg"
+      ]
+    }
   },
   {
     "id": "mate-imp-liso-base-bolitas",
@@ -191,7 +305,9 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_liso_con_base_y_bolitas/1.jpg",
       "assets/images/products/imp_liso_con_base_y_bolitas/2.jpg",
-      "assets/images/products/imp_liso_con_base_y_bolitas/3.jpg"
+      "assets/images/products/imp_liso_con_base_y_bolitas/3.jpg",
+      "assets/images/products/imp_liso_con_base_y_bolitas/4.jpg",
+      "assets/images/products/imp_liso_con_base_y_bolitas/5.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -216,7 +332,16 @@ const PRODUCTS_DATA = [
       "t301": 32200
     },
     "sku": "MR-MAT-005",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/imp_liso_con_base_y_bolitas/1.jpg",
+        "assets/images/products/imp_liso_con_base_y_bolitas/2.jpg",
+        "assets/images/products/imp_liso_con_base_y_bolitas/3.jpg",
+        "assets/images/products/imp_liso_con_base_y_bolitas/4.jpg",
+        "assets/images/products/imp_liso_con_base_y_bolitas/5.jpg"
+      ]
+    }
   },
   {
     "id": "mate-imp-cincelado-base",
@@ -233,7 +358,9 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_cincelado_con_base/1.jpg",
       "assets/images/products/imp_cincelado_con_base/2.jpg",
-      "assets/images/products/imp_cincelado_con_base/3.jpg"
+      "assets/images/products/imp_cincelado_con_base/3.jpg",
+      "assets/images/products/imp_cincelado_con_base/4.jpg",
+      "assets/images/products/imp_cincelado_con_base/5.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -258,7 +385,16 @@ const PRODUCTS_DATA = [
       "t301": 43100
     },
     "sku": "MR-MAT-006",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/imp_cincelado_con_base/1.jpg",
+        "assets/images/products/imp_cincelado_con_base/2.jpg",
+        "assets/images/products/imp_cincelado_con_base/3.jpg",
+        "assets/images/products/imp_cincelado_con_base/4.jpg",
+        "assets/images/products/imp_cincelado_con_base/5.jpg"
+      ]
+    }
   },
   {
     "id": "mate-imp-cincelado-base-bolitas",
@@ -275,7 +411,9 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_cincelado_con_base_y_bolita/1.jpg",
       "assets/images/products/imp_cincelado_con_base_y_bolita/2.jpg",
-      "assets/images/products/imp_cincelado_con_base_y_bolita/3.jpg"
+      "assets/images/products/imp_cincelado_con_base_y_bolita/3.jpg",
+      "assets/images/products/imp_cincelado_con_base_y_bolita/4.jpg",
+      "assets/images/products/imp_cincelado_con_base_y_bolita/5.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -300,7 +438,16 @@ const PRODUCTS_DATA = [
       "t301": 44300
     },
     "sku": "MR-MAT-007",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/imp_cincelado_con_base_y_bolita/1.jpg",
+        "assets/images/products/imp_cincelado_con_base_y_bolita/2.jpg",
+        "assets/images/products/imp_cincelado_con_base_y_bolita/3.jpg",
+        "assets/images/products/imp_cincelado_con_base_y_bolita/4.jpg",
+        "assets/images/products/imp_cincelado_con_base_y_bolita/5.jpg"
+      ]
+    }
   },
   {
     "id": "mate-imp-repujado-base",
@@ -317,7 +464,9 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_imperial_repujado_con_base/1.jpg",
       "assets/images/products/imp_imperial_repujado_con_base/2.jpg",
-      "assets/images/products/imp_imperial_repujado_con_base/3.jpg"
+      "assets/images/products/imp_imperial_repujado_con_base/3.jpg",
+      "assets/images/products/imp_imperial_repujado_con_base/4.jpg",
+      "assets/images/products/imp_imperial_repujado_con_base/5.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -342,7 +491,16 @@ const PRODUCTS_DATA = [
       "t301": 35800
     },
     "sku": "MR-MAT-008",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/imp_imperial_repujado_con_base/1.jpg",
+        "assets/images/products/imp_imperial_repujado_con_base/2.jpg",
+        "assets/images/products/imp_imperial_repujado_con_base/3.jpg",
+        "assets/images/products/imp_imperial_repujado_con_base/4.jpg",
+        "assets/images/products/imp_imperial_repujado_con_base/5.jpg"
+      ]
+    }
   },
   {
     "id": "mate-imp-repujado-base-bolitas",
@@ -359,7 +517,9 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_repujado_con_base_y_bolita/1.jpg",
       "assets/images/products/imp_repujado_con_base_y_bolita/2.jpg",
-      "assets/images/products/imp_repujado_con_base_y_bolita/3.jpg"
+      "assets/images/products/imp_repujado_con_base_y_bolita/3.jpg",
+      "assets/images/products/imp_repujado_con_base_y_bolita/4.jpg",
+      "assets/images/products/imp_repujado_con_base_y_bolita/5.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -384,7 +544,16 @@ const PRODUCTS_DATA = [
       "t301": 37000
     },
     "sku": "MR-MAT-009",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/imp_repujado_con_base_y_bolita/1.jpg",
+        "assets/images/products/imp_repujado_con_base_y_bolita/2.jpg",
+        "assets/images/products/imp_repujado_con_base_y_bolita/3.jpg",
+        "assets/images/products/imp_repujado_con_base_y_bolita/4.jpg",
+        "assets/images/products/imp_repujado_con_base_y_bolita/5.jpg"
+      ]
+    }
   },
   {
     "id": "mate-imp-repujado-cincelado",
@@ -401,7 +570,9 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_repujado_y_cincelado/1.jpg",
       "assets/images/products/imp_repujado_y_cincelado/2.jpg",
-      "assets/images/products/imp_repujado_y_cincelado/3.jpg"
+      "assets/images/products/imp_repujado_y_cincelado/3.jpg",
+      "assets/images/products/imp_repujado_y_cincelado/4.jpg",
+      "assets/images/products/imp_repujado_y_cincelado/5.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -426,7 +597,16 @@ const PRODUCTS_DATA = [
       "t301": 35800
     },
     "sku": "MR-MAT-010",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/imp_repujado_y_cincelado/1.jpg",
+        "assets/images/products/imp_repujado_y_cincelado/2.jpg",
+        "assets/images/products/imp_repujado_y_cincelado/3.jpg",
+        "assets/images/products/imp_repujado_y_cincelado/4.jpg",
+        "assets/images/products/imp_repujado_y_cincelado/5.jpg"
+      ]
+    }
   },
   {
     "id": "mate-imp-repujado-cincelado-base",
@@ -443,7 +623,9 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_repujado_y_cincelado_con_base/1.jpg",
       "assets/images/products/imp_repujado_y_cincelado_con_base/2.jpg",
-      "assets/images/products/imp_repujado_y_cincelado_con_base/3.jpg"
+      "assets/images/products/imp_repujado_y_cincelado_con_base/3.jpg",
+      "assets/images/products/imp_repujado_y_cincelado_con_base/4.jpg",
+      "assets/images/products/imp_repujado_y_cincelado_con_base/5.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -468,7 +650,16 @@ const PRODUCTS_DATA = [
       "t301": 47900
     },
     "sku": "MR-MAT-011",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/imp_repujado_y_cincelado_con_base/1.jpg",
+        "assets/images/products/imp_repujado_y_cincelado_con_base/2.jpg",
+        "assets/images/products/imp_repujado_y_cincelado_con_base/3.jpg",
+        "assets/images/products/imp_repujado_y_cincelado_con_base/4.jpg",
+        "assets/images/products/imp_repujado_y_cincelado_con_base/5.jpg"
+      ]
+    }
   },
   {
     "id": "mate-imp-repujado-cincelado-base-bolitas",
@@ -485,7 +676,9 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/1.jpg",
       "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/2.jpg",
-      "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/3.jpg"
+      "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/3.jpg",
+      "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/4.jpg",
+      "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/5.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -510,7 +703,16 @@ const PRODUCTS_DATA = [
       "t301": 49100
     },
     "sku": "MR-MAT-012",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/1.jpg",
+        "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/2.jpg",
+        "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/3.jpg",
+        "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/4.jpg",
+        "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/5.jpg"
+      ]
+    }
   },
   {
     "id": "mate-imp-cuero-crudo",
@@ -527,17 +729,16 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_cuero_crudo/1.jpg",
       "assets/images/products/imp_cuero_crudo/2.jpg",
-      "assets/images/products/imp_cuero_crudo/3.jpg"
+      "assets/images/products/imp_cuero_crudo/3.jpg",
+      "assets/images/products/imp_cuero_crudo/4.jpg",
+      "assets/images/products/imp_cuero_crudo/5.jpg"
     ],
     "hasRealPhoto": true,
-    "colors": [
-      "Cuero Crudo"
-    ],
+    "colors": [],
     "description": "Mate imperial en auténtico cuero crudo natural con virola de alpaca.",
     "specs": {
       "Precio transferencia": "$ 64.700",
-      "Categoría": "Mates • Imperiales",
-      "Colores disponibles": "Cuero Crudo"
+      "Categoría": "Mates • Imperiales"
     },
     "featured": false,
     "inStock": true,
@@ -550,7 +751,8 @@ const PRODUCTS_DATA = [
       "t301": 25500
     },
     "sku": "MR-MAT-013",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-imp-cuero-crudo-cincelado",
@@ -567,17 +769,16 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_cuero_crudo_cincelado/1.jpg",
       "assets/images/products/imp_cuero_crudo_cincelado/2.jpg",
-      "assets/images/products/imp_cuero_crudo_cincelado/3.jpg"
+      "assets/images/products/imp_cuero_crudo_cincelado/3.jpg",
+      "assets/images/products/imp_cuero_crudo_cincelado/4.jpg",
+      "assets/images/products/imp_cuero_crudo_cincelado/5.jpg"
     ],
     "hasRealPhoto": true,
-    "colors": [
-      "Cuero Crudo"
-    ],
+    "colors": [],
     "description": "Mate imperial de cuero crudo natural con virola de alpaca cincelada a mano.",
     "specs": {
       "Precio transferencia": "$ 95.400",
-      "Categoría": "Mates • Imperiales",
-      "Colores disponibles": "Cuero Crudo"
+      "Categoría": "Mates • Imperiales"
     },
     "featured": false,
     "inStock": true,
@@ -590,7 +791,8 @@ const PRODUCTS_DATA = [
       "t301": 37600
     },
     "sku": "MR-MAT-014",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-imp-cuero-crudo-base",
@@ -607,17 +809,16 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_cuero_crudo_con_base/1.jpg",
       "assets/images/products/imp_cuero_crudo_con_base/2.jpg",
-      "assets/images/products/imp_cuero_crudo_con_base/3.jpg"
+      "assets/images/products/imp_cuero_crudo_con_base/3.jpg",
+      "assets/images/products/imp_cuero_crudo_con_base/4.jpg",
+      "assets/images/products/imp_cuero_crudo_con_base/5.jpg"
     ],
     "hasRealPhoto": true,
-    "colors": [
-      "Cuero Crudo"
-    ],
+    "colors": [],
     "description": "Mate imperial en cuero crudo con base metálica artesanal y guarda pampa.",
     "specs": {
       "Precio transferencia": "$ 95.400",
-      "Categoría": "Mates • Imperiales",
-      "Colores disponibles": "Cuero Crudo"
+      "Categoría": "Mates • Imperiales"
     },
     "featured": false,
     "inStock": true,
@@ -630,7 +831,8 @@ const PRODUCTS_DATA = [
       "t301": 37600
     },
     "sku": "MR-MAT-015",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-imp-cuero-crudo-base-bolita",
@@ -647,17 +849,16 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_cuero_crudo_con_base_y_bolita/1.jpg",
       "assets/images/products/imp_cuero_crudo_con_base_y_bolita/2.jpg",
-      "assets/images/products/imp_cuero_crudo_con_base_y_bolita/3.jpg"
+      "assets/images/products/imp_cuero_crudo_con_base_y_bolita/3.jpg",
+      "assets/images/products/imp_cuero_crudo_con_base_y_bolita/4.jpg",
+      "assets/images/products/imp_cuero_crudo_con_base_y_bolita/5.jpg"
     ],
     "hasRealPhoto": true,
-    "colors": [
-      "Cuero Crudo"
-    ],
+    "colors": [],
     "description": "Mate imperial de cuero crudo con base labrada y patas con bolitas.",
     "specs": {
       "Precio transferencia": "$ 98.500",
-      "Categoría": "Mates • Imperiales",
-      "Colores disponibles": "Cuero Crudo"
+      "Categoría": "Mates • Imperiales"
     },
     "featured": false,
     "inStock": true,
@@ -670,7 +871,8 @@ const PRODUCTS_DATA = [
       "t301": 38800
     },
     "sku": "MR-MAT-016",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-imp-cuero-crudo-cincelado-base",
@@ -687,17 +889,16 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_cuero_crudo_cincelado_con_base/1.jpg",
       "assets/images/products/imp_cuero_crudo_cincelado_con_base/2.jpg",
-      "assets/images/products/imp_cuero_crudo_cincelado_con_base/3.jpg"
+      "assets/images/products/imp_cuero_crudo_cincelado_con_base/3.jpg",
+      "assets/images/products/imp_cuero_crudo_cincelado_con_base/4.jpg",
+      "assets/images/products/imp_cuero_crudo_cincelado_con_base/5.jpg"
     ],
     "hasRealPhoto": true,
-    "colors": [
-      "Cuero Crudo"
-    ],
+    "colors": [],
     "description": "Mate imperial de cuero crudo con virola cincelada a mano y base metálica.",
     "specs": {
       "Precio transferencia": "$ 126.200",
-      "Categoría": "Mates • Imperiales",
-      "Colores disponibles": "Cuero Crudo"
+      "Categoría": "Mates • Imperiales"
     },
     "featured": false,
     "inStock": true,
@@ -710,7 +911,8 @@ const PRODUCTS_DATA = [
       "t301": 49700
     },
     "sku": "MR-MAT-017",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-imp-cuero-crudo-cincelado-base-bolita",
@@ -727,17 +929,16 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_cuero_crudo_cincelado_con_base_y_bolitas/1.jpg",
       "assets/images/products/imp_cuero_crudo_cincelado_con_base_y_bolitas/2.jpg",
-      "assets/images/products/imp_cuero_crudo_cincelado_con_base_y_bolitas/3.jpg"
+      "assets/images/products/imp_cuero_crudo_cincelado_con_base_y_bolitas/3.jpg",
+      "assets/images/products/imp_cuero_crudo_cincelado_con_base_y_bolitas/4.jpg",
+      "assets/images/products/imp_cuero_crudo_cincelado_con_base_y_bolitas/5.jpg"
     ],
     "hasRealPhoto": true,
-    "colors": [
-      "Cuero Crudo"
-    ],
+    "colors": [],
     "description": "Mate imperial de cuero crudo tope de gama: virola cincelada, base y bolitas artesanales.",
     "specs": {
       "Precio transferencia": "$ 129.300",
-      "Categoría": "Mates • Imperiales",
-      "Colores disponibles": "Cuero Crudo"
+      "Categoría": "Mates • Imperiales"
     },
     "featured": false,
     "inStock": true,
@@ -750,7 +951,8 @@ const PRODUCTS_DATA = [
       "t301": 51000
     },
     "sku": "MR-MAT-018",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-imp-animal-print",
@@ -767,17 +969,16 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_animal_print/1.jpg",
       "assets/images/products/imp_animal_print/2.jpg",
-      "assets/images/products/imp_animal_print/3.jpg"
+      "assets/images/products/imp_animal_print/3.jpg",
+      "assets/images/products/imp_animal_print/4.jpg",
+      "assets/images/products/imp_animal_print/5.jpg"
     ],
     "hasRealPhoto": true,
-    "colors": [
-      "Animal Print"
-    ],
+    "colors": [],
     "description": "Mate imperial con forrado en cuero con pelo estilo animal print y virola de alpaca.",
     "specs": {
       "Precio transferencia": "$ 64.700",
-      "Categoría": "Mates • Imperiales",
-      "Colores disponibles": "Animal Print"
+      "Categoría": "Mates • Imperiales"
     },
     "featured": false,
     "inStock": true,
@@ -790,7 +991,8 @@ const PRODUCTS_DATA = [
       "t301": 25500
     },
     "sku": "MR-MAT-019",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-imp-interior-acero",
@@ -807,7 +1009,9 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/imp_interior_de_acero/1.jpg",
       "assets/images/products/imp_interior_de_acero/2.jpg",
-      "assets/images/products/imp_interior_de_acero/3.jpg"
+      "assets/images/products/imp_interior_de_acero/3.jpg",
+      "assets/images/products/imp_interior_de_acero/4.jpg",
+      "assets/images/products/imp_interior_de_acero/5.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -830,7 +1034,16 @@ const PRODUCTS_DATA = [
       "t301": 18800
     },
     "sku": "MR-MAT-020",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/imp_interior_de_acero/1.jpg",
+        "assets/images/products/imp_interior_de_acero/2.jpg",
+        "assets/images/products/imp_interior_de_acero/3.jpg",
+        "assets/images/products/imp_interior_de_acero/4.jpg",
+        "assets/images/products/imp_interior_de_acero/5.jpg"
+      ]
+    }
   },
   {
     "id": "mate-torp-liso-uruguayo",
@@ -847,7 +1060,9 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/torp_torpedo_liso_uruguayo/1.jpg",
       "assets/images/products/torp_torpedo_liso_uruguayo/2.jpg",
-      "assets/images/products/torp_torpedo_liso_uruguayo/3.jpg"
+      "assets/images/products/torp_torpedo_liso_uruguayo/3.jpg",
+      "assets/images/products/torp_torpedo_liso_uruguayo/4.jpg",
+      "assets/images/products/torp_torpedo_liso_uruguayo/5.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -872,7 +1087,16 @@ const PRODUCTS_DATA = [
       "t301": 26700
     },
     "sku": "MR-MAT-021",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/torp_torpedo_liso_uruguayo/1.jpg",
+        "assets/images/products/torp_torpedo_liso_uruguayo/2.jpg",
+        "assets/images/products/torp_torpedo_liso_uruguayo/3.jpg",
+        "assets/images/products/torp_torpedo_liso_uruguayo/4.jpg",
+        "assets/images/products/torp_torpedo_liso_uruguayo/5.jpg"
+      ]
+    }
   },
   {
     "id": "mate-torp-cincelado-uruguayo",
@@ -885,10 +1109,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_mates.jpg",
-    "images": [
-      "assets/images/cat_mates.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [
       "Negro",
@@ -912,7 +1134,8 @@ const PRODUCTS_DATA = [
       "t301": 29700
     },
     "sku": "MR-MAT-022",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-torp-cincelado-repujado",
@@ -925,10 +1148,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_mates.jpg",
-    "images": [
-      "assets/images/cat_mates.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [
       "Negro",
@@ -952,7 +1173,8 @@ const PRODUCTS_DATA = [
       "t301": 34000
     },
     "sku": "MR-MAT-023",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-torp-cincelado-base",
@@ -965,10 +1187,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_mates.jpg",
-    "images": [
-      "assets/images/cat_mates.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [
       "Negro",
@@ -992,7 +1212,8 @@ const PRODUCTS_DATA = [
       "t301": 41900
     },
     "sku": "MR-MAT-024",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-torp-cincelado-base-bolitas",
@@ -1005,10 +1226,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_mates.jpg",
-    "images": [
-      "assets/images/cat_mates.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [
       "Negro",
@@ -1032,7 +1251,8 @@ const PRODUCTS_DATA = [
       "t301": 43100
     },
     "sku": "MR-MAT-025",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-torp-cincelado-repujado-base",
@@ -1045,10 +1265,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_mates.jpg",
-    "images": [
-      "assets/images/cat_mates.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [
       "Negro",
@@ -1072,7 +1290,8 @@ const PRODUCTS_DATA = [
       "t301": 46100
     },
     "sku": "MR-MAT-026",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-torp-cincelado-repujado-base-bolitas",
@@ -1085,10 +1304,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_mates.jpg",
-    "images": [
-      "assets/images/cat_mates.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [
       "Negro",
@@ -1112,7 +1329,8 @@ const PRODUCTS_DATA = [
       "t301": 47300
     },
     "sku": "MR-MAT-027",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-torp-cuero-crudo-liso",
@@ -1129,17 +1347,16 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/torp_torpedo_cuero_crudo_liso/1.jpg",
       "assets/images/products/torp_torpedo_cuero_crudo_liso/2.jpg",
-      "assets/images/products/torp_torpedo_cuero_crudo_liso/3.jpg"
+      "assets/images/products/torp_torpedo_cuero_crudo_liso/3.jpg",
+      "assets/images/products/torp_torpedo_cuero_crudo_liso/4.jpg",
+      "assets/images/products/torp_torpedo_cuero_crudo_liso/5.jpg"
     ],
     "hasRealPhoto": true,
-    "colors": [
-      "Cuero Crudo"
-    ],
+    "colors": [],
     "description": "Mate torpedo en cuero crudo natural con virola lisa de alpaca.",
     "specs": {
       "Precio transferencia": "$ 70.800",
-      "Categoría": "Mates • Torpedos",
-      "Colores disponibles": "Cuero Crudo"
+      "Categoría": "Mates • Torpedos"
     },
     "featured": false,
     "inStock": true,
@@ -1152,7 +1369,8 @@ const PRODUCTS_DATA = [
       "t301": 27900
     },
     "sku": "MR-MAT-028",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-torp-cuero-crudo-cincelado",
@@ -1169,17 +1387,16 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/torp_torpedo_cuero_crudo_cincelado/1.jpg",
       "assets/images/products/torp_torpedo_cuero_crudo_cincelado/2.jpg",
-      "assets/images/products/torp_torpedo_cuero_crudo_cincelado/3.jpg"
+      "assets/images/products/torp_torpedo_cuero_crudo_cincelado/3.jpg",
+      "assets/images/products/torp_torpedo_cuero_crudo_cincelado/4.jpg",
+      "assets/images/products/torp_torpedo_cuero_crudo_cincelado/5.jpg"
     ],
     "hasRealPhoto": true,
-    "colors": [
-      "Cuero Crudo"
-    ],
+    "colors": [],
     "description": "Mate torpedo de cuero crudo con virola de alpaca cincelada a mano.",
     "specs": {
       "Precio transferencia": "$ 78.500",
-      "Categoría": "Mates • Torpedos",
-      "Colores disponibles": "Cuero Crudo"
+      "Categoría": "Mates • Torpedos"
     },
     "featured": false,
     "inStock": true,
@@ -1192,7 +1409,8 @@ const PRODUCTS_DATA = [
       "t301": 31000
     },
     "sku": "MR-MAT-029",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-torp-cuero-crudo-cincelado-base",
@@ -1209,17 +1427,16 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base/1.jpg",
       "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base/2.jpg",
-      "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base/3.jpg"
+      "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base/3.jpg",
+      "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base/4.jpg",
+      "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base/5.jpg"
     ],
     "hasRealPhoto": true,
-    "colors": [
-      "Cuero Crudo"
-    ],
+    "colors": [],
     "description": "Mate torpedo en cuero crudo con virola cincelada y base metálica labrada.",
     "specs": {
       "Precio transferencia": "$ 109.300",
-      "Categoría": "Mates • Torpedos",
-      "Colores disponibles": "Cuero Crudo"
+      "Categoría": "Mates • Torpedos"
     },
     "featured": false,
     "inStock": true,
@@ -1232,7 +1449,8 @@ const PRODUCTS_DATA = [
       "t301": 43100
     },
     "sku": "MR-MAT-030",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-torp-cuero-crudo-base-completa",
@@ -1249,17 +1467,16 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base_y_bolitas/1.jpg",
       "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base_y_bolitas/2.jpg",
-      "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base_y_bolitas/3.jpg"
+      "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base_y_bolitas/3.jpg",
+      "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base_y_bolitas/4.jpg",
+      "assets/images/products/torp_torpedo_cincelado_cuero_crudo_con_base_y_bolitas/5.jpg"
     ],
     "hasRealPhoto": true,
-    "colors": [
-      "Cuero Crudo"
-    ],
+    "colors": [],
     "description": "Mate torpedo en cuero crudo con virola cincelada, base completa y patas con bolitas.",
     "specs": {
       "Precio transferencia": "$ 112.400",
-      "Categoría": "Mates • Torpedos",
-      "Colores disponibles": "Cuero Crudo"
+      "Categoría": "Mates • Torpedos"
     },
     "featured": false,
     "inStock": true,
@@ -1272,7 +1489,8 @@ const PRODUCTS_DATA = [
       "t301": 44300
     },
     "sku": "MR-MAT-031",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-torp-roma",
@@ -1285,10 +1503,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_mates.jpg",
-    "images": [
-      "assets/images/cat_mates.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [
       "Negro",
@@ -1312,7 +1528,8 @@ const PRODUCTS_DATA = [
       "t301": 60700
     },
     "sku": "MR-MAT-032",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-camionero-liso",
@@ -1329,7 +1546,14 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/mate_camioneros_liso/1.jpg",
       "assets/images/products/mate_camioneros_liso/2.jpg",
-      "assets/images/products/mate_camioneros_liso/3.jpg"
+      "assets/images/products/mate_camioneros_liso/3.jpg",
+      "assets/images/products/mate_camioneros_liso/4.jpg",
+      "assets/images/products/mate_camioneros_liso/5.jpg",
+      "assets/images/products/mate_camioneros_liso/6.jpg",
+      "assets/images/products/mate_camioneros_liso/7.jpg",
+      "assets/images/products/mate_camioneros_liso/8.jpg",
+      "assets/images/products/mate_camioneros_liso/9.jpg",
+      "assets/images/products/mate_camioneros_liso/10.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -1354,7 +1578,23 @@ const PRODUCTS_DATA = [
       "t301": 17600
     },
     "sku": "MR-MAT-033",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/mate_camioneros_liso/1.jpg",
+        "assets/images/products/mate_camioneros_liso/2.jpg",
+        "assets/images/products/mate_camioneros_liso/3.jpg",
+        "assets/images/products/mate_camioneros_liso/4.jpg",
+        "assets/images/products/mate_camioneros_liso/5.jpg"
+      ],
+      "Borravino": [
+        "assets/images/products/mate_camioneros_liso/6.jpg",
+        "assets/images/products/mate_camioneros_liso/7.jpg",
+        "assets/images/products/mate_camioneros_liso/8.jpg",
+        "assets/images/products/mate_camioneros_liso/9.jpg",
+        "assets/images/products/mate_camioneros_liso/10.jpg"
+      ]
+    }
   },
   {
     "id": "mate-camionero-algarrobo",
@@ -1371,7 +1611,9 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/mate_camionero_de_algarrobo/1.jpg",
       "assets/images/products/mate_camionero_de_algarrobo/2.jpg",
-      "assets/images/products/mate_camionero_de_algarrobo/3.jpg"
+      "assets/images/products/mate_camionero_de_algarrobo/3.jpg",
+      "assets/images/products/mate_camionero_de_algarrobo/4.jpg",
+      "assets/images/products/mate_camionero_de_algarrobo/5.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [],
@@ -1392,7 +1634,8 @@ const PRODUCTS_DATA = [
       "t301": 6700
     },
     "sku": "MR-MAT-034",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-imperial-algarrobo",
@@ -1409,7 +1652,9 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/mate_imperial_de_algarrobo/1.jpg",
       "assets/images/products/mate_imperial_de_algarrobo/2.jpg",
-      "assets/images/products/mate_imperial_de_algarrobo/3.jpg"
+      "assets/images/products/mate_imperial_de_algarrobo/3.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo/4.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo/5.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [],
@@ -1430,7 +1675,8 @@ const PRODUCTS_DATA = [
       "t301": 9100
     },
     "sku": "MR-MAT-035",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-imperial-algarrobo-pintado",
@@ -1447,7 +1693,14 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/mate_imperial_de_algarrobo_pintado/1.jpg",
       "assets/images/products/mate_imperial_de_algarrobo_pintado/2.jpg",
-      "assets/images/products/mate_imperial_de_algarrobo_pintado/3.jpg"
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/3.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/4.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/5.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/6.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/7.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/8.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/9.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/10.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -1471,7 +1724,23 @@ const PRODUCTS_DATA = [
       "t301": 13400
     },
     "sku": "MR-MAT-036",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Rosa": [
+        "assets/images/products/mate_imperial_de_algarrobo_pintado/1.jpg",
+        "assets/images/products/mate_imperial_de_algarrobo_pintado/2.jpg",
+        "assets/images/products/mate_imperial_de_algarrobo_pintado/3.jpg",
+        "assets/images/products/mate_imperial_de_algarrobo_pintado/4.jpg",
+        "assets/images/products/mate_imperial_de_algarrobo_pintado/5.jpg"
+      ],
+      "Verde": [
+        "assets/images/products/mate_imperial_de_algarrobo_pintado/6.jpg",
+        "assets/images/products/mate_imperial_de_algarrobo_pintado/7.jpg",
+        "assets/images/products/mate_imperial_de_algarrobo_pintado/8.jpg",
+        "assets/images/products/mate_imperial_de_algarrobo_pintado/9.jpg",
+        "assets/images/products/mate_imperial_de_algarrobo_pintado/10.jpg"
+      ]
+    }
   },
   {
     "id": "mate-ranchero",
@@ -1484,11 +1753,18 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/products/mate_ranchero/1.jpg",
+    "image": "assets/images/products/mate_ranchero/6.jpg",
     "images": [
       "assets/images/products/mate_ranchero/1.jpg",
       "assets/images/products/mate_ranchero/2.jpg",
-      "assets/images/products/mate_ranchero/3.jpg"
+      "assets/images/products/mate_ranchero/3.jpg",
+      "assets/images/products/mate_ranchero/4.jpg",
+      "assets/images/products/mate_ranchero/5.jpg",
+      "assets/images/products/mate_ranchero/6.jpg",
+      "assets/images/products/mate_ranchero/7.jpg",
+      "assets/images/products/mate_ranchero/8.jpg",
+      "assets/images/products/mate_ranchero/9.jpg",
+      "assets/images/products/mate_ranchero/10.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -1512,7 +1788,23 @@ const PRODUCTS_DATA = [
       "t301": 14600
     },
     "sku": "MR-MAT-037",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Blanco": [
+        "assets/images/products/mate_ranchero/1.jpg",
+        "assets/images/products/mate_ranchero/2.jpg",
+        "assets/images/products/mate_ranchero/3.jpg",
+        "assets/images/products/mate_ranchero/4.jpg",
+        "assets/images/products/mate_ranchero/5.jpg"
+      ],
+      "Negro": [
+        "assets/images/products/mate_ranchero/6.jpg",
+        "assets/images/products/mate_ranchero/7.jpg",
+        "assets/images/products/mate_ranchero/8.jpg",
+        "assets/images/products/mate_ranchero/9.jpg",
+        "assets/images/products/mate_ranchero/10.jpg"
+      ]
+    }
   },
   {
     "id": "mate-criollo",
@@ -1529,7 +1821,9 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/mate_criollo/1.jpg",
       "assets/images/products/mate_criollo/2.jpg",
-      "assets/images/products/mate_criollo/3.jpg"
+      "assets/images/products/mate_criollo/3.jpg",
+      "assets/images/products/mate_criollo/4.jpg",
+      "assets/images/products/mate_criollo/5.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [],
@@ -1550,7 +1844,8 @@ const PRODUCTS_DATA = [
       "t301": 11000
     },
     "sku": "MR-MAT-038",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-coco",
@@ -1567,7 +1862,9 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/mate_coco/1.jpg",
       "assets/images/products/mate_coco/2.jpg",
-      "assets/images/products/mate_coco/3.jpg"
+      "assets/images/products/mate_coco/3.jpg",
+      "assets/images/products/mate_coco/4.jpg",
+      "assets/images/products/mate_coco/5.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [],
@@ -1588,7 +1885,8 @@ const PRODUCTS_DATA = [
       "t301": 11000
     },
     "sku": "MR-MAT-039",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-galleta",
@@ -1605,7 +1903,9 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/mate_galleta/1.jpg",
       "assets/images/products/mate_galleta/2.jpg",
-      "assets/images/products/mate_galleta/3.jpg"
+      "assets/images/products/mate_galleta/3.jpg",
+      "assets/images/products/mate_galleta/4.jpg",
+      "assets/images/products/mate_galleta/5.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [],
@@ -1626,7 +1926,8 @@ const PRODUCTS_DATA = [
       "t301": 12800
     },
     "sku": "MR-MAT-040",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "mate-esp-torp-lacre",
@@ -1643,7 +1944,19 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/mate_torpedo_cincelado_al_lacre/1.jpg",
       "assets/images/products/mate_torpedo_cincelado_al_lacre/2.jpg",
-      "assets/images/products/mate_torpedo_cincelado_al_lacre/3.jpg"
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/3.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/4.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/5.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/6.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/7.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/8.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/9.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/10.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/11.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/12.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/13.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/14.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/15.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -1663,7 +1976,30 @@ const PRODUCTS_DATA = [
     "wholesalePrice": 48545,
     "wholesaleTiers": null,
     "sku": "MR-MAT-041",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/mate_torpedo_cincelado_al_lacre/1.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre/2.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre/3.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre/4.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre/5.jpg"
+      ],
+      "Borravino": [
+        "assets/images/products/mate_torpedo_cincelado_al_lacre/6.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre/7.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre/8.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre/9.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre/10.jpg"
+      ],
+      "Amaderado": [
+        "assets/images/products/mate_torpedo_cincelado_al_lacre/11.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre/12.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre/13.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre/14.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre/15.jpg"
+      ]
+    }
   },
   {
     "id": "mate-esp-torp-lacre-cana",
@@ -1680,7 +2016,19 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/1.jpg",
       "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/2.jpg",
-      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/3.jpg"
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/3.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/4.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/5.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/6.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/7.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/8.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/9.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/10.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/11.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/12.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/13.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/14.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/15.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -1700,7 +2048,30 @@ const PRODUCTS_DATA = [
     "wholesalePrice": 56924,
     "wholesaleTiers": null,
     "sku": "MR-MAT-042",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/1.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/2.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/3.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/4.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/5.jpg"
+      ],
+      "Amaderado": [
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/6.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/7.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/8.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/9.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/10.jpg"
+      ],
+      "Borravino": [
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/11.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/12.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/13.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/14.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/15.jpg"
+      ]
+    }
   },
   {
     "id": "mate-esp-torp-orfebreria",
@@ -1717,7 +2088,19 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/mate_torpedo_orfebreria/1.jpg",
       "assets/images/products/mate_torpedo_orfebreria/2.jpg",
-      "assets/images/products/mate_torpedo_orfebreria/3.jpg"
+      "assets/images/products/mate_torpedo_orfebreria/3.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/4.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/5.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/6.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/7.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/8.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/9.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/10.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/11.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/12.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/13.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/14.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/15.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -1737,7 +2120,30 @@ const PRODUCTS_DATA = [
     "wholesalePrice": 96425,
     "wholesaleTiers": null,
     "sku": "MR-MAT-043",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Negro": [
+        "assets/images/products/mate_torpedo_orfebreria/1.jpg",
+        "assets/images/products/mate_torpedo_orfebreria/2.jpg",
+        "assets/images/products/mate_torpedo_orfebreria/3.jpg",
+        "assets/images/products/mate_torpedo_orfebreria/4.jpg",
+        "assets/images/products/mate_torpedo_orfebreria/5.jpg"
+      ],
+      "Borravino": [
+        "assets/images/products/mate_torpedo_orfebreria/6.jpg",
+        "assets/images/products/mate_torpedo_orfebreria/7.jpg",
+        "assets/images/products/mate_torpedo_orfebreria/8.jpg",
+        "assets/images/products/mate_torpedo_orfebreria/9.jpg",
+        "assets/images/products/mate_torpedo_orfebreria/10.jpg"
+      ],
+      "Amaderado": [
+        "assets/images/products/mate_torpedo_orfebreria/11.jpg",
+        "assets/images/products/mate_torpedo_orfebreria/12.jpg",
+        "assets/images/products/mate_torpedo_orfebreria/13.jpg",
+        "assets/images/products/mate_torpedo_orfebreria/14.jpg",
+        "assets/images/products/mate_torpedo_orfebreria/15.jpg"
+      ]
+    }
   },
   {
     "id": "mate-esp-torp-lacre-base",
@@ -1750,11 +2156,23 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/1.jpg",
+    "image": "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/6.jpg",
     "images": [
       "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/1.jpg",
       "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/2.jpg",
-      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/3.jpg"
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/3.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/4.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/5.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/6.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/7.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/8.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/9.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/10.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/11.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/12.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/13.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/14.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/15.jpg"
     ],
     "hasRealPhoto": true,
     "colors": [
@@ -1774,7 +2192,30 @@ const PRODUCTS_DATA = [
     "wholesalePrice": 65835,
     "wholesaleTiers": null,
     "sku": "MR-MAT-044",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {
+      "Amaderado": [
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/1.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/2.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/3.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/4.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/5.jpg"
+      ],
+      "Negro": [
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/6.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/7.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/8.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/9.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/10.jpg"
+      ],
+      "Borravino": [
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/11.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/12.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/13.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/14.jpg",
+        "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/15.jpg"
+      ]
+    }
   },
   {
     "id": "termo-media-manija-acero",
@@ -1791,17 +2232,16 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/termo_media_manija_acero/1.jpg",
       "assets/images/products/termo_media_manija_acero/2.jpg",
-      "assets/images/products/termo_media_manija_acero/3.jpg"
+      "assets/images/products/termo_media_manija_acero/3.jpg",
+      "assets/images/products/termo_media_manija_acero/4.jpg",
+      "assets/images/products/termo_media_manija_acero/5.jpg"
     ],
     "hasRealPhoto": true,
-    "colors": [
-      "Acero"
-    ],
+    "colors": [],
     "description": "Termo térmico de acero inoxidable 1L con media manija ergonómica y pico cebador. Apto para grabado láser.",
     "specs": {
       "Precio transferencia": "$ 28.300",
-      "Categoría": "Termos • Media Manija",
-      "Colores disponibles": "Acero"
+      "Categoría": "Termos • Media Manija"
     },
     "featured": true,
     "inStock": true,
@@ -1814,7 +2254,8 @@ const PRODUCTS_DATA = [
       "t301": 14600
     },
     "sku": "MR-TER-045",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "termo-media-manija-negro",
@@ -1831,17 +2272,16 @@ const PRODUCTS_DATA = [
     "images": [
       "assets/images/products/termo_media_manija_negro/1.jpg",
       "assets/images/products/termo_media_manija_negro/2.jpg",
-      "assets/images/products/termo_media_manija_negro/3.jpg"
+      "assets/images/products/termo_media_manija_negro/3.jpg",
+      "assets/images/products/termo_media_manija_negro/4.jpg",
+      "assets/images/products/termo_media_manija_negro/5.jpg"
     ],
     "hasRealPhoto": true,
-    "colors": [
-      "Negro"
-    ],
+    "colors": [],
     "description": "Termo de acero inoxidable 1L negro mate con media manija y pico cebador de precisión. Apto para grabado láser.",
     "specs": {
       "Precio transferencia": "$ 34.200",
-      "Categoría": "Termos • Media Manija",
-      "Colores disponibles": "Negro"
+      "Categoría": "Termos • Media Manija"
     },
     "featured": false,
     "inStock": true,
@@ -1854,7 +2294,8 @@ const PRODUCTS_DATA = [
       "t301": 17600
     },
     "sku": "MR-TER-046",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "termo-media-manija-blanco",
@@ -1867,19 +2308,14 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_termos.jpg",
-    "images": [
-      "assets/images/cat_termos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
-    "colors": [
-      "Blanco"
-    ],
+    "colors": [],
     "description": "Termo térmico de acero inoxidable 1L terminación blanco mate con media manija y pico cebador.",
     "specs": {
       "Precio transferencia": "$ 34.200",
-      "Categoría": "Termos • Media Manija",
-      "Colores disponibles": "Blanco"
+      "Categoría": "Termos • Media Manija"
     },
     "featured": false,
     "inStock": true,
@@ -1892,7 +2328,8 @@ const PRODUCTS_DATA = [
       "t301": 17600
     },
     "sku": "MR-TER-047",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "termo-system-negro",
@@ -1905,19 +2342,14 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_termos.jpg",
-    "images": [
-      "assets/images/cat_termos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
-    "colors": [
-      "Negro"
-    ],
+    "colors": [],
     "description": "Termo System de alta retención térmica en color negro mate con pico cebador profesional.",
     "specs": {
       "Precio transferencia": "$ 49.500",
-      "Categoría": "Termos • System",
-      "Colores disponibles": "Negro"
+      "Categoría": "Termos • System"
     },
     "featured": false,
     "inStock": true,
@@ -1930,7 +2362,8 @@ const PRODUCTS_DATA = [
       "t301": 25500
     },
     "sku": "MR-TER-048",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "termo-system-blanco",
@@ -1943,19 +2376,14 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_termos.jpg",
-    "images": [
-      "assets/images/cat_termos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
-    "colors": [
-      "Blanco"
-    ],
+    "colors": [],
     "description": "Termo System térmico en acabado blanco con tapón cebador de precisión.",
     "specs": {
       "Precio transferencia": "$ 49.500",
-      "Categoría": "Termos • System",
-      "Colores disponibles": "Blanco"
+      "Categoría": "Termos • System"
     },
     "featured": false,
     "inStock": true,
@@ -1968,7 +2396,8 @@ const PRODUCTS_DATA = [
       "t301": 25500
     },
     "sku": "MR-TER-049",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "termo-system-rosa",
@@ -1981,19 +2410,14 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_termos.jpg",
-    "images": [
-      "assets/images/cat_termos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
-    "colors": [
-      "Rosa"
-    ],
+    "colors": [],
     "description": "Termo System de doble capa térmica en color rosa con pico cebador ergonómico.",
     "specs": {
       "Precio transferencia": "$ 49.500",
-      "Categoría": "Termos • System",
-      "Colores disponibles": "Rosa"
+      "Categoría": "Termos • System"
     },
     "featured": false,
     "inStock": true,
@@ -2006,7 +2430,8 @@ const PRODUCTS_DATA = [
       "t301": 25500
     },
     "sku": "MR-TER-050",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "termo-system-salmon",
@@ -2019,19 +2444,14 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_termos.jpg",
-    "images": [
-      "assets/images/cat_termos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
-    "colors": [
-      "Salmón"
-    ],
+    "colors": [],
     "description": "Termo System de acero inoxidable en tono salmón con aislamiento al vacío.",
     "specs": {
       "Precio transferencia": "$ 49.500",
-      "Categoría": "Termos • System",
-      "Colores disponibles": "Salmón"
+      "Categoría": "Termos • System"
     },
     "featured": false,
     "inStock": true,
@@ -2044,23 +2464,22 @@ const PRODUCTS_DATA = [
       "t301": 25500
     },
     "sku": "MR-TER-051",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "bom-pico-loro",
     "name": "Bombilla Pico Loro",
     "category": "bombillas",
     "subcategory": "Bombillas",
-    "categoryName": "Bombillas",
+    "categoryName": "Bombillas/Bombillones",
     "price": 12200,
     "transferPrice": 8400,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_bombillas.jpg",
-    "images": [
-      "assets/images/cat_bombillas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Bombilla clásica Pico de Loro de excelente caudal y filtro cuchara.",
@@ -2080,23 +2499,22 @@ const PRODUCTS_DATA = [
       "t301": 3100
     },
     "sku": "MR-BOM-052",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "bom-pico-loro-cincelado",
     "name": "Bombilla Pico Loro Cincelada",
     "category": "bombillas",
     "subcategory": "Bombillas",
-    "categoryName": "Bombillas",
+    "categoryName": "Bombillas/Bombillones",
     "price": 13200,
     "transferPrice": 9100,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_bombillas.jpg",
-    "images": [
-      "assets/images/cat_bombillas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Bombilla Pico de Loro con caño labrado y cincelado artesanal.",
@@ -2116,23 +2534,22 @@ const PRODUCTS_DATA = [
       "t301": 3300
     },
     "sku": "MR-BOM-053",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "bom-semicurva-pico-bronce",
     "name": "Bombilla Semicurva Pico Bronce",
     "category": "bombillas",
     "subcategory": "Bombillas",
-    "categoryName": "Bombillas",
+    "categoryName": "Bombillas/Bombillones",
     "price": 12500,
     "transferPrice": 8600,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_bombillas.jpg",
-    "images": [
-      "assets/images/cat_bombillas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Bombilla semicurva con pico en bronce que no transmite calor.",
@@ -2152,23 +2569,22 @@ const PRODUCTS_DATA = [
       "t301": 3200
     },
     "sku": "MR-BOM-054",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "bom-semicurva-bronce-chico",
     "name": "Bombilla Semicurva Pico Bronce Chico Cincelada",
     "category": "bombillas",
     "subcategory": "Bombillas",
-    "categoryName": "Bombillas",
+    "categoryName": "Bombillas/Bombillones",
     "price": 12900,
     "transferPrice": 8900,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_bombillas.jpg",
-    "images": [
-      "assets/images/cat_bombillas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Bombilla semicurva cincelada con pico de bronce chico ideal para mates medianos.",
@@ -2188,23 +2604,22 @@ const PRODUCTS_DATA = [
       "t301": 3300
     },
     "sku": "MR-BOM-055",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "bom-pico-loro-bronce-cincelada",
     "name": "Bombilla Pico Loro Pico Bronce Cincelada",
     "category": "bombillas",
     "subcategory": "Bombillas",
-    "categoryName": "Bombillas",
+    "categoryName": "Bombillas/Bombillones",
     "price": 14400,
     "transferPrice": 9900,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_bombillas.jpg",
-    "images": [
-      "assets/images/cat_bombillas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Bombilla Pico de Loro con boquilla de bronce y cuerpo cincelado.",
@@ -2224,23 +2639,22 @@ const PRODUCTS_DATA = [
       "t301": 3600
     },
     "sku": "MR-BOM-056",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "bom-semicurva",
     "name": "Bombilla Semicurva",
     "category": "bombillas",
     "subcategory": "Bombillas",
-    "categoryName": "Bombillas",
+    "categoryName": "Bombillas/Bombillones",
     "price": 9800,
     "transferPrice": 6700,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_bombillas.jpg",
-    "images": [
-      "assets/images/cat_bombillas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Bombilla semicurva clásica resistente para uso diario.",
@@ -2260,23 +2674,22 @@ const PRODUCTS_DATA = [
       "t301": 2500
     },
     "sku": "MR-BOM-057",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "bom-chata",
     "name": "Bombilla Chata",
     "category": "bombillas",
     "subcategory": "Bombillas",
-    "categoryName": "Bombillas",
+    "categoryName": "Bombillas/Bombillones",
     "price": 6100,
     "transferPrice": 4200,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_bombillas.jpg",
-    "images": [
-      "assets/images/cat_bombillas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Bombilla chata tradicional, práctica y duradera.",
@@ -2296,23 +2709,22 @@ const PRODUCTS_DATA = [
       "t301": 1600
     },
     "sku": "MR-BOM-058",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "bom-lon-pico-loro-alpaca",
     "name": "Bombillón Pico Loro Alpaca",
     "category": "bombillas",
     "subcategory": "Bombillones",
-    "categoryName": "Bombillas",
+    "categoryName": "Bombillas/Bombillones",
     "price": 45400,
     "transferPrice": 31300,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_bombillas.jpg",
-    "images": [
-      "assets/images/cat_bombillas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Bombillón artesanal Pico de Loro confeccionado en alpaca maciza de alto caudal.",
@@ -2332,23 +2744,22 @@ const PRODUCTS_DATA = [
       "t301": 15200
     },
     "sku": "MR-BOM-059",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "bom-lon-semicurva-alpaca",
     "name": "Bombillón Semicurva Alpaca",
     "category": "bombillas",
     "subcategory": "Bombillones",
-    "categoryName": "Bombillas",
+    "categoryName": "Bombillas/Bombillones",
     "price": 45400,
     "transferPrice": 31300,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_bombillas.jpg",
-    "images": [
-      "assets/images/cat_bombillas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Bombillón semicurvo de alpaca maciza con filtro cuchara de gran rendimiento.",
@@ -2368,23 +2779,22 @@ const PRODUCTS_DATA = [
       "t301": 15200
     },
     "sku": "MR-BOM-060",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "bom-lon-recta-alpaca",
     "name": "Bombillón Recta Alpaca",
     "category": "bombillas",
     "subcategory": "Bombillones",
-    "categoryName": "Bombillas",
+    "categoryName": "Bombillas/Bombillones",
     "price": 45400,
     "transferPrice": 31300,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_bombillas.jpg",
-    "images": [
-      "assets/images/cat_bombillas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Bombillón recto de alpaca maciza artesanal de excelente terminación.",
@@ -2404,23 +2814,22 @@ const PRODUCTS_DATA = [
       "t301": 15200
     },
     "sku": "MR-BOM-061",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "bom-lon-pico-loro-alpaca-bronce",
     "name": "Bombillón Pico Loro Alpaca y Bronce",
     "category": "bombillas",
     "subcategory": "Bombillones",
-    "categoryName": "Bombillas",
+    "categoryName": "Bombillas/Bombillones",
     "price": 45400,
     "transferPrice": 31300,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_bombillas.jpg",
-    "images": [
-      "assets/images/cat_bombillas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Bombillón Pico de Loro en alpaca maciza con detalles y virola en bronce.",
@@ -2440,23 +2849,22 @@ const PRODUCTS_DATA = [
       "t301": 15200
     },
     "sku": "MR-BOM-062",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "bom-lon-pico-loro-cobre-alpaca",
     "name": "Bombillón Pico Loro Cobre y Alpaca",
     "category": "bombillas",
     "subcategory": "Bombillones",
-    "categoryName": "Bombillas",
+    "categoryName": "Bombillas/Bombillones",
     "price": 45400,
     "transferPrice": 31300,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_bombillas.jpg",
-    "images": [
-      "assets/images/cat_bombillas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Bombillón Pico de Loro combinado en alpaca y cobre artesanal.",
@@ -2476,23 +2884,22 @@ const PRODUCTS_DATA = [
       "t301": 15200
     },
     "sku": "MR-BOM-063",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "bom-lon-semicurva-alpaca-bronce",
     "name": "Bombillón Semicurva Alpaca y Bronce",
     "category": "bombillas",
     "subcategory": "Bombillones",
-    "categoryName": "Bombillas",
+    "categoryName": "Bombillas/Bombillones",
     "price": 45400,
     "transferPrice": 31300,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_bombillas.jpg",
-    "images": [
-      "assets/images/cat_bombillas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Bombillón semicurvo en alpaca con detalles y pico en bronce.",
@@ -2512,23 +2919,22 @@ const PRODUCTS_DATA = [
       "t301": 15200
     },
     "sku": "MR-BOM-064",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "bom-lon-semicurva-cobre-alpaca",
     "name": "Bombillón Semicurva Cobre y Alpaca",
     "category": "bombillas",
     "subcategory": "Bombillones",
-    "categoryName": "Bombillas",
+    "categoryName": "Bombillas/Bombillones",
     "price": 45400,
     "transferPrice": 31300,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_bombillas.jpg",
-    "images": [
-      "assets/images/cat_bombillas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Bombillón semicurvo artesanal combinado en cobre y alpaca.",
@@ -2548,23 +2954,22 @@ const PRODUCTS_DATA = [
       "t301": 15200
     },
     "sku": "MR-BOM-065",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "bom-lon-recta-alpaca-bronce",
     "name": "Bombillón Recta Alpaca y Bronce",
     "category": "bombillas",
     "subcategory": "Bombillones",
-    "categoryName": "Bombillas",
+    "categoryName": "Bombillas/Bombillones",
     "price": 45400,
     "transferPrice": 31300,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_bombillas.jpg",
-    "images": [
-      "assets/images/cat_bombillas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Bombillón recto de alpaca maciza con detalles en bronce.",
@@ -2584,23 +2989,22 @@ const PRODUCTS_DATA = [
       "t301": 15200
     },
     "sku": "MR-BOM-066",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "bom-lon-recta-cobre-alpaca",
     "name": "Bombillón Recta Cobre y Alpaca",
     "category": "bombillas",
     "subcategory": "Bombillones",
-    "categoryName": "Bombillas",
+    "categoryName": "Bombillas/Bombillones",
     "price": 45400,
     "transferPrice": 31300,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_bombillas.jpg",
-    "images": [
-      "assets/images/cat_bombillas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Bombillón recto artesanal combinado en cobre y alpaca.",
@@ -2620,7 +3024,8 @@ const PRODUCTS_DATA = [
       "t301": 15200
     },
     "sku": "MR-BOM-067",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "yerba-canarias-tradicional",
@@ -2633,10 +3038,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "images": [
-      "assets/images/cat_yerbas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerba mate Canarias Tradicional, sabor intenso y rendimiento prolongado.",
@@ -2656,7 +3059,8 @@ const PRODUCTS_DATA = [
       "t301": 11900
     },
     "sku": "MR-YER-068",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "yerba-canarias-serena",
@@ -2669,10 +3073,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "images": [
-      "assets/images/cat_yerbas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerba mate Canarias Serena compuesta con tilo, mburucuyá, menta y toronjil.",
@@ -2692,7 +3094,8 @@ const PRODUCTS_DATA = [
       "t301": 12800
     },
     "sku": "MR-YER-069",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "yerba-canarias-ed-especial",
@@ -2705,10 +3108,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "images": [
-      "assets/images/cat_yerbas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerba mate Canarias Edición Especial con estacionamiento prolongado y cuerpo equilibrado.",
@@ -2728,7 +3129,8 @@ const PRODUCTS_DATA = [
       "t301": 13000
     },
     "sku": "MR-YER-070",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "yerba-canarias-te-verde-jengibre",
@@ -2741,10 +3143,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "images": [
-      "assets/images/cat_yerbas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerba mate Canarias combinada con té verde y notas frescas de jengibre.",
@@ -2764,7 +3164,8 @@ const PRODUCTS_DATA = [
       "t301": 13000
     },
     "sku": "MR-YER-071",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "yerba-canarias-te-rojo-centella",
@@ -2777,10 +3178,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "images": [
-      "assets/images/cat_yerbas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerba mate Canarias combinada con té rojo y centella asiática.",
@@ -2800,7 +3199,8 @@ const PRODUCTS_DATA = [
       "t301": 13400
     },
     "sku": "MR-YER-072",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "yerba-baldo",
@@ -2813,10 +3213,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "images": [
-      "assets/images/cat_yerbas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerba mate Baldo, molienda fina equilibrada, suave al paladar y muy rendidora.",
@@ -2836,7 +3234,8 @@ const PRODUCTS_DATA = [
       "t301": 11300
     },
     "sku": "MR-YER-073",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "yerba-esmeralda",
@@ -2849,10 +3248,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "images": [
-      "assets/images/cat_yerbas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerba mate Esmeralda de sabor parejo y excelente durabilidad.",
@@ -2872,7 +3269,8 @@ const PRODUCTS_DATA = [
       "t301": 12300
     },
     "sku": "MR-YER-074",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "yerba-verdecita",
@@ -2885,10 +3283,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "images": [
-      "assets/images/cat_yerbas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerba mate Verdecita de sabor fresco y suave para cebadas cotidianas.",
@@ -2908,7 +3304,8 @@ const PRODUCTS_DATA = [
       "t301": 8300
     },
     "sku": "MR-YER-075",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "yerba-libre",
@@ -2921,10 +3318,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "images": [
-      "assets/images/cat_yerbas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerba mate Libre de sabor balanceado y excelente relación precio-calidad.",
@@ -2944,7 +3339,8 @@ const PRODUCTS_DATA = [
       "t301": 7300
     },
     "sku": "MR-YER-076",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "yerba-sara-tradicional",
@@ -2957,10 +3353,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "images": [
-      "assets/images/cat_yerbas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerba mate Sara Tradicional de sabor suave y armonioso.",
@@ -2980,7 +3374,8 @@ const PRODUCTS_DATA = [
       "t301": 13200
     },
     "sku": "MR-YER-077",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "yerba-sara-extra-suave",
@@ -2993,10 +3388,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "images": [
-      "assets/images/cat_yerbas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerba mate Sara Extra Suave, ideal para quienes prefieren cebadas livianas y sin acidez.",
@@ -3016,7 +3409,8 @@ const PRODUCTS_DATA = [
       "t301": 13200
     },
     "sku": "MR-YER-078",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "yerba-sara-coco",
@@ -3029,10 +3423,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "images": [
-      "assets/images/cat_yerbas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerba mate Sara saborizada con coco, delicada y aromática.",
@@ -3052,7 +3444,8 @@ const PRODUCTS_DATA = [
       "t301": 8000
     },
     "sku": "MR-YER-079",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "yerba-rei-verde-premium",
@@ -3065,10 +3458,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "images": [
-      "assets/images/cat_yerbas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerba mate Rei Verde Premium de molienda fina y aroma destacado.",
@@ -3088,7 +3479,8 @@ const PRODUCTS_DATA = [
       "t301": 11500
     },
     "sku": "MR-YER-080",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "yerba-rei-verde-tradicional",
@@ -3101,10 +3493,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "images": [
-      "assets/images/cat_yerbas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerba mate Rei Verde Tradicional, clásica y rendidora.",
@@ -3124,7 +3514,8 @@ const PRODUCTS_DATA = [
       "t301": 9500
     },
     "sku": "MR-YER-081",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "yerba-rei-verde-clasica",
@@ -3137,10 +3528,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "images": [
-      "assets/images/cat_yerbas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerba mate Rei Verde Clásica de sabor equilibrado para todo el día.",
@@ -3160,7 +3549,8 @@ const PRODUCTS_DATA = [
       "t301": 8600
     },
     "sku": "MR-YER-082",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "yerba-la-merced",
@@ -3173,10 +3563,8 @@ const PRODUCTS_DATA = [
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_yerbas.jpg",
-    "images": [
-      "assets/images/cat_yerbas.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerba mate La Merced de calidad superior y estacionamiento cuidado.",
@@ -3196,23 +3584,22 @@ const PRODUCTS_DATA = [
       "t301": 6200
     },
     "sku": "MR-YER-083",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "eq-matera-simil",
     "name": "Matera Símil",
     "category": "equipos",
     "subcategory": "Materas",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Materas",
     "price": 24000,
     "transferPrice": 16500,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "images": [
-      "assets/images/cat_equipos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [
       "Negra"
@@ -3234,23 +3621,22 @@ const PRODUCTS_DATA = [
       "t301": 7000
     },
     "sku": "MR-EQU-084",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "eq-matera-simil-doble",
     "name": "Matera Símil Doble",
     "category": "equipos",
     "subcategory": "Materas",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Materas",
     "price": 19800,
     "transferPrice": 13600,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "images": [
-      "assets/images/cat_equipos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Canasta matera doble en símil cuero con división para termo y mate.",
@@ -3270,23 +3656,22 @@ const PRODUCTS_DATA = [
       "t301": 5800
     },
     "sku": "MR-EQU-085",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "eq-matera-cuero",
     "name": "Matera de Cuero",
     "category": "equipos",
     "subcategory": "Materas",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Materas",
     "price": 91200,
     "transferPrice": 62900,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "images": [
-      "assets/images/cat_equipos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [
       "Negra",
@@ -3310,23 +3695,22 @@ const PRODUCTS_DATA = [
       "t301": 26700
     },
     "sku": "MR-EQU-086",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "eq-matera-cuero-doble",
     "name": "Matera de Cuero Doble",
     "category": "equipos",
     "subcategory": "Materas",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Materas",
     "price": 76700,
     "transferPrice": 52900,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "images": [
-      "assets/images/cat_equipos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [
       "Negra",
@@ -3350,23 +3734,22 @@ const PRODUCTS_DATA = [
       "t301": 22500
     },
     "sku": "MR-EQU-087",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "eq-matera-charrua-simil",
     "name": "Matera Charrúa Símil",
     "category": "equipos",
     "subcategory": "Materas",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Materas",
     "price": 58000,
     "transferPrice": 40000,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "images": [
-      "assets/images/cat_equipos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [
       "Negra",
@@ -3390,23 +3773,22 @@ const PRODUCTS_DATA = [
       "t301": 17000
     },
     "sku": "MR-EQU-088",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "eq-matera-charrua-pelo-peinado",
     "name": "Matera Charrúa Pelo Peinado",
     "category": "equipos",
     "subcategory": "Materas",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Materas",
     "price": 70500,
     "transferPrice": 48600,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "images": [
-      "assets/images/cat_equipos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Matera Charrúa artesanal en cuero con pelo peinado natural.",
@@ -3426,23 +3808,22 @@ const PRODUCTS_DATA = [
       "t301": 20700
     },
     "sku": "MR-EQU-089",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "eq-matera-charrua-pelo",
     "name": "Matera Charrúa Pelo",
     "category": "equipos",
     "subcategory": "Materas",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Materas",
     "price": 85000,
     "transferPrice": 58600,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "images": [
-      "assets/images/cat_equipos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Matera Charrúa de campo confeccionada en auténtico cuero con pelo.",
@@ -3462,32 +3843,28 @@ const PRODUCTS_DATA = [
       "t301": 24900
     },
     "sku": "MR-EQU-090",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "eq-matera-charrua-cuero-crudo-trenzada",
     "name": "Matera Charrúa Cuero Crudo Trenzada",
     "category": "equipos",
     "subcategory": "Materas",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Materas",
     "price": 124400,
     "transferPrice": 85800,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "images": [
-      "assets/images/cat_equipos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
-    "colors": [
-      "Cuero Crudo"
-    ],
+    "colors": [],
     "description": "Matera Charrúa de lujo en cuero crudo con costuras y bordes trenzados a mano.",
     "specs": {
       "Precio transferencia": "$ 85.800",
-      "Categoría": "Equipos de Mate • Materas",
-      "Colores disponibles": "Cuero Crudo"
+      "Categoría": "Equipos de Mate • Materas"
     },
     "featured": false,
     "inStock": true,
@@ -3500,23 +3877,22 @@ const PRODUCTS_DATA = [
       "t301": 36400
     },
     "sku": "MR-EQU-091",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "eq-matera-charrua-pelo-trenzada",
     "name": "Matera Charrúa Pelo Trenzada",
     "category": "equipos",
     "subcategory": "Materas",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Materas",
     "price": 134700,
     "transferPrice": 92900,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "images": [
-      "assets/images/cat_equipos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Matera Charrúa tope de gama en cuero con pelo natural y detalles trenzados a mano.",
@@ -3536,23 +3912,22 @@ const PRODUCTS_DATA = [
       "t301": 39400
     },
     "sku": "MR-EQU-092",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "eq-acc-yerbera-gamuza",
     "name": "Yerbera Gamuza",
     "category": "equipos",
     "subcategory": "Accesorios",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Materas",
     "price": 12800,
     "transferPrice": 8800,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "images": [
-      "assets/images/cat_equipos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Yerbera con pico vertedor forrada en gamuza suave, práctica para llevar en tu matera.",
@@ -3572,23 +3947,22 @@ const PRODUCTS_DATA = [
       "t301": 4300
     },
     "sku": "MR-EQU-093",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "eq-acc-despolvillador",
     "name": "Despolvillador de Yerba",
     "category": "equipos",
     "subcategory": "Accesorios",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Materas",
     "price": 10900,
     "transferPrice": 7500,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "images": [
-      "assets/images/cat_equipos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Despolvillador práctico para lograr mates más parejos y sin tapar la bombilla.",
@@ -3608,23 +3982,22 @@ const PRODUCTS_DATA = [
       "t301": 3700
     },
     "sku": "MR-EQU-094",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "eq-acc-tapamontana",
     "name": "Tapamontaña / Matepa",
     "category": "equipos",
     "subcategory": "Accesorios",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Materas",
     "price": 23700,
     "transferPrice": 16300,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "images": [
-      "assets/images/cat_equipos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Tapamontaña / Matepa ideal para armar y mantener perfecta la montañita de yerba.",
@@ -3644,23 +4017,22 @@ const PRODUCTS_DATA = [
       "t301": 7900
     },
     "sku": "MR-EQU-095",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "eq-acc-almohadon-matero",
     "name": "Almohadón Matero",
     "category": "equipos",
     "subcategory": "Accesorios",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Materas",
     "price": 79800,
     "transferPrice": 55000,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "images": [
-      "assets/images/cat_equipos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Almohadón matero ergonómico con compartimentos firmes para apoyar termo y mate con comodidad.",
@@ -3680,23 +4052,22 @@ const PRODUCTS_DATA = [
       "t301": 26700
     },
     "sku": "MR-EQU-096",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "eq-acc-portamate-auto",
     "name": "Portamate para Auto",
     "category": "equipos",
     "subcategory": "Accesorios",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Materas",
     "price": 27300,
     "transferPrice": 18800,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "images": [
-      "assets/images/cat_equipos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Portamate adaptable para consola de auto, ideal para disfrutar unos mates en ruta con seguridad.",
@@ -3716,23 +4087,22 @@ const PRODUCTS_DATA = [
       "t301": 9100
     },
     "sku": "MR-EQU-097",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "eq-acc-latas-baldo",
     "name": "Latas Baldo",
     "category": "equipos",
     "subcategory": "Accesorios",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Materas",
     "price": 52700,
     "transferPrice": 36300,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/cat_equipos.jpg",
-    "images": [
-      "assets/images/cat_equipos.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
     "colors": [],
     "description": "Latas coleccionables Baldo con pico vertedor para conservar el aroma de tu yerba.",
@@ -3752,32 +4122,28 @@ const PRODUCTS_DATA = [
       "t301": 17600
     },
     "sku": "MR-EQU-098",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   },
   {
     "id": "eq-acc-caja-presentacion",
     "name": "Caja de Presentación Personalizable",
     "category": "equipos",
     "subcategory": "Accesorios",
-    "categoryName": "Equipos de Mate",
+    "categoryName": "Materas",
     "price": 16400,
     "transferPrice": 11300,
     "originalPrice": null,
     "badge": "",
     "badgeType": "",
-    "image": "assets/images/prod_caja_presentacion.jpg",
-    "images": [
-      "assets/images/prod_caja_presentacion.jpg"
-    ],
+    "image": "",
+    "images": [],
     "hasRealPhoto": false,
-    "colors": [
-      "Negra"
-    ],
+    "colors": [],
     "description": "Caja rígida negra de presentación para regalo, apta para grabado láser personalizado en blanco.",
     "specs": {
       "Precio transferencia": "$ 11.300",
-      "Categoría": "Equipos de Mate • Accesorios",
-      "Colores disponibles": "Negra"
+      "Categoría": "Equipos de Mate • Accesorios"
     },
     "featured": false,
     "inStock": true,
@@ -3790,7 +4156,8 @@ const PRODUCTS_DATA = [
       "t301": 5500
     },
     "sku": "MR-EQU-099",
-    "stock": 20
+    "stock": 20,
+    "colorImages": {}
   }
 ];
 
@@ -4195,12 +4562,29 @@ const COUPONS = {
 // ==========================================================================
 const INITIAL_PRODUCTS_DATA = JSON.parse(JSON.stringify(PRODUCTS_DATA));
 
+function isLegacyFallbackProductImage(src) {
+  if (!src || typeof src !== 'string') return false;
+  const clean = src.split('?')[0].trim().toLowerCase();
+  return (
+    /^assets\/images\/cat_[^/]+\.(jpg|jpeg|png|webp)$/i.test(clean) ||
+    clean === 'assets/images/prod_caja_presentacion.jpg' ||
+    clean === 'assets/images/prod_canasta_matera.jpg'
+  );
+}
+
+function isCustomUploadedImageUrl(src) {
+  if (!src || typeof src !== 'string') return false;
+  const s = src.trim();
+  return /^https?:\/\//i.test(s) || s.startsWith('data:image/');
+}
+
 function syncProductsFromStorage() {
   if (typeof localStorage === 'undefined') return;
   try {
     // 0. Restaurar copia base limpia para reconstrucción determinística en todos los dispositivos
     const deletedRaw = localStorage.getItem('mates_rio_deleted_products');
     const deletedIds = new Set(deletedRaw ? (JSON.parse(deletedRaw) || []) : []);
+    const baseById = new Map(INITIAL_PRODUCTS_DATA.map(bp => [bp.id, bp]));
 
     PRODUCTS_DATA.length = 0;
     INITIAL_PRODUCTS_DATA.forEach(baseProd => {
@@ -4218,7 +4602,11 @@ function syncProductsFromStorage() {
         customList.forEach(prod => {
           if (prod && prod.id && !deletedIds.has(prod.id)) {
             if (existingMap.has(prod.id)) {
-              Object.assign(PRODUCTS_DATA[existingMap.get(prod.id)], prod);
+              const target = PRODUCTS_DATA[existingMap.get(prod.id)];
+              const cleanProd = Object.assign({}, prod);
+              if (isLegacyFallbackProductImage(cleanProd.image)) delete cleanProd.image;
+              if (Array.isArray(cleanProd.images) && cleanProd.images.every(isLegacyFallbackProductImage)) delete cleanProd.images;
+              Object.assign(target, cleanProd);
             } else {
               PRODUCTS_DATA.push(JSON.parse(JSON.stringify(prod)));
               existingMap.set(prod.id, PRODUCTS_DATA.length - 1);
@@ -4234,7 +4622,26 @@ function syncProductsFromStorage() {
       const edits = JSON.parse(editsRaw) || {};
       PRODUCTS_DATA.forEach(p => {
         if (edits[p.id]) {
-          Object.assign(p, edits[p.id]);
+          const patch = Object.assign({}, edits[p.id]);
+          const baseProd = baseById.get(p.id);
+          if (patch.image && isLegacyFallbackProductImage(patch.image)) {
+            delete patch.image;
+          }
+          if (Array.isArray(patch.images)) {
+            const hasNewCloudUpload = patch.images.some(isCustomUploadedImageUrl);
+            if (!hasNewCloudUpload && baseProd) {
+              if (!baseProd.hasRealPhoto && patch.images.every(isLegacyFallbackProductImage)) {
+                delete patch.images;
+              } else if (baseProd.hasRealPhoto && Array.isArray(baseProd.images) && patch.images.length < baseProd.images.length) {
+                delete patch.images;
+                if (patch.image && !isCustomUploadedImageUrl(patch.image)) delete patch.image;
+              }
+            }
+          }
+          Object.assign(p, patch);
+          if (isCustomUploadedImageUrl(p.image) || (Array.isArray(p.images) && p.images.some(isCustomUploadedImageUrl))) {
+            p.hasRealPhoto = true;
+          }
         }
       });
     }
@@ -4266,18 +4673,35 @@ function syncProductsFromStorage() {
           if (typeof item.inStock === 'boolean') p.inStock = item.inStock;
           if (typeof item.stock === 'number') p.stock = item.stock;
           if (typeof item.sku === 'string' && item.sku) p.sku = item.sku;
-          if (typeof item.image === 'string' && item.image) p.image = item.image;
-          if (Array.isArray(item.images) && item.images.length > 0) p.images = item.images;
+          const baseProd = baseById.get(p.id);
+          const itemHasCustomUpload = isCustomUploadedImageUrl(item.image) || (Array.isArray(item.images) && item.images.some(isCustomUploadedImageUrl));
+          if (itemHasCustomUpload) {
+            if (typeof item.image === 'string' && item.image) p.image = item.image;
+            if (Array.isArray(item.images) && item.images.length > 0) p.images = item.images;
+            p.hasRealPhoto = true;
+          } else if (!baseProd) {
+            if (typeof item.image === 'string' && item.image && !isLegacyFallbackProductImage(item.image)) p.image = item.image;
+            if (Array.isArray(item.images) && item.images.length > 0) p.images = item.images;
+          }
           if (typeof item.category === 'string' && item.category) p.category = item.category;
-          if (typeof item.categoryName === 'string' && item.categoryName) p.categoryName = item.categoryName;
+          if (typeof item.categoryName === 'string' && item.categoryName) {
+            const cnNorm = item.categoryName.trim().toLowerCase();
+            if (p.category === 'bombillas' && cnNorm === 'bombillas') {
+              p.categoryName = 'Bombillas/Bombillones';
+            } else if (p.category === 'equipos' && (cnNorm === 'equipos' || cnNorm === 'equipos de mate')) {
+              p.categoryName = 'Materas';
+            } else {
+              p.categoryName = item.categoryName;
+            }
+          }
           if (typeof item.subcategory === 'string') p.subcategory = item.subcategory;
           if (typeof item.description === 'string' && item.description) p.description = item.description;
           if (item.specs && (Array.isArray(item.specs) || typeof item.specs === 'object')) p.specs = item.specs;
           if (typeof item.badge === 'string') p.badge = item.badge;
           if (typeof item.badgeType === 'string') p.badgeType = item.badgeType;
           if (typeof item.featured === 'boolean') p.featured = item.featured;
-          if (Array.isArray(item.colors) && item.colors.length > 0) p.colors = item.colors;
-          if (item.colorImages && typeof item.colorImages === 'object') p.colorImages = item.colorImages;
+          if (Array.isArray(item.colors) && item.colors.length > 0 && (!baseProd || !Array.isArray(baseProd.colors) || baseProd.colors.length === 0)) p.colors = item.colors;
+          if (item.colorImages && typeof item.colorImages === 'object' && itemHasCustomUpload) p.colorImages = item.colorImages;
         }
       });
     }
@@ -4290,52 +4714,313 @@ function syncProductsFromStorage() {
 }
 
 const PRODUCT_COLOR_IMAGES_MAP = {
-  'mate-imp-liso': {
-    'Negro': 'assets/images/products/imp_liso/1.jpg',
-    'Amaderado': 'assets/images/products/imp_liso/2.jpg',
-    'Blanco': 'assets/images/products/imp_liso/3.jpg',
-    'Rosa': 'assets/images/products/imp_liso/4.jpg',
-    'Borravino': 'assets/images/products/imp_liso/5.jpg'
+  "mate-imp-liso": {
+    "Negro": [
+      "assets/images/products/imp_liso/1.jpg",
+      "assets/images/products/imp_liso/2.jpg",
+      "assets/images/products/imp_liso/3.jpg",
+      "assets/images/products/imp_liso/4.jpg",
+      "assets/images/products/imp_liso/5.jpg"
+    ],
+    "Amaderado": [
+      "assets/images/products/imp_liso/6.jpg",
+      "assets/images/products/imp_liso/7.jpg",
+      "assets/images/products/imp_liso/8.jpg",
+      "assets/images/products/imp_liso/9.jpg",
+      "assets/images/products/imp_liso/10.jpg"
+    ],
+    "Blanco": [
+      "assets/images/products/imp_liso/11.jpg",
+      "assets/images/products/imp_liso/12.jpg",
+      "assets/images/products/imp_liso/13.jpg",
+      "assets/images/products/imp_liso/14.jpg",
+      "assets/images/products/imp_liso/15.jpg"
+    ],
+    "Rosa": [
+      "assets/images/products/imp_liso/16.jpg",
+      "assets/images/products/imp_liso/17.jpg",
+      "assets/images/products/imp_liso/18.jpg",
+      "assets/images/products/imp_liso/19.jpg",
+      "assets/images/products/imp_liso/20.jpg"
+    ],
+    "Borravino": [
+      "assets/images/products/imp_liso/21.jpg",
+      "assets/images/products/imp_liso/22.jpg",
+      "assets/images/products/imp_liso/23.jpg",
+      "assets/images/products/imp_liso/24.jpg",
+      "assets/images/products/imp_liso/25.jpg"
+    ]
   },
-  'mate-imp-cincelado': {
-    'Negro': 'assets/images/products/imp_cincelado/1.jpg',
-    'Borravino': 'assets/images/products/imp_cincelado/2.jpg'
+  "mate-imp-cincelado": {
+    "Negro": [
+      "assets/images/products/imp_cincelado/1.jpg",
+      "assets/images/products/imp_cincelado/2.jpg",
+      "assets/images/products/imp_cincelado/3.jpg",
+      "assets/images/products/imp_cincelado/4.jpg",
+      "assets/images/products/imp_cincelado/5.jpg"
+    ],
+    "Borravino": [
+      "assets/images/products/imp_cincelado/6.jpg",
+      "assets/images/products/imp_cincelado/7.jpg",
+      "assets/images/products/imp_cincelado/8.jpg",
+      "assets/images/products/imp_cincelado/9.jpg",
+      "assets/images/products/imp_cincelado/10.jpg"
+    ]
   },
-  'mate-imp-repujado': {
-    'Negro': 'assets/images/products/imp_repujado/3.jpg',
-    'Borravino': 'assets/images/products/imp_repujado/2.jpg'
+  "mate-imp-repujado": {
+    "Negro": [
+      "assets/images/products/imp_repujado/1.jpg",
+      "assets/images/products/imp_repujado/2.jpg",
+      "assets/images/products/imp_repujado/3.jpg",
+      "assets/images/products/imp_repujado/4.jpg",
+      "assets/images/products/imp_repujado/5.jpg"
+    ],
+    "Borravino": [
+      "assets/images/products/imp_repujado/6.jpg",
+      "assets/images/products/imp_repujado/7.jpg",
+      "assets/images/products/imp_repujado/8.jpg",
+      "assets/images/products/imp_repujado/9.jpg",
+      "assets/images/products/imp_repujado/10.jpg"
+    ]
   },
-  'mate-camionero-liso': {
-    'Negro': 'assets/images/products/mate_camioneros_liso/1.jpg',
-    'Borravino': 'assets/images/products/mate_camioneros_liso/2.jpg'
+  "mate-imp-liso-base": {
+    "Negro": [
+      "assets/images/products/imp_liso_con_base/1.jpg",
+      "assets/images/products/imp_liso_con_base/2.jpg",
+      "assets/images/products/imp_liso_con_base/3.jpg",
+      "assets/images/products/imp_liso_con_base/4.jpg",
+      "assets/images/products/imp_liso_con_base/5.jpg"
+    ]
   },
-  'mate-imperial-algarrobo-pintado': {
-    'Rosa': 'assets/images/products/mate_imperial_de_algarrobo_pintado/1.jpg',
-    'Verde': 'assets/images/products/mate_imperial_de_algarrobo_pintado/2.jpg'
+  "mate-imp-liso-base-bolitas": {
+    "Negro": [
+      "assets/images/products/imp_liso_con_base_y_bolitas/1.jpg",
+      "assets/images/products/imp_liso_con_base_y_bolitas/2.jpg",
+      "assets/images/products/imp_liso_con_base_y_bolitas/3.jpg",
+      "assets/images/products/imp_liso_con_base_y_bolitas/4.jpg",
+      "assets/images/products/imp_liso_con_base_y_bolitas/5.jpg"
+    ]
   },
-  'mate-ranchero': {
-    'Blanco': 'assets/images/products/mate_ranchero/1.jpg',
-    'Negro': 'assets/images/products/mate_ranchero/2.jpg'
+  "mate-imp-cincelado-base": {
+    "Negro": [
+      "assets/images/products/imp_cincelado_con_base/1.jpg",
+      "assets/images/products/imp_cincelado_con_base/2.jpg",
+      "assets/images/products/imp_cincelado_con_base/3.jpg",
+      "assets/images/products/imp_cincelado_con_base/4.jpg",
+      "assets/images/products/imp_cincelado_con_base/5.jpg"
+    ]
   },
-  'mate-esp-torp-lacre': {
-    'Negro': 'assets/images/products/mate_torpedo_cincelado_al_lacre/1.jpg',
-    'Borravino': 'assets/images/products/mate_torpedo_cincelado_al_lacre/2.jpg',
-    'Amaderado': 'assets/images/products/mate_torpedo_cincelado_al_lacre/3.jpg'
+  "mate-imp-cincelado-base-bolitas": {
+    "Negro": [
+      "assets/images/products/imp_cincelado_con_base_y_bolita/1.jpg",
+      "assets/images/products/imp_cincelado_con_base_y_bolita/2.jpg",
+      "assets/images/products/imp_cincelado_con_base_y_bolita/3.jpg",
+      "assets/images/products/imp_cincelado_con_base_y_bolita/4.jpg",
+      "assets/images/products/imp_cincelado_con_base_y_bolita/5.jpg"
+    ]
   },
-  'mate-esp-torp-lacre-cana': {
-    'Negro': 'assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/1.jpg',
-    'Amaderado': 'assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/2.jpg',
-    'Borravino': 'assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/3.jpg'
+  "mate-imp-repujado-base": {
+    "Negro": [
+      "assets/images/products/imp_imperial_repujado_con_base/1.jpg",
+      "assets/images/products/imp_imperial_repujado_con_base/2.jpg",
+      "assets/images/products/imp_imperial_repujado_con_base/3.jpg",
+      "assets/images/products/imp_imperial_repujado_con_base/4.jpg",
+      "assets/images/products/imp_imperial_repujado_con_base/5.jpg"
+    ]
   },
-  'mate-esp-torp-orfebreria': {
-    'Negro': 'assets/images/products/mate_torpedo_orfebreria/1.jpg',
-    'Borravino': 'assets/images/products/mate_torpedo_orfebreria/2.jpg',
-    'Amaderado': 'assets/images/products/mate_torpedo_orfebreria/3.jpg'
+  "mate-imp-repujado-base-bolitas": {
+    "Negro": [
+      "assets/images/products/imp_repujado_con_base_y_bolita/1.jpg",
+      "assets/images/products/imp_repujado_con_base_y_bolita/2.jpg",
+      "assets/images/products/imp_repujado_con_base_y_bolita/3.jpg",
+      "assets/images/products/imp_repujado_con_base_y_bolita/4.jpg",
+      "assets/images/products/imp_repujado_con_base_y_bolita/5.jpg"
+    ]
   },
-  'mate-esp-torp-lacre-base': {
-    'Amaderado': 'assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/1.jpg',
-    'Negro': 'assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/2.jpg',
-    'Borravino': 'assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/3.jpg'
+  "mate-imp-repujado-cincelado": {
+    "Negro": [
+      "assets/images/products/imp_repujado_y_cincelado/1.jpg",
+      "assets/images/products/imp_repujado_y_cincelado/2.jpg",
+      "assets/images/products/imp_repujado_y_cincelado/3.jpg",
+      "assets/images/products/imp_repujado_y_cincelado/4.jpg",
+      "assets/images/products/imp_repujado_y_cincelado/5.jpg"
+    ]
+  },
+  "mate-imp-repujado-cincelado-base": {
+    "Negro": [
+      "assets/images/products/imp_repujado_y_cincelado_con_base/1.jpg",
+      "assets/images/products/imp_repujado_y_cincelado_con_base/2.jpg",
+      "assets/images/products/imp_repujado_y_cincelado_con_base/3.jpg",
+      "assets/images/products/imp_repujado_y_cincelado_con_base/4.jpg",
+      "assets/images/products/imp_repujado_y_cincelado_con_base/5.jpg"
+    ]
+  },
+  "mate-imp-repujado-cincelado-base-bolitas": {
+    "Negro": [
+      "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/1.jpg",
+      "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/2.jpg",
+      "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/3.jpg",
+      "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/4.jpg",
+      "assets/images/products/imp_repujado_y_cincelado_con_base_y_bolitas/5.jpg"
+    ]
+  },
+  "mate-imp-interior-acero": {
+    "Negro": [
+      "assets/images/products/imp_interior_de_acero/1.jpg",
+      "assets/images/products/imp_interior_de_acero/2.jpg",
+      "assets/images/products/imp_interior_de_acero/3.jpg",
+      "assets/images/products/imp_interior_de_acero/4.jpg",
+      "assets/images/products/imp_interior_de_acero/5.jpg"
+    ]
+  },
+  "mate-torp-liso-uruguayo": {
+    "Negro": [
+      "assets/images/products/torp_torpedo_liso_uruguayo/1.jpg",
+      "assets/images/products/torp_torpedo_liso_uruguayo/2.jpg",
+      "assets/images/products/torp_torpedo_liso_uruguayo/3.jpg",
+      "assets/images/products/torp_torpedo_liso_uruguayo/4.jpg",
+      "assets/images/products/torp_torpedo_liso_uruguayo/5.jpg"
+    ]
+  },
+  "mate-camionero-liso": {
+    "Negro": [
+      "assets/images/products/mate_camioneros_liso/1.jpg",
+      "assets/images/products/mate_camioneros_liso/2.jpg",
+      "assets/images/products/mate_camioneros_liso/3.jpg",
+      "assets/images/products/mate_camioneros_liso/4.jpg",
+      "assets/images/products/mate_camioneros_liso/5.jpg"
+    ],
+    "Borravino": [
+      "assets/images/products/mate_camioneros_liso/6.jpg",
+      "assets/images/products/mate_camioneros_liso/7.jpg",
+      "assets/images/products/mate_camioneros_liso/8.jpg",
+      "assets/images/products/mate_camioneros_liso/9.jpg",
+      "assets/images/products/mate_camioneros_liso/10.jpg"
+    ]
+  },
+  "mate-imperial-algarrobo-pintado": {
+    "Rosa": [
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/1.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/2.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/3.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/4.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/5.jpg"
+    ],
+    "Verde": [
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/6.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/7.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/8.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/9.jpg",
+      "assets/images/products/mate_imperial_de_algarrobo_pintado/10.jpg"
+    ]
+  },
+  "mate-ranchero": {
+    "Blanco": [
+      "assets/images/products/mate_ranchero/1.jpg",
+      "assets/images/products/mate_ranchero/2.jpg",
+      "assets/images/products/mate_ranchero/3.jpg",
+      "assets/images/products/mate_ranchero/4.jpg",
+      "assets/images/products/mate_ranchero/5.jpg"
+    ],
+    "Negro": [
+      "assets/images/products/mate_ranchero/6.jpg",
+      "assets/images/products/mate_ranchero/7.jpg",
+      "assets/images/products/mate_ranchero/8.jpg",
+      "assets/images/products/mate_ranchero/9.jpg",
+      "assets/images/products/mate_ranchero/10.jpg"
+    ]
+  },
+  "mate-esp-torp-lacre": {
+    "Negro": [
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/1.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/2.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/3.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/4.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/5.jpg"
+    ],
+    "Borravino": [
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/6.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/7.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/8.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/9.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/10.jpg"
+    ],
+    "Amaderado": [
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/11.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/12.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/13.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/14.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre/15.jpg"
+    ]
+  },
+  "mate-esp-torp-lacre-cana": {
+    "Negro": [
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/1.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/2.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/3.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/4.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/5.jpg"
+    ],
+    "Amaderado": [
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/6.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/7.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/8.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/9.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/10.jpg"
+    ],
+    "Borravino": [
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/11.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/12.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/13.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/14.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_cana_trenzada/15.jpg"
+    ]
+  },
+  "mate-esp-torp-orfebreria": {
+    "Negro": [
+      "assets/images/products/mate_torpedo_orfebreria/1.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/2.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/3.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/4.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/5.jpg"
+    ],
+    "Borravino": [
+      "assets/images/products/mate_torpedo_orfebreria/6.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/7.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/8.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/9.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/10.jpg"
+    ],
+    "Amaderado": [
+      "assets/images/products/mate_torpedo_orfebreria/11.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/12.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/13.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/14.jpg",
+      "assets/images/products/mate_torpedo_orfebreria/15.jpg"
+    ]
+  },
+  "mate-esp-torp-lacre-base": {
+    "Amaderado": [
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/1.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/2.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/3.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/4.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/5.jpg"
+    ],
+    "Negro": [
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/6.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/7.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/8.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/9.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/10.jpg"
+    ],
+    "Borravino": [
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/11.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/12.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/13.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/14.jpg",
+      "assets/images/products/mate_torpedo_cincelado_al_lacre_con_base/15.jpg"
+    ]
   }
 };
 
@@ -4364,12 +5049,25 @@ function applyVerifiedColorImages() {
   PRODUCTS_DATA.forEach(p => {
     const mapped = PRODUCT_COLOR_IMAGES_MAP[p.id];
     if (mapped) {
-      p.colorImages = Object.assign({}, mapped, p.colorImages || {});
-    } else if (Array.isArray(p.colors) && p.colors.length > 0 && p.hasRealPhoto && p.image) {
+      const merged = {};
+      Object.entries(mapped).forEach(([k, v]) => {
+        merged[k] = Array.isArray(v) ? [...v] : [v];
+      });
+      if (p.colorImages && typeof p.colorImages === 'object') {
+        Object.entries(p.colorImages).forEach(([k, v]) => {
+          if (Array.isArray(v) && v.length > 0) {
+            merged[k] = [...v];
+          } else if (typeof v === 'string' && v && !merged[k]) {
+            merged[k] = [v];
+          }
+        });
+      }
+      p.colorImages = merged;
+    } else if (Array.isArray(p.colors) && p.colors.length > 0 && p.hasRealPhoto && Array.isArray(p.images) && p.images.length > 0) {
       if (!p.colorImages) p.colorImages = {};
       const firstColor = p.colors[0];
       if (!p.colorImages[firstColor]) {
-        p.colorImages[firstColor] = p.image;
+        p.colorImages[firstColor] = [...p.images];
       }
     }
   });
@@ -4380,18 +5078,29 @@ function getProductColorSwatch(colorName) {
   return PRODUCT_COLOR_SWATCHES[key] || { bg: '#71717a', border: '#52525b' };
 }
 
-function getProductImageForColor(product, colorName) {
-  if (!product) return { src: '', hasExact: false };
+function getProductImagesForColor(product, colorName) {
+  if (!product) return { images: [], hasExact: false };
   const targetKey = normalizeColorKey(colorName);
   const map = product.colorImages || PRODUCT_COLOR_IMAGES_MAP[product.id];
-  if (map && typeof map === 'object') {
+  if (targetKey && map && typeof map === 'object') {
     for (const [k, v] of Object.entries(map)) {
       if (normalizeColorKey(k) === targetKey && v) {
-        return { src: v, hasExact: true };
+        const list = Array.isArray(v) ? v.filter(Boolean) : [v];
+        if (list.length > 0) {
+          return { images: list, hasExact: true };
+        }
       }
     }
   }
-  return { src: product.image || '', hasExact: false };
+  const fallback = Array.isArray(product.images) && product.images.length > 0
+    ? product.images.filter(Boolean)
+    : (product.image ? [product.image] : []);
+  return { images: fallback, hasExact: false };
+}
+
+function getProductImageForColor(product, colorName) {
+  const res = getProductImagesForColor(product, colorName);
+  return { src: res.images[0] || '', hasExact: res.hasExact };
 }
 
 function getColorForProductImage(product, imageSrc) {
@@ -4399,15 +5108,19 @@ function getColorForProductImage(product, imageSrc) {
   const map = product.colorImages || PRODUCT_COLOR_IMAGES_MAP[product.id];
   if (!map || typeof map !== 'object') return null;
   const cleanSrc = String(imageSrc).split('?')[0];
-  for (const [colorName, imgPath] of Object.entries(map)) {
-    if (imgPath && (cleanSrc === imgPath || cleanSrc.endsWith(imgPath))) {
-      return colorName;
+  for (const [colorName, val] of Object.entries(map)) {
+    const arr = Array.isArray(val) ? val : (val ? [val] : []);
+    for (const imgPath of arr) {
+      if (imgPath && (cleanSrc === imgPath || cleanSrc.endsWith(imgPath))) {
+        return colorName;
+      }
     }
   }
   return null;
 }
 
 window.getProductColorSwatch = getProductColorSwatch;
+window.getProductImagesForColor = getProductImagesForColor;
 window.getProductImageForColor = getProductImageForColor;
 window.getColorForProductImage = getColorForProductImage;
 

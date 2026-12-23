@@ -1153,7 +1153,7 @@ function updateCartUI() {
     return `
       <div class="cart-item ${isRecentlyAdded ? 'recently-added' : ''}" id="cart-item-${item.id}">
         <div class="cart-item-img-wrap" onclick="openQuickView('${item.id}'); closeCartDrawer();" title="Ver detalle de ${item.name}">
-          <img src="${item.image}" alt="${item.name}" class="cart-item-img" />
+          ${item.image ? `<img src="${item.image}" alt="${item.name}" class="cart-item-img" />` : `<div class="cart-item-no-img" title="No tiene imagen"><i class="far fa-image"></i></div>`}
           <span class="cart-item-zoom-icon"><i class="fas fa-search-plus"></i></span>
         </div>
 
@@ -3793,9 +3793,21 @@ function filterPromosLive() {
 
 
 // ==========================================================================
-// SIMPLIFICACIÓN DE TIENDA MINORISTA, FICHAS TÉCNICAS Y CARRITO (MEETING FIXES)
+// CATÁLOGO DE PRODUCTOS: COLORES INTERACTIVOS, CARRUSEL AUTOMÁTICO,
+// ESTADO "NO TIENE IMAGEN" Y CARGA RÁPIDA
 // ==========================================================================
 (function () {
+  const IMG_CACHE_VER = '20261223';
+  window._cardSelectedColors = window._cardSelectedColors || {};
+
+  function withImgVersion(src) {
+    if (!src || typeof src !== 'string') return '';
+    if (/^assets\/images\/products\/[^?]+$/i.test(src)) {
+      return `${src}?v=${IMG_CACHE_VER}`;
+    }
+    return src;
+  }
+
   function isPromoOrBonifiedBadge(prod) {
     if (!prod || !prod.badge) return false;
     const b = String(prod.badge).toUpperCase();
@@ -3807,6 +3819,298 @@ function filterPromosLive() {
       b.includes('BONIFICADO') ||
       b.includes('AHORR')
     );
+  }
+
+  function getDefaultColorForProduct(prod) {
+    const colors = Array.isArray(prod && prod.colors) ? prod.colors.filter(Boolean) : [];
+    if (colors.length === 0) return null;
+    const saved = window._cardSelectedColors[prod.id];
+    if (saved && colors.includes(saved)) return saved;
+    if (typeof window.getProductImagesForColor === 'function') {
+      const firstWithPhoto = colors.find(c => window.getProductImagesForColor(prod, c).hasExact);
+      if (firstWithPhoto) return firstWithPhoto;
+    }
+    return colors[0];
+  }
+
+  function resolveCardImages(prod, selectedColor) {
+    if (!prod) return [];
+    const baseImgs = Array.isArray(prod.images) && prod.images.length > 0
+      ? prod.images.filter(Boolean)
+      : (prod.image ? [prod.image] : []);
+    if (prod.hasRealPhoto === false && baseImgs.length === 0) return [];
+    if (selectedColor && typeof window.getProductImagesForColor === 'function') {
+      const res = window.getProductImagesForColor(prod, selectedColor);
+      if (res.hasExact && res.images.length > 0) {
+        return res.images.map(withImgVersion);
+      }
+    }
+    return baseImgs.map(withImgVersion);
+  }
+
+  function buildColorSwatchesHtml(prod, activeColor) {
+    const colors = Array.isArray(prod.colors) ? prod.colors.filter(Boolean) : [];
+    if (colors.length === 0) return '';
+    const dotsHtml = colors.map(color => {
+      const sw = typeof window.getProductColorSwatch === 'function'
+        ? window.getProductColorSwatch(color)
+        : { bg: '#111111', border: '#111111' };
+      const isAct = color === activeColor;
+      const safeColor = escapeHtml(color);
+      const safeId = escapeHtml(prod.id);
+      return `
+        <button
+          type="button"
+          class="card-color-dot ${isAct ? 'active' : ''}"
+          data-color="${safeColor}"
+          title="${safeColor}"
+          aria-label="Color ${safeColor}"
+          aria-pressed="${isAct ? 'true' : 'false'}"
+          onclick="event.stopPropagation(); selectCardColor('${safeId}', this.getAttribute('data-color'), this)"
+          style="background: ${sw.bg}; border-color: ${sw.border};"
+        ></button>
+      `;
+    }).join('');
+
+    return `
+      <div class="card-color-swatches" onclick="event.stopPropagation()" aria-label="Colores disponibles">
+        <div class="card-color-dots-list">${dotsHtml}</div>
+        <span class="card-color-active-name">${escapeHtml(activeColor || colors[0])}</span>
+      </div>
+    `;
+  }
+
+  function buildCarouselDotsHtml(count, activeIdx = 0) {
+    if (count <= 1) return '';
+    const maxDots = Math.min(count, 8);
+    let html = '';
+    for (let i = 0; i < maxDots; i++) {
+      html += `<span class="card-carousel-dot ${i === (activeIdx % maxDots) ? 'active' : ''}"></span>`;
+    }
+    return `<div class="card-carousel-dots" aria-hidden="true">${html}</div>`;
+  }
+
+  // Motor liviano de carrusel automático: 1 solo intervalo global + IntersectionObserver
+  const visibleCarouselCards = new Set();
+  let carouselObserver = null;
+  let carouselTickInterval = null;
+
+  function ensureCarouselEngine() {
+    if (!carouselObserver && typeof IntersectionObserver !== 'undefined') {
+      carouselObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const card = entry.target;
+          if (entry.isIntersecting) {
+            visibleCarouselCards.add(card);
+            preloadNextCarouselFrame(card);
+          } else {
+            visibleCarouselCards.delete(card);
+          }
+        });
+      }, { rootMargin: '80px 0px', threshold: 0.15 });
+    }
+
+    if (!carouselTickInterval) {
+      carouselTickInterval = setInterval(() => {
+        if (document.hidden) return;
+        visibleCarouselCards.forEach(card => {
+          if (!card.isConnected) {
+            visibleCarouselCards.delete(card);
+            return;
+          }
+          if (card.dataset.carouselPaused === '1') return;
+          const imgs = card._carouselImages;
+          if (!Array.isArray(imgs) || imgs.length <= 1) return;
+          const nextIdx = ((card._carouselIdx || 0) + 1) % imgs.length;
+          setCardCarouselIndex(card, nextIdx);
+        });
+      }, 3000);
+    }
+  }
+
+  function preloadNextCarouselFrame(card) {
+    const imgs = card && card._carouselImages;
+    if (!Array.isArray(imgs) || imgs.length <= 1) return;
+    const nextIdx = ((card._carouselIdx || 0) + 1) % imgs.length;
+    const nextSrc = imgs[nextIdx];
+    if (nextSrc) {
+      const pre = new Image();
+      pre.src = nextSrc;
+    }
+  }
+
+  function setCardCarouselIndex(card, newIdx, instant = false) {
+    const imgs = card && card._carouselImages;
+    if (!Array.isArray(imgs) || imgs.length === 0) return;
+    const safeIdx = ((newIdx % imgs.length) + imgs.length) % imgs.length;
+    card._carouselIdx = safeIdx;
+
+    const imgEl = card.querySelector('.product-img');
+    const nextSrc = imgs[safeIdx];
+    if (imgEl && nextSrc && imgEl.getAttribute('src') !== nextSrc) {
+      if (instant) {
+        imgEl.classList.remove('is-swapping');
+        imgEl.src = nextSrc;
+      } else {
+        imgEl.classList.add('is-swapping');
+        setTimeout(() => {
+          if (!imgEl.isConnected) return;
+          imgEl.src = nextSrc;
+          imgEl.classList.remove('is-swapping');
+        }, 120);
+      }
+    }
+
+    const dotsWrap = card.querySelector('.card-carousel-dots');
+    if (dotsWrap) {
+      const dots = dotsWrap.querySelectorAll('.card-carousel-dot');
+      const dotIdx = safeIdx % Math.max(1, dots.length);
+      dots.forEach((d, i) => d.classList.toggle('active', i === dotIdx));
+    }
+
+    preloadNextCarouselFrame(card);
+  }
+
+  function attachCardCarousels(containerEl) {
+    if (!containerEl) return;
+    ensureCarouselEngine();
+
+    containerEl.querySelectorAll('.product-card').forEach(card => {
+      const prodId = card.getAttribute('data-id');
+      const prod = (typeof PRODUCTS_DATA !== 'undefined' ? PRODUCTS_DATA : []).find(p => p.id === prodId);
+      if (!prod) return;
+
+      const activeColor = window._cardSelectedColors[prodId] || getDefaultColorForProduct(prod);
+      const imgs = resolveCardImages(prod, activeColor);
+      card._carouselImages = imgs;
+      card._carouselIdx = 0;
+
+      if (imgs.length > 1) {
+        card.setAttribute('data-carousel', '1');
+        if (!card._carouselHoverBound) {
+          card._carouselHoverBound = true;
+          card.addEventListener('mouseenter', () => { card.dataset.carouselPaused = '1'; });
+          card.addEventListener('mouseleave', () => { card.dataset.carouselPaused = '0'; });
+        }
+        if (carouselObserver) {
+          carouselObserver.observe(card);
+        } else {
+          visibleCarouselCards.add(card);
+        }
+      }
+    });
+  }
+
+  window.stepCardCarousel = function (productId, delta, btnEl) {
+    const card = btnEl ? btnEl.closest('.product-card') : document.querySelector(`.product-card[data-id="${productId}"]`);
+    if (!card || !Array.isArray(card._carouselImages) || card._carouselImages.length <= 1) return;
+    setCardCarouselIndex(card, (card._carouselIdx || 0) + delta, false);
+  };
+
+  window.selectCardColor = function (productId, colorName, btnEl) {
+    if (!productId || !colorName) return;
+    window._cardSelectedColors[productId] = colorName;
+
+    const card = btnEl ? btnEl.closest('.product-card') : document.querySelector(`.product-card[data-id="${productId}"]`);
+    if (!card) return;
+
+    // Actualizar circulitos activos y etiqueta del color elegido
+    card.querySelectorAll('.card-color-dot').forEach(dot => {
+      const match = dot.getAttribute('data-color') === colorName;
+      dot.classList.toggle('active', match);
+      dot.setAttribute('aria-pressed', match ? 'true' : 'false');
+    });
+    const labelEl = card.querySelector('.card-color-active-name');
+    if (labelEl) labelEl.textContent = colorName;
+
+    const prod = (typeof PRODUCTS_DATA !== 'undefined' ? PRODUCTS_DATA : []).find(p => p.id === productId);
+    if (!prod) return;
+
+    const newImgs = resolveCardImages(prod, colorName);
+    if (newImgs.length > 0) {
+      card._carouselImages = newImgs;
+      card._carouselIdx = 0;
+      const dotsWrap = card.querySelector('.card-carousel-dots');
+      if (dotsWrap) {
+        dotsWrap.outerHTML = buildCarouselDotsHtml(newImgs.length, 0);
+      }
+      setCardCarouselIndex(card, 0, true);
+      if (newImgs.length > 1) {
+        card.setAttribute('data-carousel', '1');
+        ensureCarouselEngine();
+        if (carouselObserver) carouselObserver.observe(card);
+        else visibleCarouselCards.add(card);
+      }
+    }
+  };
+
+  window.addCardProductToCart = function (productId) {
+    if (typeof PRODUCTS_DATA === 'undefined') return;
+    const prod = PRODUCTS_DATA.find(p => p.id === productId);
+    if (!prod) return;
+    const colors = Array.isArray(prod.colors) ? prod.colors.filter(Boolean) : [];
+    const chosenColor = window._cardSelectedColors[productId] || getDefaultColorForProduct(prod);
+    if (colors.length > 0 && chosenColor) {
+      const colorSlug = chosenColor.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
+      const imgs = resolveCardImages(prod, chosenColor);
+      window.addToCart({
+        id: `${prod.id}__${colorSlug}`,
+        productId: prod.id,
+        name: `${prod.name} (${chosenColor})`,
+        price: prod.price,
+        image: imgs[0] || '',
+        categoryName: prod.categoryName || '',
+        quantity: 1,
+        selectedColor: chosenColor
+      });
+    } else {
+      window.addToCart(prod.id, 1);
+    }
+  };
+
+  function buildProductMediaHtml(prod, imgs, isEager) {
+    const showPromoBadge = isPromoOrBonifiedBadge(prod);
+    const safeId = escapeHtml(prod.id);
+    const safeName = escapeHtml(prod.name);
+    const hasPhotos = imgs.length > 0;
+    const hasCarousel = imgs.length > 1;
+
+    return `
+      <div class="product-image-wrap ${hasPhotos ? '' : 'product-image-wrap--empty'}" onclick="openQuickView('${safeId}')">
+        ${hasPhotos ? `
+          <img
+            src="${imgs[0]}"
+            alt="${safeName}"
+            class="product-img"
+            loading="${isEager ? 'eager' : 'lazy'}"
+            decoding="async"
+            ${isEager ? 'fetchpriority="high"' : ''}
+          />
+          ${hasCarousel ? `
+            <button type="button" class="card-carousel-arrow card-carousel-prev" onclick="event.stopPropagation(); stepCardCarousel('${safeId}', -1, this)" aria-label="Foto anterior">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <button type="button" class="card-carousel-arrow card-carousel-next" onclick="event.stopPropagation(); stepCardCarousel('${safeId}', 1, this)" aria-label="Foto siguiente">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+            ${buildCarouselDotsHtml(imgs.length, 0)}
+          ` : ''}
+        ` : `
+          <div class="product-no-image-box" aria-label="Producto sin imagen cargada">
+            <i class="far fa-image"></i>
+            <span>No tiene imagen</span>
+          </div>
+        `}
+        ${showPromoBadge ? `
+          <div class="product-badges">
+            <span class="badge-tag promo">${escapeHtml(prod.badge)}</span>
+          </div>
+        ` : ''}
+        <button type="button" class="quick-view-btn" onclick="event.stopPropagation(); openQuickView('${safeId}')">
+          <i class="far fa-eye"></i> Ver Ficha
+        </button>
+      </div>
+    `;
   }
 
   window.renderProducts = function () {
@@ -3859,8 +4163,14 @@ function filterPromosLive() {
       );
     }
 
-    // 3. Price Range Filter
-    if (state.priceRange === 'under-25k') {
+    // 3. Price Range Filter (soporta rangos actuales y legados)
+    if (state.priceRange === 'under-40k') {
+      products = products.filter(p => p.price < 40000);
+    } else if (state.priceRange === '40k-70k') {
+      products = products.filter(p => p.price >= 40000 && p.price <= 70000);
+    } else if (state.priceRange === 'over-70k') {
+      products = products.filter(p => p.price > 70000);
+    } else if (state.priceRange === 'under-25k') {
       products = products.filter(p => p.price <= 25000);
     } else if (state.priceRange === '25k-45k') {
       products = products.filter(p => p.price > 25000 && p.price <= 45000);
@@ -3868,19 +4178,30 @@ function filterPromosLive() {
       products = products.filter(p => p.price > 45000);
     }
 
-    // 4. Sort (soporta price-asc/price-low, price-desc/price-high y rating)
+    // 4. Sort
     if (state.sortBy === 'price-asc' || state.sortBy === 'price-low') {
       products.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
     } else if (state.sortBy === 'price-desc' || state.sortBy === 'price-high') {
       products.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+    } else if (state.sortBy === 'name-asc') {
+      products.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'es'));
     } else if (state.sortBy === 'rating') {
       products.sort((a, b) => (Number(b.rating) || 4.8) - (Number(a.rating) || 4.8));
     }
 
-    const countEl = document.getElementById('catalog-results-count');
-    if (countEl) {
-      countEl.textContent = `Mostrando ${products.length} ${products.length === 1 ? 'producto' : 'productos'}`;
-    }
+    // Actualizar ambos posibles contadores (fix definitivo de "Cargando productos...")
+    const countLabel = `Mostrando <b>${products.length}</b> ${products.length === 1 ? 'producto' : 'productos'}`;
+    const countElA = document.getElementById('results-count');
+    const countElB = document.getElementById('catalog-results-count');
+    if (countElA) countElA.innerHTML = countLabel;
+    if (countElB) countElB.innerHTML = countLabel;
+
+    const clearLink = document.getElementById('clear-filters-link');
+    const isFiltered = state.activeCategory !== 'all' ||
+      (state.activeSubcategory && state.activeSubcategory !== 'all') ||
+      (state.searchQuery && state.searchQuery.trim().length > 0) ||
+      state.priceRange !== 'all';
+    if (clearLink) clearLink.classList.toggle('visible', isFiltered);
 
     if (products.length === 0) {
       container.innerHTML = `
@@ -3898,25 +4219,21 @@ function filterPromosLive() {
       return;
     }
 
-    // Tarjetas simplificadas: exclusivamente imagen, nombre, precio (y etiqueta solo si es promoción)
-    container.innerHTML = products.map(prod => {
-      const showPromoBadge = isPromoOrBonifiedBadge(prod);
+    container.innerHTML = products.map((prod, idx) => {
+      const activeColor = getDefaultColorForProduct(prod);
+      if (activeColor) window._cardSelectedColors[prod.id] = activeColor;
+      const imgs = resolveCardImages(prod, activeColor);
+      const swatchesHtml = buildColorSwatchesHtml(prod, activeColor);
+      const safeId = escapeHtml(prod.id);
+      const safeName = escapeHtml(prod.name);
+
       return `
-        <div class="product-card" data-id="${prod.id}">
-          <div class="product-image-wrap" onclick="openQuickView('${prod.id}')">
-            <img src="${prod.image}" alt="${prod.name}" class="product-img" loading="lazy" />
-            ${showPromoBadge ? `
-              <div class="product-badges">
-                <span class="badge-tag promo">${prod.badge}</span>
-              </div>
-            ` : ''}
-            <button class="quick-view-btn" onclick="event.stopPropagation(); openQuickView('${prod.id}')">
-              <i class="far fa-eye"></i> Ver Ficha
-            </button>
-          </div>
+        <div class="product-card" data-id="${safeId}">
+          ${buildProductMediaHtml(prod, imgs, idx < 8)}
 
           <div class="product-info">
-            <h4 class="product-title" onclick="openQuickView('${prod.id}')" title="${prod.name}">${prod.name}</h4>
+            <h4 class="product-title" onclick="openQuickView('${safeId}')" title="${safeName}">${safeName}</h4>
+            ${swatchesHtml}
 
             <div class="product-pricing">
               <div class="product-price-row">
@@ -3931,7 +4248,7 @@ function filterPromosLive() {
             </div>
 
             <div class="product-actions">
-              <button class="add-to-cart-btn" id="btn-add-${prod.id}" onclick="addToCart('${prod.id}', 1)">
+              <button class="add-to-cart-btn" id="btn-add-${safeId}" onclick="addCardProductToCart('${safeId}')">
                 <i class="fas fa-shopping-bag"></i> Agregar al Carrito
               </button>
             </div>
@@ -3939,9 +4256,110 @@ function filterPromosLive() {
         </div>
       `;
     }).join('');
+
+    attachCardCarousels(container);
   };
 
-  // Vista Rápida mejorada: Visor de fotos/ángulos a la izquierda + Selector de Colores en Ficha Técnica a la derecha
+  // Enriquecer también Productos Destacados del Inicio con circulitos de colores y carrusel automático
+  const _baseRenderFeatured = window.renderFeaturedProducts;
+  window.renderFeaturedProducts = function () {
+    const container = document.getElementById('featured-products-grid');
+    if (!container || typeof PRODUCTS_DATA === 'undefined') {
+      if (typeof _baseRenderFeatured === 'function') _baseRenderFeatured();
+      return;
+    }
+    if (typeof window.syncProductsFromStorage === 'function') {
+      window.syncProductsFromStorage();
+    }
+
+    let featured = PRODUCTS_DATA.filter(p => p.featured === true || p.isFeatured === true);
+    if (featured.length === 0) {
+      featured = PRODUCTS_DATA.filter(p => ['mate-imp-liso', 'mate-imp-cincelado', 'termo-media-manija-acero'].includes(p.id));
+    }
+    const displayProds = featured.slice(0, 3);
+
+    container.innerHTML = displayProds.map(prod => {
+      const activeColor = getDefaultColorForProduct(prod);
+      if (activeColor) window._cardSelectedColors[prod.id] = activeColor;
+      const imgs = resolveCardImages(prod, activeColor);
+      const swatchesHtml = buildColorSwatchesHtml(prod, activeColor);
+      const installmentPrice = Math.round(prod.price / 3);
+      const transferPrice = prod.transferPrice || Math.round(prod.price * (1 - (CONFIG.transferDiscountRate || 0.10)));
+      const transferPct = prod.price > 0 ? Math.round((1 - transferPrice / prod.price) * 100) : 10;
+      const subcatDisplay = prod.subcategory ? ` • <span style="color: var(--accent-gold);">${escapeHtml(prod.subcategory)}</span>` : '';
+      const safeId = escapeHtml(prod.id);
+      const safeName = escapeHtml(prod.name);
+      const hasPhotos = imgs.length > 0;
+      const hasCarousel = imgs.length > 1;
+
+      return `
+        <div class="product-card featured-product-card" data-id="${safeId}">
+          <div class="product-image-wrap ${hasPhotos ? '' : 'product-image-wrap--empty'}" onclick="openQuickView('${safeId}')">
+            ${hasPhotos ? `
+              <img src="${imgs[0]}" alt="${safeName}" class="product-img" loading="eager" decoding="async" />
+              ${hasCarousel ? `
+                <button type="button" class="card-carousel-arrow card-carousel-prev" onclick="event.stopPropagation(); stepCardCarousel('${safeId}', -1, this)" aria-label="Foto anterior">
+                  <i class="fas fa-chevron-left"></i>
+                </button>
+                <button type="button" class="card-carousel-arrow card-carousel-next" onclick="event.stopPropagation(); stepCardCarousel('${safeId}', 1, this)" aria-label="Foto siguiente">
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+                ${buildCarouselDotsHtml(imgs.length, 0)}
+              ` : ''}
+            ` : `
+              <div class="product-no-image-box">
+                <i class="far fa-image"></i>
+                <span>No tiene imagen</span>
+              </div>
+            `}
+            <div class="product-badges">
+              <span class="badge-tag featured" style="background: #10b981; color: #ffffff; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
+                <i class="fas fa-star" style="font-size: 0.7rem;"></i> DESTACADO
+              </span>
+              ${prod.badge ? `<span class="badge-tag ${prod.badgeType || 'promo'}">${escapeHtml(prod.badge)}</span>` : ''}
+            </div>
+            <button type="button" class="quick-view-btn" onclick="event.stopPropagation(); openQuickView('${safeId}')">
+              <i class="far fa-eye"></i> Vista Rápida
+            </button>
+          </div>
+
+          <div class="product-info featured-product-info">
+            <span class="product-category-meta">${escapeHtml(prod.categoryName || (prod.category ? prod.category.toUpperCase() : 'GENERAL'))}${subcatDisplay}</span>
+            <h4 class="product-title" onclick="openQuickView('${safeId}')" title="${safeName}">${safeName}</h4>
+            ${swatchesHtml}
+
+            <div class="product-pricing">
+              <div class="product-price-row">
+                <span class="product-price">${formatARS(prod.price)}</span>
+                ${prod.originalPrice ? `<span class="product-original-price">${formatARS(prod.originalPrice)}</span>` : ''}
+              </div>
+              <div class="installments-text">
+                <i class="far fa-credit-card"></i> 3 cuotas sin interés de ${formatARS(installmentPrice)}
+              </div>
+              <div class="transfer-discount-text">
+                <strong>${formatARS(transferPrice)}</strong> con transferencia (${transferPct}% OFF)
+              </div>
+            </div>
+
+            <div class="product-actions featured-product-actions">
+              <button class="add-to-cart-btn featured-add-btn" id="btn-featured-add-${safeId}" onclick="addCardProductToCart('${safeId}')">
+                <i class="fas fa-shopping-bag"></i> Agregar al Carrito
+              </button>
+              ${(prod.category === 'mates' || prod.category === 'termos') ? `
+                <a href="personaliza-tu-mate.html?producto=${prod.category === 'termos' ? 'termo' : 'mate'}" class="btn btn-secondary featured-engrave-btn" title="Personalizar con grabado láser">
+                  <i class="fas fa-wand-magic-sparkles" style="color: var(--accent-gold);"></i> Grabar
+                </a>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    attachCardCarousels(container);
+  };
+
+  // Vista Rápida mejorada: Galería sincronizada por color (en orden de Drive) + estado "No tiene imagen"
   window.openQuickView = function (productId) {
     if (typeof window.syncProductsFromStorage === 'function') {
       window.syncProductsFromStorage();
@@ -3953,7 +4371,7 @@ function filterPromosLive() {
     currentQuickViewProduct = product;
 
     const colors = Array.isArray(product.colors) ? product.colors.filter(Boolean) : [];
-    currentQuickViewColor = colors.length > 0 ? colors[0] : null;
+    currentQuickViewColor = getDefaultColorForProduct(product);
 
     const modal = document.getElementById('quick-view-modal');
     if (!modal) return;
@@ -3969,16 +4387,9 @@ function filterPromosLive() {
     const badgeEl = document.getElementById('qv-badge');
     const qtyInput = document.getElementById('qv-qty');
 
-    // Construir lista única de fotos disponibles (galería de vistas/ángulos)
-    const rawGallery = Array.isArray(product.images) && product.images.length > 0
-      ? product.images.filter(Boolean)
-      : (product.image ? [product.image] : []);
-    currentQuickViewGallery = Array.from(new Set(rawGallery));
-    currentQuickViewImgIndex = 0;
-
-    // Helpers internos para sincronizar galería izquierda <-> selector de colores derecho
     let syncColorButtonsUI = () => {};
     let renderGalleryState = () => {};
+    let rebuildGalleryForColor = () => {};
 
     if (imgEl) {
       imgEl.style.objectFit = 'contain';
@@ -3986,17 +4397,21 @@ function filterPromosLive() {
       if (mediaCol) {
         mediaCol.classList.add('qv-media-col');
 
-        // Eliminar vieja barra de miniaturas si existía
         const oldThumbs = mediaCol.querySelector('.qv-thumbs-bar');
         if (oldThumbs) oldThumbs.remove();
 
-        // Envolver imgEl en .qv-stage si aún no está envuelto
         let stage = mediaCol.querySelector('.qv-stage');
         if (!stage) {
           stage = document.createElement('div');
           stage.className = 'qv-stage';
           mediaCol.insertBefore(stage, imgEl);
           stage.appendChild(imgEl);
+
+          const noImgBox = document.createElement('div');
+          noImgBox.className = 'qv-no-image-box';
+          noImgBox.innerHTML = '<i class="far fa-image"></i><span>No tiene imagen</span>';
+          noImgBox.style.display = 'none';
+          stage.appendChild(noImgBox);
 
           const prevBtn = document.createElement('button');
           prevBtn.type = 'button';
@@ -4016,7 +4431,6 @@ function filterPromosLive() {
           counterBadge.className = 'qv-counter-badge';
           stage.appendChild(counterBadge);
 
-          // Soporte gestos swipe táctil en celular
           let touchStartX = 0;
           stage.addEventListener('touchstart', (ev) => {
             if (ev.touches && ev.touches.length === 1) touchStartX = ev.touches[0].clientX;
@@ -4024,11 +4438,19 @@ function filterPromosLive() {
           stage.addEventListener('touchend', (ev) => {
             if (!ev.changedTouches || currentQuickViewGallery.length <= 1) return;
             const dx = ev.changedTouches[0].clientX - touchStartX;
-            if (Math.abs(dx) > 36) {
-              const step = dx < 0 ? 1 : -1;
-              if (typeof stage._stepGallery === 'function') stage._stepGallery(step);
+            if (Math.abs(dx) > 36 && typeof stage._stepGallery === 'function') {
+              stage._stepGallery(dx < 0 ? 1 : -1);
             }
           }, { passive: true });
+        }
+
+        let noImgBox = stage.querySelector('.qv-no-image-box');
+        if (!noImgBox) {
+          noImgBox = document.createElement('div');
+          noImgBox.className = 'qv-no-image-box';
+          noImgBox.innerHTML = '<i class="far fa-image"></i><span>No tiene imagen</span>';
+          noImgBox.style.display = 'none';
+          stage.appendChild(noImgBox);
         }
 
         let angleStrip = mediaCol.querySelector('.qv-angle-strip');
@@ -4041,16 +4463,32 @@ function filterPromosLive() {
         const prevBtn = stage.querySelector('.qv-nav-prev');
         const nextBtn = stage.querySelector('.qv-nav-next');
         const counterBadge = stage.querySelector('.qv-counter-badge');
-        const hasMultiplePhotos = currentQuickViewGallery.length > 1;
 
-        renderGalleryState = (syncColorFromImg = false) => {
-          const src = currentQuickViewGallery[currentQuickViewImgIndex] || product.image;
+        renderGalleryState = () => {
+          const hasPhotos = currentQuickViewGallery.length > 0;
+          const hasMultiplePhotos = currentQuickViewGallery.length > 1;
+
+          if (!hasPhotos) {
+            imgEl.style.display = 'none';
+            imgEl.removeAttribute('src');
+            noImgBox.style.display = 'flex';
+            if (counterBadge) counterBadge.style.display = 'none';
+            if (prevBtn) prevBtn.style.display = 'none';
+            if (nextBtn) nextBtn.style.display = 'none';
+            angleStrip.style.display = 'none';
+            angleStrip.innerHTML = '';
+            return;
+          }
+
+          noImgBox.style.display = 'none';
+          imgEl.style.display = 'block';
+          const src = currentQuickViewGallery[currentQuickViewImgIndex] || currentQuickViewGallery[0];
           if (src) {
             imgEl.classList.add('qv-img-swapping');
             setTimeout(() => {
               imgEl.src = src;
               imgEl.classList.remove('qv-img-swapping');
-            }, 60);
+            }, 50);
           }
           if (counterBadge) {
             counterBadge.style.display = hasMultiplePhotos ? 'inline-flex' : 'none';
@@ -4062,63 +4500,52 @@ function filterPromosLive() {
           angleStrip.querySelectorAll('.qv-angle-thumb').forEach((b, idx) => {
             b.classList.toggle('active', idx === currentQuickViewImgIndex);
           });
+        };
 
-          if (syncColorFromImg && typeof window.getColorForProductImage === 'function') {
-            const matchedColor = window.getColorForProductImage(product, src);
-            if (matchedColor) {
-              currentQuickViewColor = matchedColor;
-              syncColorButtonsUI();
-            }
+        rebuildGalleryForColor = (colorName) => {
+          const imgs = resolveCardImages(product, colorName);
+          currentQuickViewGallery = Array.from(new Set(imgs));
+          currentQuickViewImgIndex = 0;
+
+          const hasMultiplePhotos = currentQuickViewGallery.length > 1;
+          if (hasMultiplePhotos) {
+            angleStrip.style.display = 'flex';
+            angleStrip.innerHTML = currentQuickViewGallery.map((src, i) => `
+              <button type="button" class="qv-angle-thumb ${i === 0 ? 'active' : ''}" data-idx="${i}" aria-label="Ver foto ${i + 1}">
+                <img src="${src}" alt="${escapeHtml(product.name)} foto ${i + 1}" />
+                <span class="qv-angle-num">${i + 1}</span>
+              </button>
+            `).join('');
+            angleStrip.querySelectorAll('.qv-angle-thumb').forEach(btn => {
+              btn.addEventListener('click', () => {
+                currentQuickViewImgIndex = parseInt(btn.getAttribute('data-idx'), 10) || 0;
+                renderGalleryState();
+              });
+            });
+          } else {
+            angleStrip.style.display = 'none';
+            angleStrip.innerHTML = '';
           }
+
+          if (currentQuickViewGallery.length > 0) {
+            noImgBox.style.display = 'none';
+            imgEl.style.display = 'block';
+            imgEl.src = currentQuickViewGallery[0];
+          }
+          renderGalleryState();
         };
 
         const stepGallery = (delta) => {
           if (currentQuickViewGallery.length <= 1) return;
           currentQuickViewImgIndex = (currentQuickViewImgIndex + delta + currentQuickViewGallery.length) % currentQuickViewGallery.length;
-          renderGalleryState(true);
+          renderGalleryState();
         };
         stage._stepGallery = stepGallery;
 
         if (prevBtn) prevBtn.onclick = () => stepGallery(-1);
         if (nextBtn) nextBtn.onclick = () => stepGallery(1);
 
-        if (hasMultiplePhotos) {
-          angleStrip.style.display = 'flex';
-          angleStrip.innerHTML = currentQuickViewGallery.map((src, i) => `
-            <button type="button" class="qv-angle-thumb ${i === 0 ? 'active' : ''}" data-idx="${i}" aria-label="Ver foto ${i + 1}">
-              <img src="${src}" alt="${product.name} foto ${i + 1}" />
-              <span class="qv-angle-num">${i + 1}</span>
-            </button>
-          `).join('');
-          angleStrip.querySelectorAll('.qv-angle-thumb').forEach(btn => {
-            btn.addEventListener('click', () => {
-              currentQuickViewImgIndex = parseInt(btn.getAttribute('data-idx'), 10) || 0;
-              renderGalleryState(true);
-            });
-          });
-        } else {
-          angleStrip.style.display = 'none';
-          angleStrip.innerHTML = '';
-        }
-
-        // Imagen inicial (si el primer color tiene foto exacta, usarla)
-        if (currentQuickViewColor && typeof window.getProductImageForColor === 'function') {
-          const res0 = window.getProductImageForColor(product, currentQuickViewColor);
-          if (res0.hasExact) {
-            const foundIdx = currentQuickViewGallery.indexOf(res0.src);
-            if (foundIdx >= 0) currentQuickViewImgIndex = foundIdx;
-          }
-        }
-        imgEl.src = currentQuickViewGallery[currentQuickViewImgIndex] || product.image;
-        if (counterBadge) {
-          counterBadge.style.display = hasMultiplePhotos ? 'inline-flex' : 'none';
-          counterBadge.textContent = `${currentQuickViewImgIndex + 1} / ${currentQuickViewGallery.length}`;
-        }
-        if (prevBtn) prevBtn.style.display = hasMultiplePhotos ? 'flex' : 'none';
-        if (nextBtn) nextBtn.style.display = hasMultiplePhotos ? 'flex' : 'none';
-        angleStrip.querySelectorAll('.qv-angle-thumb').forEach((b, idx) => {
-          b.classList.toggle('active', idx === currentQuickViewImgIndex);
-        });
+        rebuildGalleryForColor(currentQuickViewColor);
       }
     }
 
@@ -4136,13 +4563,11 @@ function filterPromosLive() {
     if (descEl) descEl.textContent = product.description || '';
     if (qtyInput) qtyInput.value = 1;
 
-    // Ocultar sección de opiniones / estrellas según solicitud
     if (ratingEl) {
       ratingEl.innerHTML = '';
       ratingEl.style.display = 'none';
     }
 
-    // Mostrar etiqueta únicamente si es promoción o grabado bonificado
     if (badgeEl) {
       if (isPromoOrBonifiedBadge(product)) {
         badgeEl.textContent = product.badge;
@@ -4153,7 +4578,6 @@ function filterPromosLive() {
       }
     }
 
-    // Ficha técnica simplificada (excluyendo "Colores disponibles" en texto plano cuando ya mostramos selector interactivo)
     if (specsEl) {
       if (product.specs && typeof product.specs === 'object') {
         const entries = Object.entries(product.specs)
@@ -4171,7 +4595,6 @@ function filterPromosLive() {
         specsEl.style.display = 'none';
       }
 
-      // Selector Interactivo de Colores ubicado en Ficha Técnica (columna derecha)
       let colorBlock = specsEl.parentElement?.querySelector('.qv-color-picker-block');
       if (!colorBlock && specsEl.parentElement) {
         colorBlock = document.createElement('div');
@@ -4185,7 +4608,7 @@ function filterPromosLive() {
           colorBlock.innerHTML = `
             <div class="qv-color-picker-head">
               <span class="qv-color-picker-label">Color seleccionado:</span>
-              <strong id="qv-selected-color-label">${currentQuickViewColor}</strong>
+              <strong id="qv-selected-color-label">${escapeHtml(currentQuickViewColor || colors[0])}</strong>
             </div>
             <div class="qv-color-options-grid">
               ${colors.map(color => {
@@ -4196,16 +4619,16 @@ function filterPromosLive() {
                   ? window.getProductImageForColor(product, color)
                   : { src: '', hasExact: false };
                 const isAct = color === currentQuickViewColor;
-                const safeColor = color.replace(/"/g, '&quot;');
-                if (resolved.hasExact) {
+                const safeColor = escapeHtml(color);
+                if (resolved.hasExact && resolved.src) {
                   return `
                     <button type="button" class="qv-color-option-btn has-thumb ${isAct ? 'active' : ''}" data-color="${safeColor}" title="${safeColor}">
                       <span class="qv-color-thumb-wrap">
-                        <img src="${resolved.src}" alt="${product.name} ${safeColor}" />
+                        <img src="${withImgVersion(resolved.src)}" alt="${escapeHtml(product.name)} ${safeColor}" />
                       </span>
                       <span class="qv-color-opt-meta">
                         <span class="qv-color-opt-dot" style="background: ${sw.bg}; border-color: ${sw.border};"></span>
-                        <span class="qv-color-opt-name">${color}</span>
+                        <span class="qv-color-opt-name">${safeColor}</span>
                       </span>
                     </button>
                   `;
@@ -4213,7 +4636,7 @@ function filterPromosLive() {
                 return `
                   <button type="button" class="qv-color-option-btn is-pill ${isAct ? 'active' : ''}" data-color="${safeColor}" title="${safeColor}">
                     <span class="qv-color-opt-dot" style="background: ${sw.bg}; border-color: ${sw.border};"></span>
-                    <span class="qv-color-opt-name">${color}</span>
+                    <span class="qv-color-opt-name">${safeColor}</span>
                   </button>
                 `;
               }).join('')}
@@ -4233,19 +4656,9 @@ function filterPromosLive() {
               const chosenColor = btn.getAttribute('data-color');
               if (!chosenColor) return;
               currentQuickViewColor = chosenColor;
+              window._cardSelectedColors[product.id] = chosenColor;
               syncColorButtonsUI();
-              if (typeof window.getProductImageForColor === 'function') {
-                const resolved = window.getProductImageForColor(product, chosenColor);
-                if (resolved.hasExact && resolved.src) {
-                  const idx = currentQuickViewGallery.indexOf(resolved.src);
-                  if (idx >= 0) {
-                    currentQuickViewImgIndex = idx;
-                    renderGalleryState(false);
-                  } else if (imgEl) {
-                    imgEl.src = resolved.src;
-                  }
-                }
-              }
+              rebuildGalleryForColor(chosenColor);
             });
           });
         } else {
@@ -4281,7 +4694,7 @@ function filterPromosLive() {
           productId: customItem.productId || null,
           name: customItem.name || 'Producto Personalizado',
           price: Number(customItem.price) || 46500,
-          image: customItem.image || 'assets/images/prod_mate_imperial.jpg',
+          image: customItem.image || '',
           categoryName: customItem.categoryName || 'PERSONALIZADO',
           quantity: addQty,
           selectedColor: customItem.selectedColor || null,
