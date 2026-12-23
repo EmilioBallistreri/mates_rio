@@ -23,7 +23,7 @@ const state = {
     },
     {
       name: "Administrador General Mates Río",
-      email: "mates.rio6@gmail.com",
+      email: "matesrio6@gmail.com",
       phone: "3513830111",
       role: "admin"
     }
@@ -2039,7 +2039,7 @@ function isUserAdmin(user) {
   const email = (user.email || '').toLowerCase();
   return (
     role.includes('admin') ||
-    email === 'mates.rio6@gmail.com'
+    email === 'matesrio6@gmail.com'
   );
 }
 
@@ -2057,7 +2057,7 @@ function handleLogin(e) {
   let user = null;
 
   // Intentar validación segura de administrador en servidor (/api/admin-auth)
-  if (emailLower === 'mates.rio6@gmail.com') {
+  if (emailLower === 'matesrio6@gmail.com') {
     fetch('/api/admin-auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -2131,7 +2131,7 @@ function handleRegister(e) {
   }
 
   const emailLower = email.toLowerCase();
-  if (emailLower === 'mates.rio6@gmail.com') {
+  if (emailLower === 'matesrio6@gmail.com') {
     showToast('Este correo está reservado para administración. Iniciá sesión desde Acceso Admin.', 'fa-shield-alt');
     return;
   }

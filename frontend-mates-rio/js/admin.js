@@ -2150,7 +2150,7 @@ function initUsersDB() {
     users = [
       {
         name: "Administrador General Mates Río",
-        email: "mates.rio6@gmail.com",
+        email: "matesrio6@gmail.com",
         phone: "3513830111",
         role: "admin"
       }

@@ -3244,7 +3244,7 @@
         const adminItem = document.getElementById('mobile-nav-admin-item');
         if (rawUser) {
           const u = JSON.parse(rawUser);
-          const isAdmin = u && ((u.role || '').toLowerCase().includes('admin') || (u.email || '').toLowerCase() === 'mates.rio6@gmail.com');
+          const isAdmin = u && ((u.role || '').toLowerCase().includes('admin') || (u.email || '').toLowerCase() === 'matesrio6@gmail.com');
           const firstName = isAdmin ? 'Administrador' : ((u.name || 'Usuario').split(' ')[0]);
           if (authText) authText.textContent = `Hola, ${firstName}`;
           if (authLink) {

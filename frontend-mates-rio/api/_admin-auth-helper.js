@@ -74,7 +74,7 @@ function verifyAdminCredentials(email, password) {
   const rawPass = String(password || '');
   if (!normEmail || !rawPass) return null;
 
-  const envEmail = (process.env.ADMIN_EMAIL || 'mates.rio6@gmail.com').trim().toLowerCase();
+  const envEmail = (process.env.ADMIN_EMAIL || 'matesrio6@gmail.com').trim().toLowerCase();
   const envPass = (process.env.ADMIN_PASSWORD || '').trim();
   const envPassHash = (process.env.ADMIN_PASSWORD_HASH || '').trim().toLowerCase();
 
