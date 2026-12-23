@@ -22561,3 +22561,161 @@ body.theme-inverted .floating-cart-btn i,
     font-size: 0.68rem;
   }
 }
+
+/* ==========================================================================
+   ICONO DE USUARIO COMPACTO (SOLO PERSONITA EN TODA LA WEB)
+   + PERSONALIZADOR PASO 1 / PASO 2 + TARJETAS CON FONDO BLANCO PURO
+   ========================================================================== */
+.user-account-btn,
+#user-account-btn {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+  gap: 0 !important;
+}
+
+.user-account-btn .user-name-display,
+#user-account-btn .user-name-display,
+#user-btn-name {
+  display: none !important;
+}
+
+.user-account-btn i,
+#user-account-btn i {
+  font-size: 1rem !important;
+  margin: 0 !important;
+}
+
+.user-account-btn.is-logged-in::after,
+#user-account-btn.is-logged-in::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16a34a;
+  border: 1.5px solid #ffffff;
+}
+
+@media (max-width: 768px) {
+  .user-account-btn,
+  #user-account-btn {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+  }
+}
+
+/* Header uniforme en Personalización para que entren las 7 secciones */
+body.page-customizer .site-header .header-inner {
+  gap: 12px;
+}
+
+body.page-customizer .header-brand .brand-tagline {
+  display: none !important;
+}
+
+body.page-customizer #open-cart-btn .cart-count-badge,
+body.page-customizer #floating-cart-btn .floating-cart-badge {
+  background-color: #ffffff !important;
+  color: #09090b !important;
+  border: 2px solid #09090b !important;
+  font-weight: 800 !important;
+}
+
+/* Paso 1 del Personalizador: Botón explícito "Elegir" */
+.prod-select-card {
+  cursor: pointer;
+}
+
+.prod-card-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #09090b;
+  color: #ffffff !important;
+  border: 1.5px solid #09090b;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.prod-card-cta-btn:hover {
+  background: #27272a;
+  border-color: #27272a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(9, 9, 11, 0.2);
+}
+
+/* Paso 2 del Personalizador: fondo blanco puro, sin imagen y carrusel/colores */
+.catalog-model-card {
+  background: #ffffff !important;
+}
+
+.catalog-model-img-wrap {
+  background: #ffffff !important;
+  border-bottom: 1px solid #f4f4f5;
+}
+
+.catalog-model-img-wrap.no-image-state {
+  background: #ffffff !important;
+}
+
+.catalog-model-img-wrap .product-no-image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #a1a1aa;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  background: #fafafa;
+  border-radius: 10px;
+  border: 1px dashed #e4e4e7;
+}
+
+.catalog-model-img-wrap .product-no-image-placeholder i {
+  font-size: 1.8rem;
+  opacity: 0.55;
+}
+
+.catalog-model-img-wrap img.is-swapping {
+  opacity: 0.35;
+  transition: opacity 0.16s ease;
+}
+
+.catalog-model-colors-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 6px 0 8px 0;
+}
+
+/* Asegurar fondo blanco puro en todas las tarjetas de producto y Quick View */
+.product-card,
+.product-image-wrap,
+.qv-stage,
+.quick-view-img-wrap,
+.cart-item-img,
+.featured-product-card,
+.featured-product-card .product-image-wrap {
+  background-color: #ffffff !important;
+}
+

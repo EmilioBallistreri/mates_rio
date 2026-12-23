@@ -44,7 +44,7 @@ const PRODUCTS_CATALOG = {
     defaultModel: 'eq-acc-caja-presentacion',
     surfaceName: 'Frente de Caja de Presentación Vertical (Grabado Blanco)',
     models: [
-      { id: 'eq-acc-caja-presentacion', name: 'Caja de Presentación Personalizable', price: 16400, image: 'assets/images/prod_caja_presentacion.jpg' }
+      { id: 'eq-acc-caja-presentacion', name: 'Caja de Presentación Personalizable', price: 16400, image: '', images: [], hasRealPhoto: false }
     ]
   }
 };
@@ -3078,6 +3078,22 @@ function productHasModelStep(prodKey) {
   return prodKey === 'mate' || prodKey === 'termo' || prodKey === 'caja';
 }
 
+function isNonEngravableMate(p) {
+  if (!p) return true;
+  const id = String(p.id || '').toLowerCase().trim();
+  const sub = String(p.subcategory || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const name = String(p.name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+
+  // 1. Los 4 Mates Especiales no se graban
+  if (sub === 'especiales' || id.startsWith('mate-esp-')) return true;
+  // 2. Los Mates con Base (subcategoría Con Base: Criollo, Coco, Galleta) no se graban
+  if (sub === 'con base' || id === 'mate-criollo' || id === 'mate-coco' || id === 'mate-galleta') return true;
+  // 3. Mate Ranchero de Algarrobo no se graba
+  if (id === 'mate-ranchero' || name.includes('ranchero')) return true;
+
+  return false;
+}
+
 function getAvailableCatalogModels(prodKey) {
   if (!productHasModelStep(prodKey)) {
     return PRODUCTS_CATALOG[prodKey]?.models || [];
@@ -3099,7 +3115,11 @@ function getAvailableCatalogModels(prodKey) {
     if (p.inStock === false) return false;
     if (typeof p.stock === 'number' && p.stock <= 0) return false;
     const cat = String(p.category || '').toLowerCase().trim();
-    if (prodKey === 'mate') return cat === 'mates';
+    if (prodKey === 'mate') {
+      if (cat !== 'mates') return false;
+      if (isNonEngravableMate(p)) return false;
+      return true;
+    }
     if (prodKey === 'termo') return cat === 'termos';
     if (prodKey === 'caja') {
       const nameL = String(p.name || '').toLowerCase();
@@ -3109,22 +3129,28 @@ function getAvailableCatalogModels(prodKey) {
   });
 
   if (filtered.length > 0) {
-    const defaultFallbackImg = prodKey === 'mate'
-      ? 'assets/images/prod_mate_imperial.jpg'
-      : (prodKey === 'termo' ? 'assets/images/cat_termos.jpg' : 'assets/images/prod_caja_presentacion.jpg');
-    return filtered.map(p => ({
-      id: p.id,
-      name: p.name,
-      price: Number(p.price) || 0,
-      originalPrice: p.originalPrice ? Number(p.originalPrice) : null,
-      image: p.image || (Array.isArray(p.images) && p.images[0]) || defaultFallbackImg,
-      subcategory: p.subcategory || '',
-      description: p.description || '',
-      specs: Array.isArray(p.specs) ? p.specs : [],
-      stock: typeof p.stock === 'number' ? p.stock : null,
-      inStock: p.inStock !== false,
-      fromCatalog: true
-    }));
+    return filtered.map(p => {
+      const realImages = Array.isArray(p.images) ? p.images.filter(Boolean) : (p.image ? [p.image] : []);
+      const mainImg = (p.image && String(p.image).trim()) ? p.image : (realImages[0] || '');
+      const hasReal = Boolean(mainImg || realImages.length > 0);
+      return {
+        id: p.id,
+        name: p.name,
+        price: Number(p.price) || 0,
+        originalPrice: p.originalPrice ? Number(p.originalPrice) : null,
+        image: mainImg,
+        images: realImages,
+        hasRealPhoto: hasReal,
+        colors: Array.isArray(p.colors) ? [...p.colors] : [],
+        colorImages: (p.colorImages && typeof p.colorImages === 'object') ? p.colorImages : {},
+        subcategory: p.subcategory || '',
+        description: p.description || '',
+        specs: Array.isArray(p.specs) ? p.specs : [],
+        stock: typeof p.stock === 'number' ? p.stock : null,
+        inStock: p.inStock !== false,
+        fromCatalog: true
+      };
+    });
   }
 
   return PRODUCTS_CATALOG[prodKey]?.models || [];
@@ -3262,9 +3288,12 @@ function renderCatalogModelsStep() {
     return;
   }
 
-  const fallbackImg = isMate
-    ? 'assets/images/prod_mate_imperial.jpg'
-    : (isTermo ? 'assets/images/cat_termos.jpg' : 'assets/images/prod_caja_presentacion.jpg');
+  // Limpiar cualquier intervalo previo del carrusel de tarjetas del Paso 2
+  if (window._custModelCarouselTimers && Array.isArray(window._custModelCarouselTimers)) {
+    window._custModelCarouselTimers.forEach(t => clearInterval(t));
+  }
+  window._custModelCarouselTimers = [];
+  window._custModelCardState = {};
 
   grid.innerHTML = visibleModels.map(m => {
     const isSelected = m.id === studio.selectedMateId;
@@ -3276,23 +3305,74 @@ function renderCatalogModelsStep() {
       ? `<span class="catalog-model-subcat-badge">${escapeHtml(m.subcategory)}</span>`
       : '';
     const shortDesc = (m.description || '').trim();
+    const colorsArr = Array.isArray(m.colors) ? m.colors.filter(Boolean) : [];
+    const defaultColor = colorsArr.length > 0 ? colorsArr[0] : null;
+
+    let cardImages = Array.isArray(m.images) ? m.images.filter(Boolean) : (m.image ? [m.image] : []);
+    if (defaultColor && typeof window.getProductImagesForColor === 'function') {
+      const colRes = window.getProductImagesForColor(m, defaultColor);
+      if (colRes && Array.isArray(colRes.images) && colRes.images.length > 0) {
+        cardImages = colRes.images;
+      }
+    }
+
+    const hasRealImg = cardImages.length > 0;
+    window._custModelCardState[m.id] = {
+      model: m,
+      images: cardImages,
+      index: 0,
+      color: defaultColor
+    };
+
+    const safeId = escapeHtml(m.id);
+    const safeIdJs = String(m.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+    const mediaHtml = hasRealImg
+      ? `
+        <img id="cust-model-img-${safeId}" src="${escapeHtml(cardImages[0])}" alt="${escapeHtml(m.name)}" loading="lazy" />
+        ${cardImages.length > 1 ? `
+          <button type="button" class="card-carousel-arrow prev" onclick="stepCustomizerModelImg('${safeIdJs}', -1, event)" aria-label="Foto anterior"><i class="fas fa-chevron-left"></i></button>
+          <button type="button" class="card-carousel-arrow next" onclick="stepCustomizerModelImg('${safeIdJs}', 1, event)" aria-label="Foto siguiente"><i class="fas fa-chevron-right"></i></button>
+        ` : ''}
+      `
+      : `
+        <div class="product-no-image-placeholder">
+          <i class="far fa-image"></i>
+          <span>No tiene imagen</span>
+        </div>
+      `;
+
+    const colorsHtml = colorsArr.length > 0
+      ? `
+        <div class="catalog-model-colors-bar" onclick="event.stopPropagation()">
+          ${colorsArr.map((col, idx) => {
+            const sw = typeof window.getProductColorSwatch === 'function'
+              ? window.getProductColorSwatch(col)
+              : { bg: '#71717a', border: '#52525b' };
+            const safeColJs = String(col).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            return `<button type="button" class="card-color-dot ${idx === 0 ? 'active' : ''}" data-color="${escapeHtml(col)}" onclick="selectCustomizerModelColor('${safeIdJs}', '${safeColJs}', event)" title="${escapeHtml(col)}" aria-label="${escapeHtml(col)}" style="background: ${sw.bg}; border-color: ${sw.border};"></button>`;
+          }).join('')}
+        </div>
+      `
+      : '';
 
     return `
-      <article class="catalog-model-card ${isSelected ? 'selected' : ''}" onclick="selectCatalogModelInFlow('${escapeHtml(m.id)}')">
-        <div class="catalog-model-img-wrap">
-          <img src="${m.image || fallbackImg}" alt="${escapeHtml(m.name)}" loading="lazy" onerror="this.src='${fallbackImg}';" />
+      <article class="catalog-model-card ${isSelected ? 'selected' : ''}" data-model-id="${safeId}" onclick="selectCatalogModelInFlow('${safeIdJs}')">
+        <div class="catalog-model-img-wrap ${hasRealImg ? '' : 'no-image-state'}">
+          ${mediaHtml}
           ${subBadgeHtml}
           ${isSelected ? '<span class="catalog-model-selected-check" title="Seleccionado"><i class="fas fa-check"></i></span>' : ''}
         </div>
         <div class="catalog-model-body">
           <h3 class="catalog-model-title">${escapeHtml(m.name)}</h3>
+          ${colorsHtml}
           ${shortDesc ? `<p class="catalog-model-desc">${escapeHtml(shortDesc)}</p>` : ''}
           <div class="catalog-model-footer">
             <div class="catalog-model-price-box">
               ${origPriceHtml}
               <span class="catalog-model-price">${priceStr}</span>
             </div>
-            <button type="button" class="catalog-model-cta-btn" onclick="event.stopPropagation(); selectCatalogModelInFlow('${escapeHtml(m.id)}')">
+            <button type="button" class="catalog-model-cta-btn" onclick="event.stopPropagation(); selectCatalogModelInFlow('${safeIdJs}')">
               Personalizar <i class="fas fa-arrow-right"></i>
             </button>
           </div>
@@ -3300,6 +3380,74 @@ function renderCatalogModelsStep() {
       </article>
     `;
   }).join('');
+
+  // Iniciar carrusel automático cada 3 segundos en orden exacto para modelos con múltiples fotos
+  startCustomizerModelCarousels();
+}
+
+function stepCustomizerModelImg(modelId, delta, e) {
+  if (e) e.stopPropagation();
+  const st = window._custModelCardState && window._custModelCardState[modelId];
+  if (!st || !Array.isArray(st.images) || st.images.length <= 1) return;
+  st.index = (st.index + delta + st.images.length) % st.images.length;
+  const imgEl = document.getElementById(`cust-model-img-${modelId}`);
+  if (imgEl) {
+    imgEl.classList.add('is-swapping');
+    setTimeout(() => {
+      imgEl.src = st.images[st.index];
+      imgEl.classList.remove('is-swapping');
+    }, 110);
+  }
+}
+
+function selectCustomizerModelColor(modelId, colorName, e) {
+  if (e) e.stopPropagation();
+  const st = window._custModelCardState && window._custModelCardState[modelId];
+  if (!st || !st.model) return;
+  st.color = colorName;
+  st.index = 0;
+
+  if (typeof window.getProductImagesForColor === 'function') {
+    const res = window.getProductImagesForColor(st.model, colorName);
+    if (res && Array.isArray(res.images) && res.images.length > 0) {
+      st.images = res.images;
+    }
+  }
+
+  const card = document.querySelector(`.catalog-model-card[data-model-id="${CSS.escape(modelId)}"]`);
+  if (card) {
+    card.querySelectorAll('.card-color-dot').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-color') === colorName);
+    });
+  }
+
+  const imgEl = document.getElementById(`cust-model-img-${modelId}`);
+  if (imgEl && st.images.length > 0) {
+    imgEl.classList.add('is-swapping');
+    setTimeout(() => {
+      imgEl.src = st.images[0];
+      imgEl.classList.remove('is-swapping');
+    }, 110);
+  }
+}
+
+function startCustomizerModelCarousels() {
+  if (!window._custModelCardState) return;
+  Object.keys(window._custModelCardState).forEach((modelId, idx) => {
+    const st = window._custModelCardState[modelId];
+    if (!st || !Array.isArray(st.images) || st.images.length <= 1) return;
+    const timer = setInterval(() => {
+      if (studio.flowStep !== 'model') return;
+      const cur = window._custModelCardState && window._custModelCardState[modelId];
+      if (!cur || cur.images.length <= 1) return;
+      cur.index = (cur.index + 1) % cur.images.length;
+      const imgEl = document.getElementById(`cust-model-img-${modelId}`);
+      if (imgEl) {
+        imgEl.src = cur.images[cur.index];
+      }
+    }, 3000 + (idx % 5) * 180);
+    window._custModelCarouselTimers.push(timer);
+  });
 }
 
 function selectCatalogModelInFlow(modelId) {
@@ -3365,7 +3513,22 @@ function goBackFromMode() {
   goToStudioFlowStep('model');
 }
 
-function selectProductInFlow(prodKey) {
+// Paso 1: Clic en la tarjeta solo selecciona visualmente (no avanza al Paso 2)
+function highlightProductInFlow(prodKey) {
+  if (!PRODUCTS_CATALOG[prodKey]) return;
+  syncCatalogModelsIntoStudio();
+  studio.activeProduct = prodKey;
+  const prodDef = PRODUCTS_CATALOG[prodKey];
+  studio.selectedMateId = prodDef.defaultModel;
+  studio.activeModelSubcat = 'all';
+  renderProductSelectorCardsUI();
+  renderModelsDropdown();
+  updateStageBadge();
+  updatePriceDisplay();
+}
+
+// Paso 1 -> Paso 2: Solo avanza al hacer clic en el botón "Elegir"
+function confirmProductInFlow(prodKey) {
   if (!PRODUCTS_CATALOG[prodKey]) return;
   syncCatalogModelsIntoStudio();
   studio.flowOrder = 'product-first';
@@ -3394,6 +3557,10 @@ function selectProductInFlow(prodKey) {
 
   // Paso 1 -> Paso 2: elegir producto específico de este tipo (Mate, Termo o Caja)
   goToStudioFlowStep('model');
+}
+
+function selectProductInFlow(prodKey) {
+  confirmProductInFlow(prodKey);
 }
 
 function switchEditorSection(section, opts = {}) {

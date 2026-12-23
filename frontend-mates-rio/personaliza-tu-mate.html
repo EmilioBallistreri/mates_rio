@@ -31,7 +31,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css?v=20261223-home" />
+  <link rel="stylesheet" href="css/styles.css?v=20261223-ux" />
 
   <!-- Immediate Theme Initializer (Modo Claro Exclusivo) -->
   <script>
@@ -74,37 +74,95 @@
     </div>
   </aside>
 
-  <!-- Sticky Header with Clean Navigation Back to Store -->
+  <!-- Sticky Header with Full Store Navigation -->
   <header class="site-header" id="main-header">
     <div class="container header-inner">
-      <!-- 1. Brand Logo & Mobile Menu Toggle (Tres rayitas al lado del logo para celu) -->
+      <!-- 1. Brand Logo & Mobile Menu Toggle -->
       <div class="header-left">
         <button class="mobile-menu-btn" id="mobile-menu-toggle" onclick="openMobileDrawer()"
           aria-label="Abrir Menú de Navegación" title="Menú">
           <i class="fas fa-bars"></i>
         </button>
 
-        <a href="index.html" class="header-brand" title="Mates Río - Volver a la tienda">
+        <a href="index.html" class="brand-logo-wrap" title="Mates Río - Inicio">
           <img src="assets/images/logo.jpg" alt="Logo Mates Río" class="brand-logo-img" />
-          <div class="brand-text">
+          <div class="brand-name-group">
             <span class="brand-name">MATES RÍO</span>
-            <span class="brand-tagline">ESTUDIO DE PERSONALIZACIÓN</span>
           </div>
         </a>
       </div>
 
-      <!-- 2. Breadcrumb / Status -->
-      <nav class="header-center header-breadcrumb-nav" aria-label="Ruta de navegación">
-        <ul class="customizer-breadcrumb">
-          <li><a href="index.html"><i class="fas fa-home"></i> Inicio</a></li>
-          <li><i class="fas fa-chevron-right sep"></i></li>
-          <li><a href="catalogo.html">Catálogo</a></li>
-          <li><i class="fas fa-chevron-right sep"></i></li>
-          <li class="active"><span>Personalización</span></li>
+      <!-- 2. Full Navigation Menu (igual que Inicio) -->
+      <nav class="header-center" aria-label="Navegación Principal">
+        <ul class="main-nav">
+          <li>
+            <a href="index.html" class="nav-link">Inicio</a>
+          </li>
+
+          <li class="nav-item-dropdown" id="nav-dropdown-products">
+            <a href="catalogo.html" class="nav-link nav-dropdown-trigger">
+              Productos <i class="fas fa-chevron-down dropdown-arrow"></i>
+            </a>
+
+            <div class="nav-dropdown-menu">
+              <div class="dropdown-categories-grid">
+                <a href="promos.html" class="dropdown-cat-card">
+                  <div class="dropdown-cat-icon"><img src="assets/images/icons-cat/cat_promos.svg" alt="Promos" class="mono-cat-icon-img" /></div>
+                  <div class="dropdown-cat-info"><span class="dropdown-cat-name">Promos</span></div>
+                </a>
+                <a href="catalogo.html?categoria=mates" class="dropdown-cat-card" onclick="if(typeof setCategoryFilter==='function') setCategoryFilter('mates')">
+                  <div class="dropdown-cat-icon"><img src="assets/images/icons-cat/cat_mates.svg" alt="Mates" class="mono-cat-icon-img" /></div>
+                  <div class="dropdown-cat-info"><span class="dropdown-cat-name">Mates</span></div>
+                </a>
+                <a href="catalogo.html?categoria=termos" class="dropdown-cat-card" onclick="if(typeof setCategoryFilter==='function') setCategoryFilter('termos')">
+                  <div class="dropdown-cat-icon"><img src="assets/images/icons-cat/cat_termos.svg" alt="Termos" class="mono-cat-icon-img" /></div>
+                  <div class="dropdown-cat-info"><span class="dropdown-cat-name">Termos</span></div>
+                </a>
+                <a href="catalogo.html?categoria=bombillas" class="dropdown-cat-card" onclick="if(typeof setCategoryFilter==='function') setCategoryFilter('bombillas')">
+                  <div class="dropdown-cat-icon"><img src="assets/images/icons-cat/cat_bombillas.svg" alt="Bombillas/Bombillones" class="mono-cat-icon-img" /></div>
+                  <div class="dropdown-cat-info"><span class="dropdown-cat-name">Bombillas/Bombillones</span></div>
+                </a>
+                <a href="catalogo.html?categoria=yerbas" class="dropdown-cat-card" onclick="if(typeof setCategoryFilter==='function') setCategoryFilter('yerbas')">
+                  <div class="dropdown-cat-icon"><img src="assets/images/icons-cat/cat_yerbas.svg" alt="Yerbas" class="mono-cat-icon-img" /></div>
+                  <div class="dropdown-cat-info"><span class="dropdown-cat-name">Yerbas</span></div>
+                </a>
+                <a href="catalogo.html?categoria=equipos" class="dropdown-cat-card" onclick="if(typeof setCategoryFilter==='function') setCategoryFilter('equipos')">
+                  <div class="dropdown-cat-icon"><img src="assets/images/icons-cat/cat_equipos.svg" alt="Materas" class="mono-cat-icon-img" /></div>
+                  <div class="dropdown-cat-info"><span class="dropdown-cat-name">Materas</span></div>
+                </a>
+              </div>
+
+              <div class="dropdown-footer">
+                <a href="catalogo.html" class="dropdown-all-link">
+                  Ver todo el catálogo completo <i class="fas fa-arrow-right"></i>
+                </a>
+              </div>
+            </div>
+          </li>
+
+          <li>
+            <a href="mayorista.html" class="nav-link" style="font-weight: 700;">
+              Mayorista <span class="nav-badge-pill pill-gold" style="font-size: 0.65rem;">B2B</span>
+            </a>
+          </li>
+          <li>
+            <a href="promos.html" class="nav-link">
+              Promos <span class="nav-badge-pill">OFF</span>
+            </a>
+          </li>
+          <li>
+            <a href="corporativo.html" class="nav-link">Corporativo</a>
+          </li>
+          <li>
+            <a href="blogs.html" class="nav-link"><i class="fas fa-play-circle" style="color: var(--accent-gold); font-size: 0.85rem; margin-right: 4px;"></i> Vlogs</a>
+          </li>
+          <li>
+            <a href="contacto.html" class="nav-link">Contacto</a>
+          </li>
         </ul>
       </nav>
 
-      <!-- 3. Right Zone: Back to Store & Cart Trigger -->
+      <!-- 3. Right Zone: Compact Icons -->
       <div class="header-right">
         <!-- Selector Modo Claro / Modo Oscuro -->
         <button class="action-btn theme-toggle-btn" id="theme-toggle-btn" onclick="toggleColorTheme()"
@@ -117,19 +175,9 @@
           <i class="fab fa-instagram"></i>
         </a>
 
-        <!-- Desktop Back to Store -->
-        <a href="index.html" class="btn btn-outline-dark btn-header-back" title="Explorar otros productos">
-          <i class="fas fa-arrow-left"></i> <span>Volver a la Tienda</span>
-        </a>
-
-        <!-- Mobile Back to Store Icon -->
-        <a href="index.html" class="btn-header-back-mobile" title="Volver a la Tienda" aria-label="Volver a la Tienda">
-          <i class="fas fa-arrow-left"></i>
-        </a>
-
-        <!-- User Account (Login / Register / Profile Dropdown) -->
+        <!-- User Account (Solo ícono de personita) -->
         <div class="user-btn-wrap">
-          <button class="user-account-btn" id="user-account-btn" onclick="openAuthModal('login')" title="Mi Cuenta">
+          <button class="user-account-btn" id="user-account-btn" onclick="openAuthModal('login')" title="Mi Cuenta" aria-label="Mi Cuenta">
             <i class="far fa-user"></i>
             <span class="user-name-display" id="user-btn-name">Ingresar</span>
           </button>
@@ -226,7 +274,7 @@
       </li>
       <li class="mobile-nav-item">
         <a href="blogs.html" onclick="closeMobileDrawer()">
-          <span><i class="fas fa-play-circle" style="width: 22px; color: var(--accent-gold);"></i> Blogs & Videos</span>
+          <span><i class="fas fa-play-circle" style="width: 22px; color: var(--accent-gold);"></i> Vlogs & Videos</span>
         </a>
       </li>
       <li class="mobile-nav-item">
@@ -286,39 +334,39 @@
         <div class="product-selector-cards-wrap" id="product-selection-cards">
 
           <!-- Card 1: Mate Imperial -->
-          <div class="prod-select-card active" data-product="mate" onclick="selectProductInFlow('mate')">
+          <div class="prod-select-card active" data-product="mate" onclick="highlightProductInFlow('mate')">
             <div class="prod-card-body">
               <h3 class="prod-card-title">Mate</h3>
               <p class="prod-card-desc">Corona de alpaca maciza / acero y cuero vacuno. Grabado láser milimétrico y cincelado artesanal.</p>
               <div class="prod-card-meta">
                 <span class="prod-card-price" id="card-price-mate">$ 46.500</span>
-                <span class="prod-card-cta">Elegir <i class="fas fa-arrow-right"></i></span>
+                <button type="button" class="prod-card-cta prod-card-cta-btn" onclick="event.stopPropagation(); confirmProductInFlow('mate')">Elegir <i class="fas fa-arrow-right"></i></button>
               </div>
             </div>
             <div class="prod-card-check"><i class="fas fa-check"></i></div>
           </div>
 
           <!-- Card 2: Termo de Acero -->
-          <div class="prod-select-card" data-product="termo" onclick="selectProductInFlow('termo')">
+          <div class="prod-select-card" data-product="termo" onclick="highlightProductInFlow('termo')">
             <div class="prod-card-body">
               <h3 class="prod-card-title">Termo</h3>
               <p class="prod-card-desc">Acero inoxidable 18/8 de 1 Litro térmico 24hs. Grabado indeleble de alta definición a lo largo del cuerpo.</p>
               <div class="prod-card-meta">
                 <span class="prod-card-price" id="card-price-termo">$ 42.900</span>
-                <span class="prod-card-cta">Elegir <i class="fas fa-arrow-right"></i></span>
+                <button type="button" class="prod-card-cta prod-card-cta-btn" onclick="event.stopPropagation(); confirmProductInFlow('termo')">Elegir <i class="fas fa-arrow-right"></i></button>
               </div>
             </div>
             <div class="prod-card-check"><i class="fas fa-check"></i></div>
           </div>
 
           <!-- Card 3: Caja Matera Premium -->
-          <div class="prod-select-card" data-product="caja" onclick="selectProductInFlow('caja')">
+          <div class="prod-select-card" data-product="caja" onclick="highlightProductInFlow('caja')">
             <div class="prod-card-body">
               <h3 class="prod-card-title">Caja de presentación</h3>
               <p class="prod-card-desc">Caja vertical de madera noble para regalo o presentación. Pirograbado y láser de precisión en tapa.</p>
               <div class="prod-card-meta">
                 <span class="prod-card-price" id="card-price-caja">$ 32.000</span>
-                <span class="prod-card-cta">Elegir <i class="fas fa-arrow-right"></i></span>
+                <button type="button" class="prod-card-cta prod-card-cta-btn" onclick="event.stopPropagation(); confirmProductInFlow('caja')">Elegir <i class="fas fa-arrow-right"></i></button>
               </div>
             </div>
             <div class="prod-card-check"><i class="fas fa-check"></i></div>
@@ -1767,11 +1815,11 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts -->
-  <script src="js/products.js?v=20261221-mob"></script>
-  <script src="https://sdk.mercadopago.com/js/v2"></script>
-  <script src="js/mercadopago-checkout.js?v=20261221-mob"></script>
-  <script src="js/app.js?v=20261221-mob"></script>
-  <script src="js/customizer-studio.js?v=20261221-mob"></script>
+  <script src="js/products.js?v=20261223-ux"></script>
+  <script src="js/mercadopago-checkout.js?v=20261223-ux"></script>
+  <script src="js/app.js?v=20261223-ux"></script>
+  <script src="js/customizer-studio.js?v=20261223-ux"></script>
+  <script src="https://sdk.mercadopago.com/js/v2" async defer></script>
 </body>
 
 </html>

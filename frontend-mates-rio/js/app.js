@@ -2187,19 +2187,19 @@ function updateAuthUI() {
 
   const isAdmin = isUserAdmin(state.currentUser);
 
-  // Show/Hide admin panel links in dropdowns & navbar
+  // Show/Hide admin panel links in dropdowns & navbar (estrictamente oculto para clientes)
   adminDropdownLinks.forEach(link => {
-    link.style.display = isAdmin ? 'flex' : 'none';
+    link.style.setProperty('display', isAdmin ? 'flex' : 'none', 'important');
   });
 
   // Show/Hide admin panel link in mobile menu drawer
   mobileAdminItems.forEach(item => {
-    item.style.display = isAdmin ? 'block' : 'none';
+    item.style.setProperty('display', isAdmin ? 'block' : 'none', 'important');
   });
 
   // Show/Hide admin panel banner inside Profile Modal
   if (profileAdminCard) {
-    profileAdminCard.style.display = isAdmin ? 'block' : 'none';
+    profileAdminCard.style.setProperty('display', isAdmin ? 'block' : 'none', 'important');
     if (profileAdminRoleBadge && state.currentUser) {
       profileAdminRoleBadge.textContent = state.currentUser.role || 'ADMIN';
     }
@@ -2228,11 +2228,14 @@ function updateAuthUI() {
     }
     if (userBtn) {
       userBtn.onclick = (e) => {
+        e.preventDefault();
         e.stopPropagation();
         toggleUserDropdown();
       };
       userBtn.title = `Cuenta de ${state.currentUser.name}${isAdmin ? ' (Administrador)' : ''}`;
-      userBtn.style.borderColor = isAdmin ? 'var(--accent-gold)' : 'var(--accent-leather)';
+      userBtn.setAttribute('aria-label', `Menú de cuenta de ${state.currentUser.name}`);
+      userBtn.style.borderColor = '#09090b';
+      userBtn.classList.add('is-logged-in');
       if (isAdmin) {
         userBtn.classList.add('admin-active');
       } else {
@@ -2249,10 +2252,15 @@ function updateAuthUI() {
       mobileAuthLink.onclick = () => handleMobileAuthClick();
     }
     if (userBtn) {
-      userBtn.onclick = () => openAuthModal('login');
+      userBtn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openAuthModal('login');
+      };
       userBtn.title = "Iniciar sesión o Registrarse";
+      userBtn.setAttribute('aria-label', "Iniciar sesión o Registrarse");
       userBtn.style.borderColor = 'var(--border-light)';
-      userBtn.classList.remove('admin-active');
+      userBtn.classList.remove('admin-active', 'is-logged-in');
     }
     if (userDropdown) userDropdown.classList.remove('active');
   }
