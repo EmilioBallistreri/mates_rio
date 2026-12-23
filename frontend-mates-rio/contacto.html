@@ -21,7 +21,16 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css?v=20261223-home" />
+  <link rel="stylesheet" href="css/styles.css?v=20261223-contacto" />
+  <style>
+    #open-cart-btn .cart-count-badge,
+    #floating-cart-btn .floating-cart-badge {
+      background-color: #ffffff !important;
+      color: #09090b !important;
+      border: 2px solid #09090b !important;
+      font-weight: 800 !important;
+    }
+  </style>
 
   <!-- Immediate Theme Initializer (Modo Claro Exclusivo) -->
   <script>
@@ -288,7 +297,7 @@
       </li>
       <li class="mobile-nav-item">
         <a href="blogs.html" onclick="closeMobileDrawer()">
-          <span><i class="fas fa-play-circle" style="width: 22px; color: var(--accent-gold);"></i> Blogs & Videos</span>
+          <span><i class="fas fa-play-circle" style="width: 22px; color: var(--accent-gold);"></i> Vlogs & Videos</span>
         </a>
       </li>
       <li class="mobile-nav-item">
@@ -551,7 +560,7 @@
             <li><a href="corporativo.html" class="footer-nav-link"><i class="fas fa-chevron-right"
                   style="font-size: 0.65rem;"></i> Ventas Corporativas</a></li>
             <li><a href="blogs.html" class="footer-nav-link"><i class="fas fa-chevron-right"
-                  style="font-size: 0.65rem;"></i> Blogs &amp; Videos Oficiales</a></li>
+                  style="font-size: 0.65rem;"></i> Vlogs &amp; Videos Oficiales</a></li>
             <li><a href="contacto.html" class="footer-nav-link"><i class="fas fa-chevron-right"
                   style="font-size: 0.65rem;"></i> Quiénes Somos &amp; Contacto</a></li>
           </ul>
@@ -812,10 +821,10 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toast-container"></div>
 
-  <script src="js/products.js?v=20261221-mob"></script>
-  <script src="https://sdk.mercadopago.com/js/v2"></script>
-  <script src="js/mercadopago-checkout.js?v=20261221-mob"></script>
-  <script src="js/app.js?v=20261221-mob"></script>
+  <script src="js/products.js?v=20261223-contacto"></script>
+  <script src="js/mercadopago-checkout.js?v=20261223-contacto"></script>
+  <script src="js/app.js?v=20261223-contacto"></script>
+  <script src="https://sdk.mercadopago.com/js/v2" async defer></script>
   <script>
     function handleContactPageSubmit(e) {
       e.preventDefault();
