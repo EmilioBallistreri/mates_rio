@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css?v=20261223-home" />
+  <link rel="stylesheet" href="css/styles.css?v=20261223-mayorista" />
 
   <style>
     /* ==========================================================================
@@ -882,23 +882,246 @@
 
     body.wholesale-page.theme-light #open-b2b-cart-btn,
     body.wholesale-page.theme-inverted #open-b2b-cart-btn {
-      background: #111111 !important;
+      background: #09090b !important;
       color: #ffffff !important;
-      border-color: #111111 !important;
+      border-color: #09090b !important;
+      position: relative !important;
     }
 
     body.wholesale-page.theme-light #open-b2b-cart-btn i,
-    body.wholesale-page.theme-light #open-b2b-cart-btn span:not(#b2b-cart-badge),
+    body.wholesale-page.theme-light #open-b2b-cart-btn .b2b-cart-short-tag,
     body.wholesale-page.theme-inverted #open-b2b-cart-btn i,
-    body.wholesale-page.theme-inverted #open-b2b-cart-btn span:not(#b2b-cart-badge) {
+    body.wholesale-page.theme-inverted #open-b2b-cart-btn .b2b-cart-short-tag {
       color: #ffffff !important;
     }
 
     body.wholesale-page.theme-light #b2b-cart-badge,
     body.wholesale-page.theme-inverted #b2b-cart-badge {
       background: #ffffff !important;
-      color: #111111 !important;
-      border-color: #ffffff !important;
+      color: #09090b !important;
+      border: 2px solid #09090b !important;
+    }
+
+    /* Botón compacto Carrito Mayorista en Header */
+    #open-b2b-cart-btn.b2b-cart-compact-btn {
+      width: auto !important;
+      height: 40px !important;
+      padding: 0 12px !important;
+      border-radius: 999px !important;
+      gap: 6px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      position: relative !important;
+      overflow: visible !important;
+      flex-shrink: 0 !important;
+    }
+
+    #open-b2b-cart-btn.b2b-cart-compact-btn .b2b-cart-short-tag {
+      font-size: 0.7rem !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.6px !important;
+      text-transform: uppercase !important;
+      line-height: 1 !important;
+    }
+
+    #open-b2b-cart-btn.b2b-cart-compact-btn #b2b-cart-badge {
+      position: absolute !important;
+      top: -6px !important;
+      right: -6px !important;
+      min-width: 21px !important;
+      height: 21px !important;
+      padding: 0 4px !important;
+      border-radius: 999px !important;
+      font-size: 0.7rem !important;
+      font-weight: 800 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      animation: none !important;
+    }
+
+    /* Barra de herramientas del catálogo mayorista: buscador + categorías + subcategorías */
+    .ws-catalog-toolbar {
+      background: #ffffff;
+      border: 1.5px solid #e4e4e7;
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ws-toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .ws-search-wrap {
+      position: relative;
+      flex: 1 1 320px;
+      max-width: 560px;
+    }
+
+    .ws-search-wrap .ws-search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #71717a;
+      font-size: 0.92rem;
+      pointer-events: none;
+    }
+
+    .ws-search-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 38px 0 40px;
+      border-radius: 999px;
+      border: 1.5px solid #d4d4d8;
+      background: #f8f8f9;
+      color: #09090b;
+      font-size: 0.88rem;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .ws-search-input:focus {
+      border-color: #09090b;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.08);
+    }
+
+    .ws-search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #71717a;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: none;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+
+    .ws-search-clear.visible {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ws-search-clear:hover {
+      color: #09090b;
+    }
+
+    .ws-results-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: #52525b;
+      font-weight: 600;
+    }
+
+    .ws-clear-all-btn {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #dc2626;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 999px;
+      padding: 4px 11px;
+      cursor: pointer;
+    }
+
+    .ws-clear-all-btn.visible {
+      display: inline-flex;
+    }
+
+    .ws-catalog-toolbar .ws-filter-bar {
+      margin-bottom: 0 !important;
+    }
+
+    .ws-subcategory-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid #e4e4e7;
+    }
+
+    .ws-subcat-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #52525b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 4px;
+    }
+
+    .ws-subcat-chip {
+      padding: 5px 13px;
+      border-radius: 999px;
+      border: 1px solid #d4d4d8;
+      background: #f4f4f5;
+      color: #27272a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .ws-subcat-chip:hover {
+      border-color: #09090b;
+      color: #09090b;
+    }
+
+    .ws-subcat-chip.active {
+      background: #09090b;
+      border-color: #09090b;
+      color: #ffffff;
+    }
+
+    /* Carrusel, circulitos de colores y estado "No posee imagen" en tarjetas mayoristas */
+    .ws-product-img-wrap {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ws-product-img-wrap.ws-img-empty {
+      background: #f4f4f5 !important;
+      border-bottom: 1px solid #e4e4e7;
+    }
+
+    .ws-product-img-wrap img {
+      transition: opacity 0.22s ease, transform 0.35s ease !important;
+    }
+
+    .ws-product-img-wrap img.ws-img-swapping {
+      opacity: 0.22 !important;
+    }
+
+    .ws-product-card:hover .card-carousel-arrow {
+      opacity: 1;
+    }
+
+    .ws-product-body .card-color-swatches {
+      margin: 4px 0 8px;
     }
 
     body.wholesale-page.theme-light .wholesale-auth-card,
@@ -1093,12 +1316,88 @@
 
       <nav class="header-center" aria-label="Navegación Principal">
         <ul class="main-nav">
-          <li><a href="index.html" class="nav-link" style="color: #ffffff;">Inicio</a></li>
-          <li><a href="catalogo.html" class="nav-link" style="color: #ffffff;">Catálogo Minorista</a></li>
-          <li><a href="mayorista.html" class="nav-link active" style="color: #ffffff; font-weight: 800;">Mayorista</a>
+          <li>
+            <a href="index.html" class="nav-link">Inicio</a>
           </li>
-          <li><a href="promos.html" class="nav-link" style="color: #ffffff;">Promos</a></li>
-          <li><a href="personaliza-tu-mate.html" class="nav-link" style="color: #ffffff;">Personalizador</a></li>
+
+          <!-- Dropdown: Productos (igual al Inicio y Catálogo) -->
+          <li class="nav-item-dropdown" id="nav-dropdown-products">
+            <a href="catalogo.html" class="nav-link nav-dropdown-trigger">
+              Productos <i class="fas fa-chevron-down dropdown-arrow"></i>
+            </a>
+
+            <div class="nav-dropdown-menu">
+              <div class="dropdown-categories-grid">
+                <a href="promos.html" class="dropdown-cat-card">
+                  <div class="dropdown-cat-icon"><img src="assets/images/icons-cat/cat_promos.svg" alt="Promos" class="mono-cat-icon-img" /></div>
+                  <div class="dropdown-cat-info">
+                    <span class="dropdown-cat-name">Promos</span>
+                  </div>
+                </a>
+
+                <a href="catalogo.html?categoria=mates" class="dropdown-cat-card">
+                  <div class="dropdown-cat-icon"><img src="assets/images/icons-cat/cat_mates.svg" alt="Mates" class="mono-cat-icon-img" /></div>
+                  <div class="dropdown-cat-info">
+                    <span class="dropdown-cat-name">Mates</span>
+                  </div>
+                </a>
+
+                <a href="catalogo.html?categoria=termos" class="dropdown-cat-card">
+                  <div class="dropdown-cat-icon"><img src="assets/images/icons-cat/cat_termos.svg" alt="Termos" class="mono-cat-icon-img" /></div>
+                  <div class="dropdown-cat-info">
+                    <span class="dropdown-cat-name">Termos</span>
+                  </div>
+                </a>
+
+                <a href="catalogo.html?categoria=bombillas" class="dropdown-cat-card">
+                  <div class="dropdown-cat-icon"><img src="assets/images/icons-cat/cat_bombillas.svg" alt="Bombillas/Bombillones" class="mono-cat-icon-img" /></div>
+                  <div class="dropdown-cat-info">
+                    <span class="dropdown-cat-name">Bombillas/Bombillones</span>
+                  </div>
+                </a>
+
+                <a href="catalogo.html?categoria=yerbas" class="dropdown-cat-card">
+                  <div class="dropdown-cat-icon"><img src="assets/images/icons-cat/cat_yerbas.svg" alt="Yerbas" class="mono-cat-icon-img" /></div>
+                  <div class="dropdown-cat-info">
+                    <span class="dropdown-cat-name">Yerbas</span>
+                  </div>
+                </a>
+
+                <a href="catalogo.html?categoria=equipos" class="dropdown-cat-card">
+                  <div class="dropdown-cat-icon"><img src="assets/images/icons-cat/cat_equipos.svg" alt="Materas" class="mono-cat-icon-img" /></div>
+                  <div class="dropdown-cat-info">
+                    <span class="dropdown-cat-name">Materas</span>
+                  </div>
+                </a>
+              </div>
+
+              <div class="dropdown-footer">
+                <a href="catalogo.html" class="dropdown-all-link">
+                  Ver todo el catálogo completo <i class="fas fa-arrow-right"></i>
+                </a>
+              </div>
+            </div>
+          </li>
+
+          <li>
+            <a href="mayorista.html" class="nav-link active" style="font-weight: 700;">
+              Mayorista <span class="nav-badge-pill pill-gold" style="font-size: 0.65rem;">B2B</span>
+            </a>
+          </li>
+          <li>
+            <a href="promos.html" class="nav-link">
+              Promos <span class="nav-badge-pill">OFF</span>
+            </a>
+          </li>
+          <li>
+            <a href="corporativo.html" class="nav-link">Corporativo</a>
+          </li>
+          <li>
+            <a href="blogs.html" class="nav-link"><i class="fas fa-play-circle" style="color: var(--accent-gold); font-size: 0.85rem; margin-right: 4px;"></i> Vlogs</a>
+          </li>
+          <li>
+            <a href="contacto.html" class="nav-link">Contacto</a>
+          </li>
         </ul>
       </nav>
 
@@ -1140,14 +1439,12 @@
           </div>
         </div>
 
-        <!-- Botón de Carrito Mayorista Independiente -->
-        <button class="action-btn cart-btn-highlight" id="open-b2b-cart-btn" onclick="openB2BCartDrawer()"
-          title="Ver Carrito Mayorista"
-          style="background: #ffffff; color: #000000; border-color: #ffffff; width: auto; padding: 0 16px; border-radius: 30px; gap: 8px; font-weight: 800; font-size: 0.82rem;">
+        <!-- Botón Compacto de Carrito Mayorista Independiente (B2B) -->
+        <button class="action-btn cart-btn-highlight b2b-cart-compact-btn" id="open-b2b-cart-btn"
+          onclick="openB2BCartDrawer()" title="Ver Carrito Mayorista (B2B)" aria-label="Ver Carrito Mayorista B2B">
           <i class="fas fa-boxes-packing"></i>
-          <span>Carrito Mayorista</span>
-          <span class="cart-count-badge" id="b2b-cart-badge"
-            style="position: static; background: #000000; color: #ffffff; border-color: #000000; animation: none;">0</span>
+          <span class="b2b-cart-short-tag">B2B</span>
+          <span class="cart-count-badge" id="b2b-cart-badge">0</span>
         </button>
       </div>
     </div>
@@ -1213,7 +1510,7 @@
       </li>
       <li class="mobile-nav-item">
         <a href="blogs.html" onclick="closeMobileDrawer()">
-          <span><i class="fas fa-play-circle" style="width: 22px; color: var(--accent-gold);"></i> Blogs & Videos</span>
+          <span><i class="fas fa-play-circle" style="width: 22px; color: var(--accent-gold);"></i> Vlogs & Videos</span>
         </a>
       </li>
       <li class="mobile-nav-item">
@@ -1339,16 +1636,47 @@
           </div>
         </div>
 
-        <!-- Filtros del Catálogo Mayorista -->
-        <div class="ws-filter-bar">
-          <button type="button" class="ws-filter-pill active" onclick="filterWholesaleProducts('all', this)">Todos los
-            Productos</button>
-          <button type="button" class="ws-filter-pill" onclick="filterWholesaleProducts('mates', this)">Mates</button>
-          <button type="button" class="ws-filter-pill" onclick="filterWholesaleProducts('termos', this)">Termos</button>
-          <button type="button" class="ws-filter-pill" onclick="filterWholesaleProducts('bombillas', this)">Bombillas</button>
-          <button type="button" class="ws-filter-pill" onclick="filterWholesaleProducts('yerbas', this)">Yerbas</button>
-          <button type="button" class="ws-filter-pill" onclick="filterWholesaleProducts('equipos', this)">Equipos de
-            Mate</button>
+        <!-- Buscador, Categorías y Subcategorías del Catálogo Mayorista -->
+        <div class="ws-catalog-toolbar">
+          <div class="ws-toolbar-top">
+            <div class="ws-search-wrap">
+              <i class="fas fa-search ws-search-icon" aria-hidden="true"></i>
+              <input type="text" id="ws-search-input" class="ws-search-input"
+                placeholder="Buscar por nombre, modelo o categoría (ej: imperial, termo, bombillón, yerba...)"
+                aria-label="Buscar productos mayoristas" oninput="handleWholesaleSearch(this.value)" />
+              <button type="button" id="ws-search-clear-btn" class="ws-search-clear"
+                onclick="clearWholesaleSearch()" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">
+                <i class="fas fa-times-circle"></i>
+              </button>
+            </div>
+
+            <div class="ws-results-meta">
+              <span id="ws-results-count">Mostrando productos...</span>
+              <button type="button" id="ws-clear-filters-btn" class="ws-clear-all-btn"
+                onclick="resetWholesaleFilters()">
+                <i class="fas fa-times"></i> Limpiar filtros
+              </button>
+            </div>
+          </div>
+
+          <div class="ws-filter-bar" role="tablist">
+            <button type="button" class="ws-filter-pill active" data-ws-cat="all"
+              onclick="filterWholesaleProducts('all', this)">Todos los Productos</button>
+            <button type="button" class="ws-filter-pill" data-ws-cat="mates"
+              onclick="filterWholesaleProducts('mates', this)">Mates</button>
+            <button type="button" class="ws-filter-pill" data-ws-cat="termos"
+              onclick="filterWholesaleProducts('termos', this)">Termos</button>
+            <button type="button" class="ws-filter-pill" data-ws-cat="bombillas"
+              onclick="filterWholesaleProducts('bombillas', this)">Bombillas/Bombillones</button>
+            <button type="button" class="ws-filter-pill" data-ws-cat="yerbas"
+              onclick="filterWholesaleProducts('yerbas', this)">Yerbas</button>
+            <button type="button" class="ws-filter-pill" data-ws-cat="materas"
+              onclick="filterWholesaleProducts('materas', this)">Materas</button>
+            <button type="button" class="ws-filter-pill" data-ws-cat="accesorios"
+              onclick="filterWholesaleProducts('accesorios', this)">Accesorios</button>
+          </div>
+
+          <div class="ws-subcategory-bar" id="ws-subcategory-filter-bar"></div>
         </div>
 
         <!-- Grilla de Productos Mayoristas -->
@@ -1435,7 +1763,7 @@
   </footer>
 
   <!-- Scripts -->
-  <script src="js/products.js?v=20261222-photos"></script>
+  <script src="js/products.js?v=20261223-mayorista"></script>
   <script>
     // ==========================================================================
     // LÓGICA DE TIENDA MAYORISTA Y CARRITO MAYORISTA INDEPENDIENTE (B2B)
@@ -1443,9 +1771,138 @@
     const B2B_SESSION_KEY = 'mates_rio_wholesale_session';
     const B2B_ACCOUNTS_KEY = 'mates_rio_wholesale_accounts';
     const B2B_CART_KEY = 'mates_rio_b2b_cart';
+    const WS_IMG_CACHE_VER = '20261223';
+
+    const WS_SUBCATEGORIES_MAP = {
+      mates: ['Imperiales', 'Torpedos', 'Camioneros', 'Algarrobo', 'Con Base', 'Especiales'],
+      termos: ['Media Manija', 'System'],
+      bombillas: ['Bombillas', 'Bombillones'],
+      yerbas: ['Canarias', 'Baldo', 'Sara', 'Rei Verde', 'Otras'],
+      materas: [],
+      accesorios: []
+    };
 
     let currentWsCategory = 'all';
+    let currentWsSubcategory = 'all';
+    let currentWsSearch = '';
     let b2bCart = [];
+    const wsVisibleCarouselCards = new Set();
+    let wsCarouselObserver = null;
+    let wsCarouselInterval = null;
+
+    function wsCleanStr(str) {
+      return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    }
+
+    function wsWithImgVersion(src) {
+      if (!src || typeof src !== 'string') return '';
+      if (/^assets\/images\/products\/[^?]+$/i.test(src)) {
+        return `${src}?v=${WS_IMG_CACHE_VER}`;
+      }
+      return src;
+    }
+
+    function wsResolveImagesForColor(prod, colorName) {
+      if (!prod) return [];
+      const baseImgs = Array.isArray(prod.images) && prod.images.length > 0
+        ? prod.images.filter(Boolean)
+        : (prod.image ? [prod.image] : []);
+      if (prod.hasRealPhoto === false && baseImgs.length === 0) return [];
+      if (colorName && typeof window.getProductImagesForColor === 'function') {
+        const res = window.getProductImagesForColor(prod, colorName);
+        if (res.hasExact && res.images.length > 0) {
+          return res.images.map(wsWithImgVersion);
+        }
+      }
+      return baseImgs.map(wsWithImgVersion);
+    }
+
+    function wsBuildCarouselDotsHtml(count, activeIdx = 0) {
+      if (count <= 1) return '';
+      const maxDots = Math.min(count, 8);
+      let html = '';
+      for (let i = 0; i < maxDots; i++) {
+        html += `<span class="card-carousel-dot ${i === (activeIdx % maxDots) ? 'active' : ''}"></span>`;
+      }
+      return `<div class="card-carousel-dots" aria-hidden="true">${html}</div>`;
+    }
+
+    function ensureWsCarouselEngine() {
+      if (!wsCarouselObserver && typeof IntersectionObserver !== 'undefined') {
+        wsCarouselObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            const card = entry.target;
+            if (entry.isIntersecting) {
+              wsVisibleCarouselCards.add(card);
+              wsPreloadNextFrame(card);
+            } else {
+              wsVisibleCarouselCards.delete(card);
+            }
+          });
+        }, { rootMargin: '80px 0px', threshold: 0.15 });
+      }
+      if (!wsCarouselInterval) {
+        wsCarouselInterval = setInterval(() => {
+          if (document.hidden) return;
+          wsVisibleCarouselCards.forEach(card => {
+            if (!card.isConnected) {
+              wsVisibleCarouselCards.delete(card);
+              return;
+            }
+            if (card.dataset.carouselPaused === '1') return;
+            const imgs = card._wsCarouselImages;
+            if (!Array.isArray(imgs) || imgs.length <= 1) return;
+            wsSetCardCarouselIndex(card, ((card._wsCarouselIdx || 0) + 1) % imgs.length, false);
+          });
+        }, 3000);
+      }
+    }
+
+    function wsPreloadNextFrame(card) {
+      const imgs = card && card._wsCarouselImages;
+      if (!Array.isArray(imgs) || imgs.length <= 1) return;
+      const nextSrc = imgs[((card._wsCarouselIdx || 0) + 1) % imgs.length];
+      if (nextSrc) {
+        const pre = new Image();
+        pre.src = nextSrc;
+      }
+    }
+
+    function wsSetCardCarouselIndex(card, newIdx, instant = false) {
+      const imgs = card && card._wsCarouselImages;
+      if (!Array.isArray(imgs) || imgs.length === 0) return;
+      const safeIdx = ((newIdx % imgs.length) + imgs.length) % imgs.length;
+      card._wsCarouselIdx = safeIdx;
+      const imgEl = card.querySelector('.ws-product-img-wrap img');
+      const nextSrc = imgs[safeIdx];
+      if (imgEl && nextSrc && imgEl.getAttribute('data-current-src') !== nextSrc) {
+        imgEl.setAttribute('data-current-src', nextSrc);
+        if (instant) {
+          imgEl.classList.remove('ws-img-swapping');
+          imgEl.src = nextSrc;
+        } else {
+          imgEl.classList.add('ws-img-swapping');
+          setTimeout(() => {
+            if (!imgEl.isConnected) return;
+            imgEl.src = nextSrc;
+            imgEl.classList.remove('ws-img-swapping');
+          }, 110);
+        }
+      }
+      const dotsWrap = card.querySelector('.card-carousel-dots');
+      if (dotsWrap) {
+        const dots = dotsWrap.querySelectorAll('.card-carousel-dot');
+        const dotIdx = safeIdx % Math.max(1, dots.length);
+        dots.forEach((d, i) => d.classList.toggle('active', i === dotIdx));
+      }
+      wsPreloadNextFrame(card);
+    }
+
+    function stepWsCardCarousel(prodId, delta) {
+      const card = document.getElementById(`ws-card-${prodId}`);
+      if (!card || !Array.isArray(card._wsCarouselImages) || card._wsCarouselImages.length <= 1) return;
+      wsSetCardCarouselIndex(card, (card._wsCarouselIdx || 0) + delta, false);
+    }
 
     function formatB2BARS(amount) {
       return '$ ' + Number(amount || 0).toLocaleString('es-AR');
@@ -1524,26 +1981,32 @@
         card.querySelectorAll('.ws-color-qty-row').forEach(row => {
           row.classList.toggle('is-previewing', row.getAttribute('data-color') === colorName);
         });
+        card.querySelectorAll('.card-color-dot').forEach(dot => {
+          const isMatch = dot.getAttribute('data-color') === colorName;
+          dot.classList.toggle('active', isMatch);
+          dot.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
+        const activeNameEl = card.querySelector('.card-color-active-name');
+        if (activeNameEl) activeNameEl.textContent = colorName;
       }
 
-      const imgEl = document.getElementById(`ws-img-${prodId}`);
-      const tagEl = document.getElementById(`ws-img-color-tag-${prodId}`);
-      const resolved = typeof window.getProductImageForColor === 'function'
-        ? window.getProductImageForColor(prod, colorName)
-        : { src: prod.image, hasExact: false };
-
-      if (imgEl && resolved.src) {
-        const currentAttr = imgEl.getAttribute('data-current-src') || imgEl.getAttribute('src') || '';
-        if (currentAttr !== resolved.src) {
-          imgEl.classList.add('ws-img-swapping');
-          imgEl.setAttribute('data-current-src', resolved.src);
-          setTimeout(() => {
-            imgEl.src = resolved.src;
-            imgEl.classList.remove('ws-img-swapping');
-          }, 90);
+      const newImgs = wsResolveImagesForColor(prod, colorName);
+      if (card && newImgs.length > 0) {
+        card._wsCarouselImages = newImgs;
+        card._wsCarouselIdx = 0;
+        const dotsWrap = card.querySelector('.card-carousel-dots');
+        if (dotsWrap) {
+          dotsWrap.outerHTML = wsBuildCarouselDotsHtml(newImgs.length, 0);
+        }
+        wsSetCardCarouselIndex(card, 0, true);
+        if (newImgs.length > 1) {
+          ensureWsCarouselEngine();
+          if (wsCarouselObserver) wsCarouselObserver.observe(card);
+          else wsVisibleCarouselCards.add(card);
         }
       }
 
+      const tagEl = document.getElementById(`ws-img-color-tag-${prodId}`);
       if (tagEl) {
         const swatch = typeof window.getProductColorSwatch === 'function'
           ? window.getProductColorSwatch(colorName)
@@ -1810,9 +2273,12 @@
       container.innerHTML = b2bCart.map(item => {
         const discountPct = getWholesaleTierDiscountPct(item.quantity);
         const colorDetail = formatB2BColorBreakdown(item.colorBreakdown);
+        const imgHtml = item.image
+          ? `<img src="${item.image}" alt="${item.name}" style="width: 56px; height: 56px; object-fit: contain; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 6px; padding: 3px; flex-shrink: 0;" />`
+          : `<div style="width: 56px; height: 56px; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #a1a1aa; font-size: 1.15rem; flex-shrink: 0;" title="No posee imagen"><i class="far fa-image"></i></div>`;
         return `
           <div style="display: flex; gap: 12px; align-items: center; padding: 12px; background: #f8f9fa; border: 1px solid #e4e4e7; border-radius: 10px; margin-bottom: 10px; color: #111111;">
-            <img src="${item.image}" alt="${item.name}" style="width: 56px; height: 56px; object-fit: contain; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 6px; padding: 3px; flex-shrink: 0;" />
+            ${imgHtml}
             <div style="flex: 1; min-width: 0;">
               <div style="font-size: 0.86rem; font-weight: 800; color: #111111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.name}</div>
               ${colorDetail ? `<div style="font-size: 0.72rem; color: #3f3f46; font-weight: 600; margin-top: 2px;">Colores: ${colorDetail}</div>` : ''}
@@ -1944,10 +2410,66 @@
       }
     }
 
+    function renderWholesaleSubcategoriesBar() {
+      const bar = document.getElementById('ws-subcategory-filter-bar');
+      if (!bar) return;
+      const subcats = WS_SUBCATEGORIES_MAP[currentWsCategory] || [];
+      if (!subcats.length) {
+        bar.style.display = 'none';
+        bar.innerHTML = '';
+        return;
+      }
+      bar.style.display = 'flex';
+      bar.innerHTML = `
+        <span class="ws-subcat-label"><i class="fas fa-filter"></i> Subcategorías:</span>
+        <button type="button" class="ws-subcat-chip ${currentWsSubcategory === 'all' ? 'active' : ''}" onclick="setWholesaleSubcategory('all')">Todas</button>
+        ${subcats.map(sub => {
+          const safeJs = sub.replace(/'/g, "\\'");
+          return `<button type="button" class="ws-subcat-chip ${currentWsSubcategory === sub ? 'active' : ''}" onclick="setWholesaleSubcategory('${safeJs}')">${sub}</button>`;
+        }).join('')}
+      `;
+    }
+
+    function setWholesaleSubcategory(sub) {
+      currentWsSubcategory = sub || 'all';
+      renderWholesaleSubcategoriesBar();
+      renderWholesaleProducts();
+    }
+
+    function handleWholesaleSearch(val) {
+      currentWsSearch = String(val || '').trim();
+      const clearBtn = document.getElementById('ws-search-clear-btn');
+      if (clearBtn) clearBtn.classList.toggle('visible', currentWsSearch.length > 0);
+      renderWholesaleProducts();
+    }
+
+    function clearWholesaleSearch() {
+      const inp = document.getElementById('ws-search-input');
+      if (inp) inp.value = '';
+      handleWholesaleSearch('');
+    }
+
+    function resetWholesaleFilters() {
+      currentWsCategory = 'all';
+      currentWsSubcategory = 'all';
+      currentWsSearch = '';
+      const inp = document.getElementById('ws-search-input');
+      if (inp) inp.value = '';
+      const clearBtn = document.getElementById('ws-search-clear-btn');
+      if (clearBtn) clearBtn.classList.remove('visible');
+      document.querySelectorAll('.ws-filter-bar .ws-filter-pill').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-ws-cat') === 'all');
+      });
+      renderWholesaleSubcategoriesBar();
+      renderWholesaleProducts();
+    }
+
     function filterWholesaleProducts(cat, btn) {
       currentWsCategory = cat;
+      currentWsSubcategory = 'all';
       document.querySelectorAll('.ws-filter-bar .ws-filter-pill').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
+      renderWholesaleSubcategoriesBar();
       renderWholesaleProducts();
     }
 
@@ -1958,11 +2480,59 @@
       const grid = document.getElementById('wholesale-products-grid');
       if (!grid || typeof PRODUCTS_DATA === 'undefined') return;
 
-      const list = currentWsCategory === 'all'
-        ? PRODUCTS_DATA.filter(p => p.category !== 'promos')
-        : PRODUCTS_DATA.filter(p => p.category === currentWsCategory);
+      let list = PRODUCTS_DATA.filter(p => p.category !== 'promos');
 
-      grid.innerHTML = list.map(p => {
+      // 1. Filtro por categoría (separando Materas y Accesorios)
+      if (currentWsCategory === 'materas') {
+        list = list.filter(p => p.category === 'equipos' && wsCleanStr(p.subcategory) !== 'accesorios');
+      } else if (currentWsCategory === 'accesorios') {
+        list = list.filter(p => p.category === 'accesorios' || wsCleanStr(p.subcategory) === 'accesorios');
+      } else if (currentWsCategory !== 'all') {
+        list = list.filter(p => p.category === currentWsCategory);
+      }
+
+      // 2. Filtro por subcategoría (igual al catálogo minorista)
+      if (currentWsSubcategory && currentWsSubcategory !== 'all') {
+        list = list.filter(p => wsCleanStr(p.subcategory) === wsCleanStr(currentWsSubcategory));
+      }
+
+      // 3. Filtro por búsqueda (lupa)
+      if (currentWsSearch) {
+        const q = wsCleanStr(currentWsSearch);
+        list = list.filter(p =>
+          wsCleanStr(p.name).includes(q) ||
+          wsCleanStr(p.subcategory).includes(q) ||
+          wsCleanStr(p.categoryName).includes(q) ||
+          wsCleanStr(p.sku).includes(q) ||
+          wsCleanStr(p.description).includes(q)
+        );
+      }
+
+      const countEl = document.getElementById('ws-results-count');
+      if (countEl) {
+        countEl.innerHTML = `Mostrando <b>${list.length}</b> ${list.length === 1 ? 'producto' : 'productos'}`;
+      }
+      const clearAllBtn = document.getElementById('ws-clear-filters-btn');
+      if (clearAllBtn) {
+        const isFiltered = currentWsCategory !== 'all' || currentWsSubcategory !== 'all' || currentWsSearch.length > 0;
+        clearAllBtn.classList.toggle('visible', isFiltered);
+      }
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 56px 20px; background: #ffffff; border: 1.5px solid #e4e4e7; border-radius: 16px;">
+            <i class="fas fa-search" style="font-size: 2.2rem; color: #a1a1aa; margin-bottom: 12px;"></i>
+            <h3 style="font-family: var(--font-heading); font-size: 1.25rem; color: #09090b; margin-bottom: 6px;">No encontramos productos con esos filtros</h3>
+            <p style="font-size: 0.88rem; color: #52525b; margin-bottom: 16px;">Probá con otra palabra clave o cambiá de categoría.</p>
+            <button type="button" class="ws-filter-pill active" onclick="resetWholesaleFilters()">
+              <i class="fas fa-redo"></i> Ver todos los productos
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map((p, cardIdx) => {
         const basePrice = getWholesaleBasePrice(p);
         const tier50Price = getWholesaleTierPrice(p, 50);
         const tier100Price = getWholesaleTierPrice(p, 100);
@@ -1970,17 +2540,44 @@
         const colors = Array.isArray(p.colors) ? p.colors.filter(Boolean) : [];
         const hasMultiColors = colors.length > 1;
         const defaultCounts = hasMultiColors ? getWholesaleDefaultColorCounts(p) : null;
-        const firstColor = colors.length > 0 ? colors[0] : null;
-        const initialResolved = firstColor && typeof window.getProductImageForColor === 'function'
-          ? window.getProductImageForColor(p, firstColor)
-          : { src: p.image, hasExact: false };
-        const rawInitialImg = initialResolved.src || p.image;
-        const initialImg = /^assets\/images\/products\/[^?]+$/i.test(rawInitialImg)
-          ? `${rawInitialImg}?v=20261222`
-          : rawInitialImg;
+        let firstColor = colors.length > 0 ? colors[0] : null;
+        if (colors.length > 0 && typeof window.getProductImagesForColor === 'function') {
+          const withExact = colors.find(c => window.getProductImagesForColor(p, c).hasExact);
+          if (withExact) firstColor = withExact;
+        }
+        const initialImgs = wsResolveImagesForColor(p, firstColor);
+        const hasPhotos = initialImgs.length > 0;
+        const hasCarousel = initialImgs.length > 1;
+        const isEager = cardIdx < 8;
         const firstSwatch = firstColor && typeof window.getProductColorSwatch === 'function'
           ? window.getProductColorSwatch(firstColor)
           : { bg: '#111111', border: '#111111' };
+
+        // Circulitos interactivos de colores debajo del nombre (igual al catálogo minorista)
+        let colorSwatchesHtml = '';
+        if (colors.length > 0) {
+          colorSwatchesHtml = `
+            <div class="card-color-swatches" aria-label="Colores disponibles">
+              <div class="card-color-dots-list">
+                ${colors.map(color => {
+                  const sw = typeof window.getProductColorSwatch === 'function'
+                    ? window.getProductColorSwatch(color)
+                    : { bg: '#111111', border: '#111111' };
+                  const isAct = color === firstColor;
+                  const safeAttr = color.replace(/"/g, '&quot;');
+                  const safeJs = color.replace(/'/g, "\\'");
+                  return `
+                    <button type="button" class="card-color-dot ${isAct ? 'active' : ''}" data-color="${safeAttr}"
+                      title="${safeAttr}" aria-label="Color ${safeAttr}" aria-pressed="${isAct ? 'true' : 'false'}"
+                      onclick="previewWholesaleColor('${p.id}', '${safeJs}')"
+                      style="background: ${sw.bg}; border-color: ${sw.border};"></button>
+                  `;
+                }).join('')}
+              </div>
+              <span class="card-color-active-name">${firstColor}</span>
+            </div>
+          `;
+        }
 
         let colorControlsHtml = '';
         if (hasMultiColors) {
@@ -1996,7 +2593,7 @@
                   const safeColorAttr = color.replace(/"/g, '&quot;');
                   const safeColorJs = color.replace(/'/g, "\\'");
                   return `
-                    <div class="ws-color-qty-row ${idx === 0 ? 'is-previewing' : ''}" data-color="${safeColorAttr}">
+                    <div class="ws-color-qty-row ${color === firstColor ? 'is-previewing' : ''}" data-color="${safeColorAttr}">
                       <button type="button" class="ws-color-label-btn" onclick="previewWholesaleColor('${p.id}', '${safeColorJs}')" title="Ver color ${safeColorAttr}">
                         <span class="ws-color-dot" style="background: ${sw.bg}; border-color: ${sw.border};"></span>
                         <span class="ws-color-name">${color}</span>
@@ -2036,14 +2633,36 @@
           `;
         }
 
-        return `
-          <article class="ws-product-card" id="ws-card-${p.id}">
-            <div class="ws-product-img-wrap">
-              <img id="ws-img-${p.id}" src="${initialImg}" data-current-src="${initialImg}" alt="${p.name}" loading="lazy" />
-              ${firstColor ? `<span class="ws-img-color-tag" id="ws-img-color-tag-${p.id}"><span class="ws-color-dot" style="background: ${firstSwatch.bg}; border-color: ${firstSwatch.border};"></span><span>${firstColor}</span></span>` : ''}
+        const imgAreaHtml = hasPhotos ? `
+          <div class="ws-product-img-wrap">
+            <img id="ws-img-${p.id}" src="${initialImgs[0]}" data-current-src="${initialImgs[0]}" alt="${p.name}"
+              loading="${isEager ? 'eager' : 'lazy'}" decoding="async" ${isEager ? 'fetchpriority="high"' : ''} />
+            ${firstColor ? `<span class="ws-img-color-tag" id="ws-img-color-tag-${p.id}"><span class="ws-color-dot" style="background: ${firstSwatch.bg}; border-color: ${firstSwatch.border};"></span><span>${firstColor}</span></span>` : ''}
+            ${hasCarousel ? `
+              <button type="button" class="card-carousel-arrow card-carousel-prev" onclick="event.stopPropagation(); stepWsCardCarousel('${p.id}', -1)" aria-label="Foto anterior">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <button type="button" class="card-carousel-arrow card-carousel-next" onclick="event.stopPropagation(); stepWsCardCarousel('${p.id}', 1)" aria-label="Foto siguiente">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+              ${wsBuildCarouselDotsHtml(initialImgs.length, 0)}
+            ` : ''}
+          </div>
+        ` : `
+          <div class="ws-product-img-wrap ws-img-empty">
+            <div class="product-no-image-box" aria-label="Producto sin imagen cargada">
+              <i class="far fa-image"></i>
+              <span>No posee imagen</span>
             </div>
+          </div>
+        `;
+
+        return `
+          <article class="ws-product-card" id="ws-card-${p.id}" data-prod-id="${p.id}">
+            ${imgAreaHtml}
             <div class="ws-product-body">
               <h3 class="ws-product-title" title="${p.name}">${p.name}</h3>
+              ${colorSwatchesHtml}
 
               <div class="ws-price-header-block">
                 <div class="ws-price-caption-row">
@@ -2093,6 +2712,32 @@
           </article>
         `;
       }).join('');
+
+      // Activar carrusel automático por tarjeta visible
+      ensureWsCarouselEngine();
+      grid.querySelectorAll('.ws-product-card').forEach(card => {
+        const pid = card.getAttribute('data-prod-id');
+        const prod = list.find(x => x.id === pid);
+        if (!prod) return;
+        const colors = Array.isArray(prod.colors) ? prod.colors.filter(Boolean) : [];
+        let initCol = colors.length > 0 ? colors[0] : null;
+        if (colors.length > 0 && typeof window.getProductImagesForColor === 'function') {
+          const withExact = colors.find(c => window.getProductImagesForColor(prod, c).hasExact);
+          if (withExact) initCol = withExact;
+        }
+        const imgs = wsResolveImagesForColor(prod, initCol);
+        card._wsCarouselImages = imgs;
+        card._wsCarouselIdx = 0;
+        if (imgs.length > 1) {
+          if (!card._wsHoverBound) {
+            card._wsHoverBound = true;
+            card.addEventListener('mouseenter', () => { card.dataset.carouselPaused = '1'; });
+            card.addEventListener('mouseleave', () => { card.dataset.carouselPaused = '0'; });
+          }
+          if (wsCarouselObserver) wsCarouselObserver.observe(card);
+          else wsVisibleCarouselCards.add(card);
+        }
+      });
     }
 
     // ==========================================================================
@@ -3141,10 +3786,10 @@
 
   <div class="toast-container" id="toast-container"></div>
 
-  <!-- Mercado Pago SDK & Checkout -->
-  <script src="https://sdk.mercadopago.com/js/v2"></script>
-  <script src="js/mercadopago-checkout.js?v=20261222-photos"></script>
-  <script src="js/app.js?v=20261222-photos"></script>
+  <!-- Mercado Pago SDK & Checkout (no bloqueante para carga inmediata) -->
+  <script src="js/mercadopago-checkout.js?v=20261223-mayorista"></script>
+  <script src="js/app.js?v=20261223-mayorista"></script>
+  <script src="https://sdk.mercadopago.com/js/v2" async defer></script>
 </body>
 
 </html>
