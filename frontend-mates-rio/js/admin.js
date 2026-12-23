@@ -2385,43 +2385,79 @@ function renderPurchasesSection() {
     return matchesSearch && matchesCategory && matchesStatus;
   });
 
+  const countEl = document.getElementById('purchases-count-label');
+  if (countEl) {
+    countEl.textContent = filtered.length === allPurchases.length
+      ? `${allPurchases.length} ${allPurchases.length === 1 ? 'compra' : 'compras'}`
+      : `${filtered.length} de ${allPurchases.length} compras`;
+  }
+
   if (allPurchases.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; padding: 32px; color: var(--admin-text-muted);"><i class="fas fa-boxes-packing" style="font-size: 2rem; display: block; margin-bottom: 8px; opacity: 0.4;"></i>Sin compras a proveedores registradas. Hacé clic en "Registrar Nueva Compra".</td></tr>`;
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="10">
+          <div class="pro-empty-state">
+            <div class="pro-empty-icon"><i class="fas fa-truck-ramp-box"></i></div>
+            <p class="pro-empty-title">Sin compras registradas</p>
+            <p class="pro-empty-desc">Registrá tus compras de insumos y lotes para llevar el control de costos del taller.</p>
+            <button type="button" class="pro-btn-primary" onclick="openCreatePurchaseModal()" style="margin-top: 6px;">
+              <i class="fas fa-plus"></i> Registrar primera compra
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
     return;
   }
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; padding: 32px; color: var(--admin-text-muted);"><i class="fas fa-search" style="font-size: 1.8rem; display: block; margin-bottom: 8px; opacity: 0.4;"></i>No se encontraron compras con los filtros seleccionados.<br><button type="button" class="btn-admin btn-admin-outline" onclick="resetPurchasesFilters()" style="margin-top: 10px; font-size: 0.78rem;">Restablecer Filtros</button></td></tr>`;
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="10">
+          <div class="pro-empty-state">
+            <div class="pro-empty-icon"><i class="fas fa-search"></i></div>
+            <p class="pro-empty-title">Sin resultados para estos filtros</p>
+            <p class="pro-empty-desc">Probá con otro término de búsqueda o restablecé los filtros.</p>
+            <button type="button" class="pro-btn-secondary" onclick="resetPurchasesFilters()" style="margin-top: 6px;">
+              <i class="fas fa-rotate-left"></i> Restablecer filtros
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
     return;
   }
 
   tbody.innerHTML = filtered.map(p => {
-    const isRecibido = (p.status || '').toLowerCase().includes('recibido');
-    const isCamino = (p.status || '').toLowerCase().includes('camino');
-    const statusClass = isRecibido ? 'received status-recibido' : (isCamino ? 'in-transit status-camino' : 'pending status-pendiente');
+    const statusLow = String(p.status || '').toLowerCase();
+    const isRecibido = statusLow.includes('recibido');
+    const isCamino = statusLow.includes('camino');
+    const pillClass = isRecibido ? 'is-received' : (isCamino ? 'is-transit' : 'is-pending');
     const statusIcon = isRecibido ? 'fa-check' : (isCamino ? 'fa-truck' : 'fa-clock');
+    const safeIdJs = escapeJsAttr(p.id);
 
     return `
       <tr>
-        <td style="font-weight: 700; font-family: monospace; font-size: 0.8rem; color: var(--admin-leather);">${p.id}</td>
-        <td style="font-size: 0.78rem; color: var(--admin-text-muted);">${p.date}</td>
-        <td><strong style="color: var(--admin-text-main);">${p.supplier}</strong></td>
+        <td><span class="pro-code-chip">${escapeHtml(p.id || '')}</span></td>
+        <td style="color: #71717a; white-space: nowrap;">${escapeHtml(p.date || '-')}</td>
+        <td><span class="pro-cell-primary">${escapeHtml(p.supplier || '-')}</span></td>
         <td>
-          <div style="font-weight: 600;">${p.item}</div>
-          ${p.notes ? `<div style="font-size: 0.72rem; color: var(--admin-text-muted); margin-top: 2px;"><i class="fas fa-file-invoice" style="opacity: 0.7;"></i> ${p.notes}</div>` : ''}
+          <span class="pro-cell-primary">${escapeHtml(p.item || '-')}</span>
+          ${p.notes ? `<span class="pro-cell-secondary"><i class="fas fa-file-invoice" style="opacity: 0.65; margin-right: 3px;"></i>${escapeHtml(p.notes)}</span>` : ''}
         </td>
-        <td><span class="badge-stock badge-category-pill" style="font-size: 0.7rem;">${p.category}</span></td>
-        <td style="font-weight: 700;">${p.quantity} un.</td>
-        <td style="font-size: 0.82rem;">${formatARS(p.unitCost)}</td>
-        <td style="font-weight: 800; color: var(--admin-text-main); font-size: 0.92rem;">${formatARS(p.totalCost)}</td>
+        <td><span class="pro-cat-pill">${escapeHtml(p.category || 'General')}</span></td>
+        <td class="is-num" style="font-weight: 600;">${Number(p.quantity) || 0} un.</td>
+        <td class="is-num" style="color: #52525b;">${formatARS(p.unitCost || 0)}</td>
+        <td class="is-num"><span class="pro-amount-strong">${formatARS(p.totalCost || 0)}</span></td>
         <td>
-          <button type="button" class="badge-purchase ${statusClass}" onclick="togglePurchaseStatus('${p.id}')" title="Clic para cambiar estado (Pendiente ➔ En Camino ➔ Recibido)">
-            <i class="fas ${statusIcon}" style="font-size: 0.65rem; margin-right: 4px;"></i>${p.status}
+          <button type="button" class="pro-status-pill ${pillClass}" onclick="togglePurchaseStatus('${safeIdJs}')" title="Clic para cambiar estado (Pendiente → En Camino → Recibido)">
+            <i class="fas ${statusIcon}" style="font-size: 0.62rem;"></i>
+            <span>${escapeHtml(p.status || 'Pendiente')}</span>
           </button>
         </td>
-        <td>
-          <button type="button" class="btn-admin-icon" onclick="deletePurchase('${p.id}')" title="Eliminar registro de compra" style="color: var(--admin-danger);">
-            <i class="fas fa-trash-alt"></i>
+        <td class="is-center">
+          <button type="button" class="pro-icon-btn is-danger" onclick="deletePurchase('${safeIdJs}')" title="Eliminar compra">
+            <i class="fas fa-trash-can"></i>
           </button>
         </td>
       </tr>
@@ -3529,14 +3565,18 @@ function renderWholesaleOrdersTable() {
   }
 
   const countLabel = document.getElementById('ws-orders-count-label');
-  if (countLabel) countLabel.textContent = `Mostrando ${list.length} de ${orders.length} pedidos mayoristas`;
+  if (countLabel) {
+    countLabel.textContent = list.length === orders.length
+      ? `${orders.length} ${orders.length === 1 ? 'pedido' : 'pedidos'}`
+      : `${list.length} de ${orders.length} pedidos`;
+  }
 
   // Actualizar KPIs de sección mayorista
   const totalRev = orders.reduce((acc, o) => o.status !== 'Cancelado' ? acc + (o.totalWholesale || 0) : acc, 0);
   const totalUnits = orders.reduce((acc, o) => o.status !== 'Cancelado' ? acc + (o.totalUnits || 0) : acc, 0);
   const validCount = orders.filter(o => o.status !== 'Cancelado').length;
   const avgTicket = validCount > 0 ? Math.round(totalRev / validCount) : 0;
-  const pendingCount = orders.filter(o => o.status.includes('Pendiente') || o.status.includes('Preparación')).length;
+  const pendingCount = orders.filter(o => String(o.status || '').includes('Pendiente') || String(o.status || '').includes('Preparación')).length;
 
   const kpiRev = document.getElementById('kpi-ws-total-revenue');
   const kpiCount = document.getElementById('kpi-ws-orders-count');
@@ -3546,16 +3586,23 @@ function renderWholesaleOrdersTable() {
 
   if (kpiRev) kpiRev.textContent = formatARS(totalRev);
   if (kpiCount) kpiCount.textContent = orders.length;
-  if (kpiPending) kpiPending.textContent = `${pendingCount} pedidos pendientes`;
+  if (kpiPending) kpiPending.textContent = `${pendingCount} ${pendingCount === 1 ? 'pendiente' : 'pendientes'}`;
   if (kpiAvg) kpiAvg.textContent = formatARS(avgTicket);
   if (kpiUnits) kpiUnits.textContent = `${totalUnits} un.`;
 
   if (list.length === 0) {
+    const emptyTitle = orders.length === 0 ? 'Sin pedidos mayoristas' : 'Sin resultados para estos filtros';
+    const emptyDesc = orders.length === 0
+      ? 'Cuando ingresen órdenes desde el portal mayorista B2B aparecerán aquí con su detalle y margen.'
+      : 'Probá ajustando el buscador o el filtro de estado.';
     tbody.innerHTML = `
       <tr>
-        <td colspan="9" style="text-align: center; padding: 36px 14px; color: var(--admin-text-muted);">
-          <i class="fas fa-boxes-packing" style="font-size: 2rem; margin-bottom: 8px; opacity: 0.4;"></i>
-          <p>No se encontraron pedidos mayoristas con los filtros seleccionados.</p>
+        <td colspan="9">
+          <div class="pro-empty-state">
+            <div class="pro-empty-icon"><i class="fas fa-boxes-packing"></i></div>
+            <p class="pro-empty-title">${emptyTitle}</p>
+            <p class="pro-empty-desc">${emptyDesc}</p>
+          </div>
         </td>
       </tr>
     `;
@@ -3564,12 +3611,6 @@ function renderWholesaleOrdersTable() {
 
   tbody.innerHTML = list.map(order => {
     const statusStr = String(order.status || 'Pendiente de Aprobación');
-    let statusClass = 'status-prep';
-    if (statusStr.includes('Despachado')) statusClass = 'status-shipped';
-    else if (statusStr.includes('Entregado') || statusStr.includes('Pagado')) statusClass = 'status-delivered';
-    else if (statusStr.includes('Cancelado') || statusStr.includes('Rechazado')) statusClass = 'status-cancelled';
-    else if (statusStr.includes('Pendiente')) statusClass = 'status-low';
-
     const grossMargin = (Number(order.totalWholesale || order.total || 0)) - (Number(order.totalCost) || 0);
     const parsedDate = new Date(order.date);
     const dateFormatted = isNaN(parsedDate.getTime()) ? escapeHtml(order.date || '-') : parsedDate.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -3580,55 +3621,41 @@ function renderWholesaleOrdersTable() {
 
     return `
       <tr>
+        <td><span class="pro-code-chip">#${safeId}</span></td>
+        <td style="color: #71717a; white-space: nowrap;">${dateFormatted}</td>
         <td>
-          <strong style="color: var(--admin-gold); font-family: monospace; font-size: 0.88rem;">#${safeId}</strong>
-        </td>
-        <td style="font-size: 0.8rem; color: var(--admin-text-muted); white-space: nowrap;">
-          ${dateFormatted}
-        </td>
-        <td>
-          <div style="display: flex; flex-direction: column;">
-            <strong style="color: var(--admin-text-main); font-size: 0.86rem;">${escapeHtml(order.businessName || 'Cliente Mayorista')}</strong>
-            <span style="font-size: 0.72rem; color: var(--admin-text-muted); font-family: monospace;">CUIT: ${escapeHtml(order.cuit || '-')}</span>
-          </div>
+          <span class="pro-cell-primary">${escapeHtml(order.businessName || 'Cliente Mayorista')}</span>
+          <span class="pro-cell-secondary" style="font-family: monospace;">CUIT ${escapeHtml(order.cuit || '-')}</span>
         </td>
         <td>
-          <div style="display: flex; flex-direction: column; font-size: 0.78rem;">
-            <span>${escapeHtml(order.contactName || '-')} (${escapeHtml(order.phone || '-')})</span>
-            <span style="color: var(--admin-text-muted); font-size: 0.72rem;">${escapeHtml(order.location || '-')}</span>
-          </div>
+          <span class="pro-cell-primary">${escapeHtml(order.contactName || '-')}</span>
+          <span class="pro-cell-secondary">${escapeHtml(order.phone || '-')} · ${escapeHtml(order.location || '-')}</span>
         </td>
         <td>
-          <span style="font-weight: 800; color: var(--admin-text-main);">${Number(order.totalUnits) || 0} un.</span>
-          <div style="font-size: 0.7rem; color: var(--admin-text-muted); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(summaryText)}">
-            ${escapeHtml(summaryText)}
-          </div>
+          <span class="pro-cell-primary">${Number(order.totalUnits) || 0} un.</span>
+          <span class="pro-cell-secondary pro-cell-ellipsis" title="${escapeHtml(summaryText)}">${escapeHtml(summaryText)}</span>
         </td>
+        <td class="is-num"><span class="pro-amount-strong">${formatARS(order.totalWholesale || order.total || 0)}</span></td>
+        <td class="is-num"><span class="pro-margin-pill">+${formatARS(grossMargin)}</span></td>
         <td>
-          <strong style="color: #27ae60; font-size: 0.95rem;">${formatARS(order.totalWholesale || order.total || 0)}</strong>
-        </td>
-        <td>
-          <span style="font-size: 0.82rem; color: var(--admin-gold); font-weight: 700;">+${formatARS(grossMargin)}</span>
-        </td>
-        <td>
-          <select class="admin-select" onchange="updateWholesaleOrderStatus('${safeIdJs}', this.value)" style="font-size: 0.72rem; height: 30px; padding: 2px 8px; border-radius: var(--radius-sm);">
-            <option value="Pendiente de Aprobación" ${statusStr.includes('Pendiente') ? 'selected' : ''}>🟡 Pendiente</option>
-            <option value="Pagado (Confirmado por Mercado Pago)" ${statusStr.includes('Pagado') ? 'selected' : ''}>💳 Pagado (MP)</option>
-            <option value="En Preparación / Embalaje" ${statusStr.includes('Preparación') ? 'selected' : ''}>🔵 En Preparación</option>
-            <option value="Despachado por Expreso" ${statusStr.includes('Despachado') ? 'selected' : ''}>🟣 Despachado</option>
-            <option value="Entregado a Comercio" ${statusStr.includes('Entregado') ? 'selected' : ''}>🟢 Entregado</option>
-            <option value="Cancelado" ${statusStr.includes('Cancelado') || statusStr.includes('Rechazado') ? 'selected' : ''}>🔴 Cancelado</option>
+          <select class="pro-status-select" onchange="updateWholesaleOrderStatus('${safeIdJs}', this.value)">
+            <option value="Pendiente de Aprobación" ${statusStr.includes('Pendiente') ? 'selected' : ''}>Pendiente</option>
+            <option value="Pagado (Confirmado por Mercado Pago)" ${statusStr.includes('Pagado') ? 'selected' : ''}>Pagado (MP)</option>
+            <option value="En Preparación / Embalaje" ${statusStr.includes('Preparación') ? 'selected' : ''}>En preparación</option>
+            <option value="Despachado por Expreso" ${statusStr.includes('Despachado') ? 'selected' : ''}>Despachado</option>
+            <option value="Entregado a Comercio" ${statusStr.includes('Entregado') ? 'selected' : ''}>Entregado</option>
+            <option value="Cancelado" ${statusStr.includes('Cancelado') || statusStr.includes('Rechazado') ? 'selected' : ''}>Cancelado</option>
           </select>
         </td>
-        <td>
-          <div class="action-btn-cell">
-            <button type="button" class="btn-table-action" onclick="openWholesaleOrderDetail('${safeIdJs}')" title="Ver Detalle / Remito B2B">
+        <td class="is-center">
+          <div class="pro-actions-group">
+            <button type="button" class="pro-icon-btn" onclick="openWholesaleOrderDetail('${safeIdJs}')" title="Ver detalle / remito">
               <i class="fas fa-file-invoice"></i>
             </button>
-            <a href="https://wa.me/${cleanWaPhone}?text=Hola%20${encodeURIComponent(order.contactName || '')}%20de%20${encodeURIComponent(order.businessName || '')},%20te%20escribimos%20de%20Mates%20R%C3%ADo%20por%20tu%20pedido%20mayorista%20#${encodeURIComponent(order.id || '')}." target="_blank" rel="noopener noreferrer" class="btn-table-action" title="Contactar por WhatsApp">
-              <i class="fab fa-whatsapp" style="color: #25d366;"></i>
+            <a href="https://wa.me/${cleanWaPhone}?text=Hola%20${encodeURIComponent(order.contactName || '')}%20de%20${encodeURIComponent(order.businessName || '')},%20te%20escribimos%20de%20Mates%20R%C3%ADo%20por%20tu%20pedido%20mayorista%20#${encodeURIComponent(order.id || '')}." target="_blank" rel="noopener noreferrer" class="pro-icon-btn" title="Contactar por WhatsApp">
+              <i class="fab fa-whatsapp" style="color: #16a34a;"></i>
             </a>
-            <button type="button" class="btn-table-action" onclick="deleteWholesaleOrder('${safeIdJs}')" title="Eliminar Pedido Mayorista" style="color: #ef4444;">
+            <button type="button" class="pro-icon-btn is-danger" onclick="deleteWholesaleOrder('${safeIdJs}')" title="Eliminar pedido">
               <i class="fas fa-trash-can"></i>
             </button>
           </div>
@@ -3669,31 +3696,33 @@ function openWholesaleOrderDetail(id) {
   const marginPct = order.totalWholesale > 0 ? Math.round((grossMargin / order.totalWholesale) * 100) : 0;
 
   content.innerHTML = `
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; background: rgba(255,255,255,0.03); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--admin-border);">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; background: #fafafa; padding: 12px 14px; border-radius: 8px; border: 1px solid #e4e4e7;">
       <div>
-        <span style="font-size: 0.72rem; color: var(--admin-text-muted);">Razón Social:</span>
-        <div style="font-weight: 800; font-size: 0.95rem;">${escapeHtml(order.businessName || 'Cliente Mayorista')}</div>
-        <div style="font-size: 0.78rem; font-family: monospace; color: var(--admin-gold);">CUIT: ${escapeHtml(order.cuit || '-')}</div>
-        <div style="font-size: 0.78rem; color: var(--admin-text-muted);">Rubro: ${escapeHtml(order.businessType || 'Comercial')}</div>
+        <span style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #71717a;">Razón Social</span>
+        <div style="font-weight: 700; font-size: 0.85rem; color: #09090b; margin-top: 2px;">${escapeHtml(order.businessName || 'Cliente Mayorista')}</div>
+        <div style="font-size: 0.74rem; font-family: monospace; color: #3f3f46;">CUIT: ${escapeHtml(order.cuit || '-')}</div>
+        <div style="font-size: 0.72rem; color: #71717a;">Rubro: ${escapeHtml(order.businessType || 'Comercial')}</div>
       </div>
       <div>
-        <span style="font-size: 0.72rem; color: var(--admin-text-muted);">Contacto &amp; Despacho:</span>
-        <div style="font-weight: 700; font-size: 0.88rem;">${escapeHtml(order.contactName || '-')}</div>
-        <div style="font-size: 0.78rem;">${escapeHtml(order.phone || '-')} • ${escapeHtml(order.email || '-')}</div>
-        <div style="font-size: 0.78rem; color: var(--admin-text-muted);">Localidad: ${escapeHtml(order.location || '-')}</div>
+        <span style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #71717a;">Contacto &amp; Despacho</span>
+        <div style="font-weight: 700; font-size: 0.84rem; color: #09090b; margin-top: 2px;">${escapeHtml(order.contactName || '-')}</div>
+        <div style="font-size: 0.74rem; color: #3f3f46;">${escapeHtml(order.phone || '-')} · ${escapeHtml(order.email || '-')}</div>
+        <div style="font-size: 0.72rem; color: #71717a;">${escapeHtml(order.location || '-')}</div>
       </div>
     </div>
 
-    <h4 style="font-size: 0.9rem; margin-bottom: 8px;"><i class="fas fa-boxes-stacked" style="color: var(--admin-gold);"></i> Detalle de Bultos &amp; Mercadería:</h4>
-    <div class="table-responsive-card" style="margin-bottom: 16px;">
-      <table class="admin-data-table">
+    <h4 style="font-family: 'Montserrat', sans-serif; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #52525b; margin: 0 0 8px 0;">
+      <i class="fas fa-boxes-stacked" style="margin-right: 5px;"></i> Detalle de mercadería
+    </h4>
+    <div class="pro-table-card" style="margin-bottom: 14px;">
+      <table class="pro-data-table">
         <thead>
           <tr>
             <th>Producto</th>
-            <th>Cantidad</th>
-            <th>Precio Mayorista Unit.</th>
-            <th>Costo Unit.</th>
-            <th>Subtotal Mayorista</th>
+            <th class="is-num">Cant.</th>
+            <th class="is-num">Unit. B2B</th>
+            <th class="is-num">Costo</th>
+            <th class="is-num">Subtotal</th>
           </tr>
         </thead>
         <tbody>
@@ -3703,11 +3732,11 @@ function openWholesaleOrderDetail(id) {
             const co = Number(it.cost) || 0;
             return `
             <tr>
-              <td>${escapeHtml(it.name || 'Producto')}</td>
-              <td><strong>${q} un.</strong></td>
-              <td>${formatARS(pr)}</td>
-              <td style="color: var(--admin-text-muted);">${formatARS(co)}</td>
-              <td><strong style="color: #27ae60;">${formatARS(pr * q)}</strong></td>
+              <td><span class="pro-cell-primary">${escapeHtml(it.name || 'Producto')}</span></td>
+              <td class="is-num"><strong>${q} un.</strong></td>
+              <td class="is-num">${formatARS(pr)}</td>
+              <td class="is-num" style="color: #71717a;">${formatARS(co)}</td>
+              <td class="is-num"><span class="pro-amount-strong">${formatARS(pr * q)}</span></td>
             </tr>
           `;
           }).join('')}
@@ -3715,26 +3744,26 @@ function openWholesaleOrderDetail(id) {
       </table>
     </div>
 
-    <div style="display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 14px 18px; border-radius: var(--radius-sm); border: 1px solid var(--admin-border);">
+    <div style="display: flex; justify-content: space-between; align-items: center; background: #fafafa; padding: 12px 15px; border-radius: 8px; border: 1px solid #e4e4e7;">
       <div>
-        <span style="font-size: 0.75rem; color: var(--admin-text-muted);">Rentabilidad de la Orden B2B:</span>
-        <div style="font-size: 1.05rem; font-weight: 800; color: var(--admin-gold);">+${formatARS(grossMargin)} (${marginPct}% Margen Bruto)</div>
+        <span style="font-size: 0.7rem; color: #71717a; display: block;">Margen bruto estimado</span>
+        <span class="pro-margin-pill" style="margin-top: 3px;">+${formatARS(grossMargin)} (${marginPct}%)</span>
       </div>
       <div style="text-align: right;">
-        <span style="font-size: 0.75rem; color: var(--admin-text-muted);">Total Mayorista Final:</span>
-        <div style="font-size: 1.3rem; font-weight: 900; color: #27ae60;">${formatARS(order.totalWholesale || order.total || 0)}</div>
+        <span style="font-size: 0.7rem; color: #71717a; display: block;">Total Mayorista</span>
+        <div style="font-size: 1.12rem; font-weight: 800; color: #09090b; font-variant-numeric: tabular-nums;">${formatARS(order.totalWholesale || order.total || 0)}</div>
       </div>
     </div>
 
     ${order.notes ? `
-      <div style="margin-top: 14px; font-size: 0.8rem; background: rgba(255,255,255,0.02); padding: 10px; border-radius: 6px; border-left: 3px solid var(--admin-gold);">
-        <strong>Nota de Despacho:</strong> ${escapeHtml(order.notes)}
+      <div style="margin-top: 12px; font-size: 0.75rem; background: #fafafa; color: #3f3f46; padding: 9px 12px; border-radius: 7px; border: 1px solid #e4e4e7; border-left: 3px solid #18181b;">
+        <strong>Nota de despacho:</strong> ${escapeHtml(order.notes)}
       </div>
     ` : ''}
 
-    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
-      <button type="button" class="btn-admin btn-admin-outline" onclick="closeWholesaleOrderModal()">Cerrar</button>
-      <button type="button" class="btn-admin btn-admin-gold" onclick="window.print()"><i class="fas fa-print"></i> Imprimir Remito</button>
+    <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;">
+      <button type="button" class="pro-btn-secondary" onclick="closeWholesaleOrderModal()">Cerrar</button>
+      <button type="button" class="pro-btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Imprimir Remito</button>
     </div>
   `;
 
