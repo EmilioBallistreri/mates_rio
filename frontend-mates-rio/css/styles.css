@@ -21818,13 +21818,15 @@ body.theme-inverted .product-image-wrap .product-img,
   }
 }
 
-/* Encuadre de tarjetas de categorías en Inicio: alejar Termos, Yerbas y Materas para que no se corten en mobile ni desktop */
+/* Encuadre de tarjetas de categorías en Inicio: alejar Promos, Termos, Yerbas y Materas para que no se corten en mobile ni desktop */
+.category-card[data-category="promos"],
 .category-card[data-category="termos"],
 .category-card[data-category="yerbas"],
 .category-card[data-category="equipos"] {
   background-color: #d9d9d9 !important;
 }
 
+.category-card[data-category="promos"] .category-card-bg,
 .category-card[data-category="termos"] .category-card-bg,
 .category-card[data-category="yerbas"] .category-card-bg,
 .category-card[data-category="equipos"] .category-card-bg {
@@ -21835,16 +21837,16 @@ body.theme-inverted .product-image-wrap .product-img,
   padding: 22px 24px !important;
 }
 
+.category-card[data-category="promos"] .category-card-bg {
+  padding: 18px 22px !important;
+}
+
 .category-card[data-category="equipos"] .category-card-bg {
   padding: 14px 18px !important;
 }
 
-.category-card[data-category="promos"] .category-card-bg {
-  object-fit: cover !important;
-  object-position: center 42% !important;
-}
-
 @media (max-width: 768px) {
+  .category-card[data-category="promos"] .category-card-bg,
   .category-card[data-category="termos"] .category-card-bg,
   .category-card[data-category="yerbas"] .category-card-bg {
     padding: 10px 12px !important;
@@ -22102,5 +22104,236 @@ body.theme-inverted .product-image-wrap .product-img,
   html,
   body {
     overflow-x: clip !important;
+  }
+}
+
+/* ==========================================================================
+   INICIO ESCRITORIO: HERO LIMPIO SIN DEGRADÉ NEGRO, BADGE CARRITO,
+   CATEGORÍAS Y COLLAGE DE 4 IMÁGENES EN PERSONALIZACIÓN
+   ========================================================================== */
+
+/* 1. Hero inicial limpio sobre fondo blanco (continuación fluida con la web, sin degradé negro) */
+.hero-slider-section,
+.hero-slider,
+.hero-slide {
+  background-color: #ffffff !important;
+}
+
+.hero-slider-section::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  background: linear-gradient(to bottom, rgba(250, 248, 245, 0) 0%, #FAF8F5 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.hero-slide-bg {
+  filter: none !important;
+}
+
+.hero-overlay,
+body.theme-light .hero-overlay,
+body.theme-inverted .hero-overlay {
+  background: transparent !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Contraste nítido de textos del Hero sobre imágenes de fondo blanco */
+.hero-slide .hero-content,
+body.theme-light .hero-slide .hero-content,
+body.theme-inverted .hero-slide .hero-content {
+  color: #09090b !important;
+}
+
+.hero-slide .hero-title,
+body.theme-light .hero-slide .hero-title,
+body.theme-inverted .hero-slide .hero-title {
+  color: #09090b !important;
+  text-shadow: 0 2px 14px rgba(255, 255, 255, 0.92) !important;
+}
+
+.hero-slide .hero-description,
+body.theme-light .hero-slide .hero-description,
+body.theme-inverted .hero-slide .hero-description {
+  color: #27272a !important;
+  font-weight: 500;
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.92) !important;
+}
+
+/* Fallback automático si un banner usa foto oscura (sin degradé que corte la imagen) */
+.hero-slide.hero-slide--dark-bg .hero-content,
+body.theme-light .hero-slide.hero-slide--dark-bg .hero-content,
+body.theme-inverted .hero-slide.hero-slide--dark-bg .hero-content,
+.hero-slide.hero-slide--dark-bg .hero-title,
+body.theme-light .hero-slide.hero-slide--dark-bg .hero-title,
+body.theme-inverted .hero-slide.hero-slide--dark-bg .hero-title {
+  color: #ffffff !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.72) !important;
+}
+
+.hero-slide.hero-slide--dark-bg .hero-description,
+body.theme-light .hero-slide.hero-slide--dark-bg .hero-description,
+body.theme-inverted .hero-slide.hero-slide--dark-bg .hero-description {
+  color: #f4f4f5 !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72) !important;
+}
+
+.hero-slider-section .slider-arrow {
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #09090b !important;
+  border: 1px solid rgba(9, 9, 11, 0.16) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.hero-slider-section .slider-arrow:hover {
+  background: #09090b !important;
+  color: #ffffff !important;
+  border-color: #09090b !important;
+}
+
+.hero-slider-section .slider-dot {
+  background: rgba(9, 9, 11, 0.25) !important;
+  border: 1px solid rgba(9, 9, 11, 0.35) !important;
+}
+
+.hero-slider-section .slider-dot.active {
+  background: #09090b !important;
+  border-color: #09090b !important;
+}
+
+/* 2. Circulito contador del botón de carrito: fondo blanco, contorno negro, número negro legible */
+.cart-count-badge,
+body.theme-light .cart-count-badge,
+body.theme-inverted .cart-count-badge,
+.action-btn.cart-btn-highlight .cart-count-badge,
+#floating-cart-btn .floating-cart-badge,
+.floating-cart-btn .floating-cart-badge {
+  background-color: #ffffff !important;
+  color: #09090b !important;
+  border: 2px solid #09090b !important;
+  font-weight: 800 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+/* 3. Ancho cómodo del pop-up Productos y nombre Bombillas/Bombillones sin desbordes */
+.nav-dropdown-menu {
+  width: 575px !important;
+}
+
+.dropdown-cat-name {
+  white-space: nowrap;
+}
+
+.category-card-name-only[data-category="bombillas"] .category-name {
+  font-size: clamp(1.08rem, 1.42vw, 1.42rem) !important;
+  letter-spacing: 0.5px !important;
+  line-height: 1.2 !important;
+}
+
+/* 4. Sección "¿Querés un Mate Único e Irrepetible?": Collage de 4 imágenes (1 vertical + 3 horizontales) */
+@media (min-width: 992px) {
+  .banner-personalizado-card {
+    grid-template-columns: 1.05fr 1.08fr;
+    gap: 36px;
+  }
+}
+
+.banner-pers-visual {
+  width: 100%;
+}
+
+.banner-pers-collage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  height: 430px;
+}
+
+.banner-pers-collage-main {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid #d4d4d8;
+  background: #ffffff;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.banner-pers-collage-main:hover {
+  transform: translateY(-2px);
+  border-color: #09090b;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.14);
+}
+
+.banner-pers-collage-stack {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+}
+
+.banner-pers-collage-item {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid #e4e4e7;
+  background: #141416;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.banner-pers-collage-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.banner-pers-collage-img-vertical {
+  object-fit: cover;
+  object-position: center top;
+  background: #ffffff;
+}
+
+.banner-pers-collage-main:hover .banner-pers-collage-img,
+.banner-pers-collage-item:hover .banner-pers-collage-img {
+  transform: scale(1.04);
+}
+
+@media (max-width: 991px) {
+  .banner-pers-collage {
+    height: 390px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 540px) {
+  .banner-pers-collage {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .banner-pers-collage-main {
+    aspect-ratio: 5 / 7;
+    height: auto;
+  }
+
+  .banner-pers-collage-stack {
+    grid-template-rows: repeat(3, 150px);
+    height: auto;
   }
 }

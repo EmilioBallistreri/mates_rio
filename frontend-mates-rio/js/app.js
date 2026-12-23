@@ -273,6 +273,36 @@ function renderSpecialOccasionBanner() {
 let currentSlide = 0;
 let slideInterval = null;
 
+function applyHeroSlideContrast(imgEl) {
+  if (!imgEl) return;
+  const slideEl = imgEl.closest('.hero-slide');
+  if (!slideEl) return;
+  try {
+    if (!imgEl.naturalWidth || !imgEl.naturalHeight) return;
+    const canvas = document.createElement('canvas');
+    const w = 32;
+    const h = 18;
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(imgEl, 0, 0, w, h);
+    // Muestrear la mitad izquierda donde se ubica el texto del hero
+    const data = ctx.getImageData(0, 0, Math.floor(w * 0.55), h).data;
+    let totalLum = 0;
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      totalLum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      count++;
+    }
+    const avgLum = count > 0 ? totalLum / count : 255;
+    slideEl.classList.toggle('hero-slide--dark-bg', avgLum < 120);
+  } catch (e) {
+    // Si la imagen remota no permite lectura de píxeles (CORS), mantener fondo claro por defecto
+    slideEl.classList.remove('hero-slide--dark-bg');
+  }
+}
+
 function renderHeroSlides() {
   const slider = document.querySelector('.hero-slider');
   const dotsContainer = document.getElementById('slider-dots');
@@ -302,6 +332,14 @@ function renderHeroSlides() {
       </div>
     </div>
   `).join('');
+
+  slider.querySelectorAll('.hero-slide-bg').forEach(img => {
+    if (img.complete && img.naturalWidth > 0) {
+      applyHeroSlideContrast(img);
+    } else {
+      img.addEventListener('load', () => applyHeroSlideContrast(img), { once: true });
+    }
+  });
 
   if (dotsContainer) {
     dotsContainer.innerHTML = slidesData.map((_, idx) => `

@@ -3838,7 +3838,7 @@ const CATEGORIES_DATA = [
   },
   {
     "id": "bombillas",
-    "name": "Bombillas",
+    "name": "Bombillas/Bombillones",
     "subtitle": "Bombillas y bombillones en alpaca, bronce y cobre",
     "badge": "",
     "image": "assets/images/cat_bombillas.jpg",
@@ -3863,7 +3863,7 @@ const CATEGORIES_DATA = [
   },
   {
     "id": "equipos",
-    "name": "Equipos de Mate",
+    "name": "Materas",
     "subtitle": "Materas de cuero, charrúas y accesorios materos",
     "badge": "",
     "image": "assets/images/cat_equipos.jpg",
@@ -3874,20 +3874,37 @@ const CATEGORIES_DATA = [
   }
 ];
 
+function normalizeCategoryNames(list) {
+  if (!Array.isArray(list)) return [];
+  return list.map(cat => {
+    if (!cat || typeof cat !== 'object') return cat;
+    const copy = Object.assign({}, cat);
+    const idNorm = String(copy.id || '').trim().toLowerCase();
+    const nameNorm = String(copy.name || '').trim().toLowerCase();
+    if (idNorm === 'bombillas' && nameNorm === 'bombillas') {
+      copy.name = 'Bombillas/Bombillones';
+    }
+    if (idNorm === 'equipos' && (nameNorm === 'equipos' || nameNorm === 'equipos de mate')) {
+      copy.name = 'Materas';
+    }
+    return copy;
+  });
+}
+
 function getActiveCategories() {
-  if (typeof localStorage === 'undefined') return CATEGORIES_DATA;
+  if (typeof localStorage === 'undefined') return normalizeCategoryNames(CATEGORIES_DATA);
   try {
     const raw = localStorage.getItem('mates_rio_categories');
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
+        return normalizeCategoryNames(parsed);
       }
     }
   } catch (e) {
     console.warn('Error leyendo mates_rio_categories:', e);
   }
-  return JSON.parse(JSON.stringify(CATEGORIES_DATA));
+  return normalizeCategoryNames(JSON.parse(JSON.stringify(CATEGORIES_DATA)));
 }
 
 function saveActiveCategories(categories) {
