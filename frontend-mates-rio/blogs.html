@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css?v=20261223-home" />
+  <link rel="stylesheet" href="css/styles.css?v=20261223-vlogs" />
 
   <!-- Immediate Theme Initializer (Modo Claro Exclusivo) -->
   <script>
@@ -141,6 +141,27 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      background: #09090b;
+    }
+    /* Pantalla completa sin zoom ni recorte (muestra el video vertical íntegro centrado) */
+    .blog-video-media-wrap video:fullscreen,
+    .blog-video-media-wrap video:-webkit-full-screen,
+    .blog-video-media-wrap video:-moz-full-screen,
+    .blog-video-media-wrap video.is-fullscreen {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100vw !important;
+      max-height: 100vh !important;
+      object-fit: contain !important;
+      object-position: center center !important;
+      background: #000000 !important;
+    }
+    /* Contador del carrito siempre legible: fondo blanco, contorno negro y número negro */
+    #open-cart-btn .cart-count-badge {
+      background-color: #ffffff !important;
+      color: #09090b !important;
+      border: 2px solid #09090b !important;
+      font-weight: 800 !important;
     }
     .blog-video-media-wrap iframe {
       width: 100%;
@@ -353,14 +374,6 @@
       </nav>
 
       <div class="header-right">
-        <!-- Direct Instagram Link -->
-        <a href="https://www.instagram.com/mates_rio_/" target="_blank" rel="noopener noreferrer" class="action-btn instagram-btn" title="Instagram Oficial @mates_rio_">
-          <i class="fab fa-instagram"></i>
-        </a>
-        <a href="https://www.tiktok.com/@mates_rio" target="_blank" rel="noopener noreferrer" class="action-btn" title="TikTok Oficial @mates_rio">
-          <i class="fab fa-tiktok"></i>
-        </a>
-
         <!-- User Account -->
         <div class="user-btn-wrap">
           <button class="user-account-btn" id="user-account-btn" onclick="openAuthModal('login')" title="Mi Cuenta">
@@ -525,9 +538,9 @@
           <article class="blog-video-card" data-category="tiktok tutoriales">
             <div class="blog-video-media-wrap">
               <span class="blog-platform-tag tag-tiktok"><i class="fab fa-tiktok"></i> TikTok</span>
-              <!-- Video Player interactivo nativo con video real de Mates Río -->
-              <video controls playsinline preload="metadata" poster="assets/images/cat_mates.jpg">
-                <source src="assets/videos/mates_rio_v1.mp4" type="video/mp4" />
+              <!-- Video Player interactivo nativo con portada real del video original -->
+              <video controls playsinline preload="metadata">
+                <source src="assets/videos/mates_rio_v1.mp4#t=0.5" type="video/mp4" />
                 Tu navegador no soporta reproducción de video.
               </video>
               <span class="blog-duration-tag"><i class="fas fa-clock"></i> 0:13</span>
@@ -551,8 +564,8 @@
           <article class="blog-video-card" data-category="tiktok curado">
             <div class="blog-video-media-wrap">
               <span class="blog-platform-tag tag-tiktok"><i class="fab fa-tiktok"></i> TikTok</span>
-              <video controls playsinline preload="metadata" poster="assets/images/banner_1.jpg">
-                <source src="assets/videos/mates_rio_v2.mp4" type="video/mp4" />
+              <video controls playsinline preload="metadata">
+                <source src="assets/videos/mates_rio_v2.mp4#t=0.5" type="video/mp4" />
                 Tu navegador no soporta reproducción de video.
               </video>
               <span class="blog-duration-tag"><i class="fas fa-clock"></i> 0:29</span>
@@ -576,8 +589,8 @@
           <article class="blog-video-card" data-category="tiktok">
             <div class="blog-video-media-wrap">
               <span class="blog-platform-tag tag-tiktok"><i class="fab fa-tiktok"></i> TikTok</span>
-              <video controls playsinline preload="metadata" poster="assets/images/prod_mate_imperial.jpg">
-                <source src="assets/videos/mates_rio_v3.mp4" type="video/mp4" />
+              <video controls playsinline preload="metadata">
+                <source src="assets/videos/mates_rio_v3.mp4#t=0.5" type="video/mp4" />
                 Tu navegador no soporta reproducción de video.
               </video>
               <span class="blog-duration-tag"><i class="fas fa-clock"></i> 0:12</span>
@@ -601,8 +614,8 @@
           <article class="blog-video-card" data-category="tiktok taller">
             <div class="blog-video-media-wrap">
               <span class="blog-platform-tag tag-tiktok"><i class="fab fa-tiktok"></i> TikTok</span>
-              <video controls playsinline preload="metadata" poster="assets/images/cat_termos.jpg">
-                <source src="assets/videos/mates_rio_v4.mp4" type="video/mp4" />
+              <video controls playsinline preload="metadata">
+                <source src="assets/videos/mates_rio_v4.mp4#t=0.5" type="video/mp4" />
                 Tu navegador no soporta reproducción de video.
               </video>
               <span class="blog-duration-tag"><i class="fas fa-clock"></i> 0:48</span>
@@ -626,8 +639,8 @@
           <article class="blog-video-card" data-category="tiktok">
             <div class="blog-video-media-wrap">
               <span class="blog-platform-tag tag-tiktok"><i class="fab fa-tiktok"></i> TikTok</span>
-              <video controls playsinline preload="metadata" poster="assets/images/hero_banner_combos_1790340266782.jpg">
-                <source src="assets/videos/mates_rio_v5.mp4" type="video/mp4" />
+              <video controls playsinline preload="metadata">
+                <source src="assets/videos/mates_rio_v5.mp4#t=0.5" type="video/mp4" />
                 Tu navegador no soporta reproducción de video.
               </video>
               <span class="blog-duration-tag"><i class="fas fa-clock"></i> 0:12</span>
@@ -651,8 +664,8 @@
           <article class="blog-video-card" data-category="tiktok taller">
             <div class="blog-video-media-wrap">
               <span class="blog-platform-tag tag-tiktok"><i class="fab fa-tiktok"></i> TikTok</span>
-              <video controls playsinline preload="metadata" poster="assets/images/hero_banner_imperial_1790340244596.jpg">
-                <source src="assets/videos/mates_rio_v6.mp4" type="video/mp4" />
+              <video controls playsinline preload="metadata">
+                <source src="assets/videos/mates_rio_v6.mp4#t=0.5" type="video/mp4" />
                 Tu navegador no soporta reproducción de video.
               </video>
               <span class="blog-duration-tag"><i class="fas fa-clock"></i> 1:00</span>
@@ -1276,10 +1289,10 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Scripts -->
-  <script src="js/products.js?v=20261221-mob"></script>
-  <script src="https://sdk.mercadopago.com/js/v2"></script>
-  <script src="js/mercadopago-checkout.js?v=20261221-mob"></script>
-  <script src="js/app.js?v=20261221-mob"></script>
+  <script src="js/products.js?v=20261223-vlogs"></script>
+  <script src="js/mercadopago-checkout.js?v=20261223-vlogs"></script>
+  <script src="js/app.js?v=20261223-vlogs"></script>
+  <script src="https://sdk.mercadopago.com/js/v2" async defer></script>
   <script>
     function filterBlogCards(category, btnEl) {
       document.querySelectorAll('.blogs-filter-btn').forEach(b => b.classList.remove('active'));
@@ -1295,6 +1308,19 @@
         }
       });
     }
+
+    // Sincronizar clase de pantalla completa para evitar recorte/zoom excesivo en todos los navegadores
+    (function () {
+      function syncFullscreenVideoClass() {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
+        document.querySelectorAll('.blog-video-media-wrap video').forEach(v => {
+          v.classList.toggle('is-fullscreen', v === fsEl);
+        });
+      }
+      document.addEventListener('fullscreenchange', syncFullscreenVideoClass);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenVideoClass);
+      document.addEventListener('mozfullscreenchange', syncFullscreenVideoClass);
+    })();
   </script>
 </body>
 </html>
