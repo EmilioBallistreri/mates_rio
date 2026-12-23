@@ -4562,6 +4562,21 @@ const COUPONS = {
 // ==========================================================================
 const INITIAL_PRODUCTS_DATA = JSON.parse(JSON.stringify(PRODUCTS_DATA));
 
+function isRetiredPromoProduct(item) {
+  if (!item || typeof item !== 'object') return false;
+  const id = String(item.id || '').trim().toLowerCase();
+  if (id === 'promo-3' || id === 'promo-4') return true;
+  const nameNorm = String(item.name || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+  return (
+    nameNorm.includes('duo matero amigo') ||
+    nameNorm.includes('set imperial master')
+  );
+}
+
 function isLegacyFallbackProductImage(src) {
   if (!src || typeof src !== 'string') return false;
   const clean = src.split('?')[0].trim().toLowerCase();
@@ -4600,7 +4615,7 @@ function syncProductsFromStorage() {
       if (Array.isArray(customList) && customList.length > 0) {
         const existingMap = new Map(PRODUCTS_DATA.map((p, idx) => [p.id, idx]));
         customList.forEach(prod => {
-          if (prod && prod.id && !deletedIds.has(prod.id)) {
+          if (prod && prod.id && !deletedIds.has(prod.id) && !isRetiredPromoProduct(prod)) {
             if (existingMap.has(prod.id)) {
               const target = PRODUCTS_DATA[existingMap.get(prod.id)];
               const cleanProd = Object.assign({}, prod);
@@ -4654,7 +4669,7 @@ function syncProductsFromStorage() {
 
       // Si en inventory existe un producto custom que aún no estaba en PRODUCTS_DATA, incorporarlo
       Object.values(inv).forEach(item => {
-        if (item && item.id && item.name && item.price && !existingIds.has(item.id) && !deletedIds.has(item.id)) {
+        if (item && item.id && item.name && item.price && !existingIds.has(item.id) && !deletedIds.has(item.id) && !isRetiredPromoProduct(item)) {
           PRODUCTS_DATA.push(JSON.parse(JSON.stringify(item)));
           existingIds.add(item.id);
         }
@@ -4709,7 +4724,12 @@ function syncProductsFromStorage() {
     console.warn('Error al sincronizar productos de catálogo e inventario:', e);
   }
 
-  // 4. Garantizar mapeo verificado de color -> foto real en productos multi-color
+  // 4. Excluir promos retiradas y garantizar mapeo verificado de color -> galería real de Drive
+  for (let i = PRODUCTS_DATA.length - 1; i >= 0; i--) {
+    if (isRetiredPromoProduct(PRODUCTS_DATA[i])) {
+      PRODUCTS_DATA.splice(i, 1);
+    }
+  }
   applyVerifiedColorImages();
 }
 
