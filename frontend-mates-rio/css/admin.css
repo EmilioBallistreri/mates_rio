@@ -5768,6 +5768,80 @@ html.admin-dark-mode .occasion-emoji-cat-btn.active {
   border-color: #fcd34d;
 }
 
+/* Visual Color Filter Bar (circles instead of color names) */
+.pro-color-filter-bar {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 9px;
+  margin-top: 2px;
+  border-top: 1px solid #f4f4f5;
+}
+
+.pro-color-filter-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #71717a;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 2px;
+}
+
+.pro-color-all-btn {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background: #fafafa;
+  color: #52525b;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.69rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.pro-color-all-btn:hover {
+  border-color: #a1a1aa;
+  color: #09090b;
+}
+
+.pro-color-all-btn.is-active {
+  background: #09090b;
+  border-color: #09090b;
+  color: #ffffff;
+}
+
+.pro-filter-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.pro-filter-swatch:hover {
+  transform: scale(1.16);
+  box-shadow: 0 2px 6px rgba(9, 9, 11, 0.18);
+}
+
+.pro-filter-swatch.is-active {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #09090b;
+  transform: scale(1.12);
+}
+
 /* Color Swatches inside Control de Stock rows */
 .pro-inv-swatches {
   display: inline-flex;
@@ -5777,8 +5851,8 @@ html.admin-dark-mode .occasion-emoji-cat-btn.active {
 }
 
 .pro-inv-swatch-dot {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   border: 1.5px solid #cbd5e1;
   padding: 0;
@@ -5795,19 +5869,6 @@ html.admin-dark-mode .occasion-emoji-cat-btn.active {
 .pro-inv-swatch-dot.is-active {
   box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px #09090b;
   transform: scale(1.12);
-}
-
-.pro-active-color-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.63rem;
-  font-weight: 700;
-  color: #18181b;
-  background: #f4f4f5;
-  border: 1px solid #e4e4e7;
-  padding: 1px 6px;
-  border-radius: 999px;
 }
 
 

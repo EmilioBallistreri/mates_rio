@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- Custom Admin Styles -->
-  <link rel="stylesheet" href="css/admin.css?v=20261223-colors" />
+  <link rel="stylesheet" href="css/admin.css?v=20261223-swatches" />
 
   <!-- Immediate Theme Initializer (Modo Claro Exclusivo) -->
   <script>
@@ -489,20 +489,7 @@
                 <option value="out">Agotados (0)</option>
               </select>
 
-              <select class="pro-select" id="inventory-color-filter" onchange="filterInventoryTable()">
-                <option value="all">Todos los colores</option>
-                <option value="negro">Negro</option>
-                <option value="borravino">Borravino</option>
-                <option value="amaderado">Amaderado</option>
-                <option value="chocolate">Chocolate</option>
-                <option value="rosa">Rosa</option>
-                <option value="blanco">Blanco</option>
-                <option value="verde">Verde</option>
-                <option value="salmon">Salmón</option>
-                <option value="cuero crudo">Cuero Crudo</option>
-                <option value="acero">Acero</option>
-                <option value="animal print">Animal Print</option>
-              </select>
+              <input type="hidden" id="inventory-color-filter" value="all" />
 
               <button type="button" class="pro-btn-icon-reset" onclick="resetInventoryFilters()" title="Limpiar filtros" aria-label="Limpiar filtros">
                 <i class="fas fa-rotate-left"></i>
@@ -510,6 +497,22 @@
             </div>
 
             <span class="pro-count-pill" id="inventory-count-label">0 productos</span>
+
+            <div class="pro-color-filter-bar" id="inventory-color-swatches-bar" role="group" aria-label="Filtrar por color">
+              <span class="pro-color-filter-label"><i class="fas fa-palette"></i> Color:</span>
+              <button type="button" class="pro-color-all-btn is-active" data-color="all" onclick="setInventoryColorFilter('all')" title="Mostrar todos los colores">Todos</button>
+              <button type="button" class="pro-filter-swatch" data-color="negro" onclick="setInventoryColorFilter('negro')" title="Negro" aria-label="Negro" style="background: #111111; border-color: #111111;"></button>
+              <button type="button" class="pro-filter-swatch" data-color="borravino" onclick="setInventoryColorFilter('borravino')" title="Borravino" aria-label="Borravino" style="background: #7f1d2e; border-color: #6b1625;"></button>
+              <button type="button" class="pro-filter-swatch" data-color="amaderado" onclick="setInventoryColorFilter('amaderado')" title="Amaderado" aria-label="Amaderado" style="background: #8a5228; border-color: #6e3f1d;"></button>
+              <button type="button" class="pro-filter-swatch" data-color="chocolate" onclick="setInventoryColorFilter('chocolate')" title="Chocolate" aria-label="Chocolate" style="background: #4e2f1e; border-color: #3d2417;"></button>
+              <button type="button" class="pro-filter-swatch" data-color="rosa" onclick="setInventoryColorFilter('rosa')" title="Rosa" aria-label="Rosa" style="background: #f48fb1; border-color: #e07297;"></button>
+              <button type="button" class="pro-filter-swatch" data-color="blanco" onclick="setInventoryColorFilter('blanco')" title="Blanco" aria-label="Blanco" style="background: #ffffff; border-color: #cbd5e1;"></button>
+              <button type="button" class="pro-filter-swatch" data-color="verde" onclick="setInventoryColorFilter('verde')" title="Verde" aria-label="Verde" style="background: #2e7d32; border-color: #1f5e22;"></button>
+              <button type="button" class="pro-filter-swatch" data-color="salmon" onclick="setInventoryColorFilter('salmon')" title="Salmón" aria-label="Salmón" style="background: #fa8072; border-color: #e36759;"></button>
+              <button type="button" class="pro-filter-swatch" data-color="cuero crudo" onclick="setInventoryColorFilter('cuero crudo')" title="Cuero Crudo" aria-label="Cuero Crudo" style="background: #d6c3a5; border-color: #b8a280;"></button>
+              <button type="button" class="pro-filter-swatch" data-color="acero" onclick="setInventoryColorFilter('acero')" title="Acero" aria-label="Acero" style="background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%); border-color: #94a3b8;"></button>
+              <button type="button" class="pro-filter-swatch" data-color="animal print" onclick="setInventoryColorFilter('animal print')" title="Animal Print" aria-label="Animal Print" style="background: radial-gradient(circle at 30% 30%, #3b2614 20%, #c89b65 21%, #c89b65 55%, #3b2614 56%); border-color: #6e4e2e;"></button>
+            </div>
           </div>
 
           <!-- Inventory Table -->
@@ -2241,8 +2244,8 @@
   <div class="admin-toast-box" id="admin-toast-box"></div>
 
   <!-- Shared product catalog data -->
-  <script src="js/products.js?v=20261223-colors"></script>
+  <script src="js/products.js?v=20261223-swatches"></script>
   <!-- Admin Engine -->
-  <script src="js/admin.js?v=20261223-colors"></script>
+  <script src="js/admin.js?v=20261223-swatches"></script>
 </body>
 </html>

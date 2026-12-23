@@ -686,6 +686,22 @@ function getProductMatchingColor(product, filterColorKey) {
   return null;
 }
 
+function setInventoryColorFilter(colorKey) {
+  const input = document.getElementById('inventory-color-filter');
+  const current = input ? input.value : 'all';
+  // Si hace clic de nuevo en el mismo círculo activo, volver a "Todos"
+  const nextVal = (colorKey !== 'all' && current === colorKey) ? 'all' : (colorKey || 'all');
+  if (input) input.value = nextVal;
+
+  const bar = document.getElementById('inventory-color-swatches-bar');
+  if (bar) {
+    bar.querySelectorAll('[data-color]').forEach(btn => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-color') === nextVal);
+    });
+  }
+  renderInventoryTable();
+}
+
 function selectInventoryRowColor(productId, colorName) {
   if (!productId) return;
   inventorySelectedColorByProduct[productId] = colorName;
@@ -701,6 +717,12 @@ function resetInventoryFilters() {
   if (c) c.value = 'all';
   if (st) st.value = 'all';
   if (col) col.value = 'all';
+  const bar = document.getElementById('inventory-color-swatches-bar');
+  if (bar) {
+    bar.querySelectorAll('[data-color]').forEach(btn => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-color') === 'all');
+    });
+  }
   Object.keys(inventorySelectedColorByProduct).forEach(k => delete inventorySelectedColorByProduct[k]);
   renderInventoryTable();
 }
@@ -853,20 +875,18 @@ function renderInventoryTable() {
           : { bg: '#71717a', border: '#52525b' };
         const isActive = activeColor && normalizeInvColorKey(colName) === normalizeInvColorKey(activeColor);
         const safeColJs = escapeJsAttr(colName);
-        return `<button type="button" class="pro-inv-swatch-dot ${isActive ? 'is-active' : ''}" onclick="selectInventoryRowColor('${safeIdJs}', '${safeColJs}')" title="Ver color: ${escapeHtml(colName)}" aria-label="Color ${escapeHtml(colName)}" style="background: ${sw.bg}; border-color: ${sw.border};"></button>`;
+        return `<button type="button" class="pro-inv-swatch-dot ${isActive ? 'is-active' : ''}" onclick="selectInventoryRowColor('${safeIdJs}', '${safeColJs}')" title="${escapeHtml(colName)}" aria-label="${escapeHtml(colName)}" style="background: ${sw.bg}; border-color: ${sw.border};"></button>`;
       }).join('');
       metaParts.push(`<span class="pro-inv-swatches">${swatchesHtml}</span>`);
-      if (activeColor) {
-        metaParts.push(`<span class="pro-active-color-tag">${escapeHtml(activeColor)}</span>`);
-      }
     } else if (matchedFilterColor) {
-      metaParts.push(`<span class="pro-active-color-tag">${escapeHtml(matchedFilterColor)}</span>`);
+      const sw = typeof window.getProductColorSwatch === 'function'
+        ? window.getProductColorSwatch(matchedFilterColor)
+        : { bg: '#71717a', border: '#52525b' };
+      metaParts.push(`<span class="pro-inv-swatches"><span class="pro-inv-swatch-dot is-active" title="${escapeHtml(matchedFilterColor)}" style="background: ${sw.bg}; border-color: ${sw.border}; cursor: default;"></span></span>`);
     }
 
     if (photoCount > 1 && !matchedFilterColor) {
       metaParts.push(`<span>${photoCount} fotos</span>`);
-    } else if (matchedFilterColor && activeColorHasExact) {
-      metaParts.push(`<span style="color: #047857; font-weight: 600;">Foto color</span>`);
     }
 
     const priceSubParts = [];
