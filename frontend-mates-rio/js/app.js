@@ -1018,7 +1018,506 @@ function saveCart() {
   localStorage.setItem('mates_rio_cart', JSON.stringify(state.cart));
 }
 
+function getBaseProductIdForCart(itemOrId) {
+  const raw = typeof itemOrId === 'string'
+    ? itemOrId
+    : String((itemOrId && (itemOrId.productId || itemOrId.id)) || '');
+  return raw.replace(/_custom_\d+$/, '').replace(/__[a-z0-9_-]+$/i, '');
+}
+
+function getCatalogProductForCartItem(itemOrId) {
+  if (typeof PRODUCTS_DATA === 'undefined' || !Array.isArray(PRODUCTS_DATA)) return null;
+  const baseId = getBaseProductIdForCart(itemOrId);
+  return PRODUCTS_DATA.find(p => p.id === baseId || (itemOrId && typeof itemOrId === 'object' && p.id === itemOrId.id)) || null;
+}
+
+function isProductEngravableForCart(prodOrItem) {
+  const prod = (prodOrItem && Array.isArray(prodOrItem.colors)) ? prodOrItem : (getCatalogProductForCartItem(prodOrItem) || prodOrItem);
+  if (!prod) return false;
+  const id = String(prod.id || '').toLowerCase();
+  const cat = String(prod.category || '').toLowerCase();
+  const catName = String(prod.categoryName || '').toLowerCase();
+  const sub = String(prod.subcategory || '').toLowerCase().trim();
+  const name = String(prod.name || '').toLowerCase();
+
+  // Reglas exactas de personaliza-tu-mate.html: mates no grabables
+  if (sub === 'especiales' || id.startsWith('mate-esp-')) return false;
+  if (sub === 'con base' || id === 'mate-criollo' || id === 'mate-coco' || id === 'mate-galleta') return false;
+  if (id === 'mate-ranchero' || name.includes('ranchero')) return false;
+
+  if (cat === 'mates' || catName === 'mates' || id.startsWith('mate-')) return true;
+  if (cat === 'termos' || catName === 'termos' || id.startsWith('termo-')) return true;
+  if (id.includes('caja') || name.includes('caja')) return true;
+  if (prod.specs && prod.specs.virola) return true;
+  return false;
+}
+
+function formatCartColorBreakdown(breakdown) {
+  if (!breakdown || typeof breakdown !== 'object') return '';
+  return Object.entries(breakdown)
+    .filter(([, q]) => Number(q) > 0)
+    .map(([c, q]) => `${c} ×${q}`)
+    .join(', ');
+}
+
+function getCartItemCustomBatches(item) {
+  if (!item) return [];
+  if (Array.isArray(item.customizations) && item.customizations.length > 0) {
+    return item.customizations;
+  }
+  if (item.customization && typeof item.customization === 'object') {
+    const fallbackColor = item.customization.color || item.selectedColor || 'Estándar';
+    return [{
+      id: item.customization.id || 'legacy_custom',
+      color: fallbackColor,
+      quantity: Math.max(1, Number(item.customization.quantity) || Number(item.quantity) || 1),
+      ...item.customization
+    }];
+  }
+  return [];
+}
+
+function getColorBreakdownForItem(item, catalogProd) {
+  const colors = Array.isArray(catalogProd?.colors) ? catalogProd.colors.filter(Boolean) : [];
+  if (colors.length === 0) return null;
+  const clean = {};
+  if (item.colorBreakdown && typeof item.colorBreakdown === 'object') {
+    Object.entries(item.colorBreakdown).forEach(([c, q]) => {
+      const n = Number(q) || 0;
+      if (n > 0) clean[c] = n;
+    });
+  }
+  if (Object.keys(clean).length === 0) {
+    const defColor = (item.selectedColor && colors.includes(item.selectedColor))
+      ? item.selectedColor
+      : (item.selectedColor || colors[0]);
+    clean[defColor] = Math.max(1, Number(item.quantity) || 1);
+  }
+  return clean;
+}
+
+function syncItemCustomBatchesLimits(item, catalogProd) {
+  const batches = getCartItemCustomBatches(item);
+  if (batches.length === 0) {
+    item.customizations = [];
+    item.customization = null;
+    return;
+  }
+  const breakdown = getColorBreakdownForItem(item, catalogProd);
+  const usedByColor = {};
+  const synced = [];
+  batches.forEach((b, idx) => {
+    const colorKey = breakdown
+      ? (b.color && breakdown[b.color] ? b.color : Object.keys(breakdown)[0])
+      : 'Estándar';
+    const maxForColor = breakdown ? (Number(breakdown[colorKey]) || 0) : (Number(item.quantity) || 0);
+    const alreadyUsed = usedByColor[colorKey] || 0;
+    const avail = Math.max(0, maxForColor - alreadyUsed);
+    const keepQty = Math.min(avail, Math.max(1, Number(b.quantity) || 1));
+    if (keepQty > 0) {
+      usedByColor[colorKey] = alreadyUsed + keepQty;
+      synced.push({
+        ...b,
+        id: b.id || `cust_${Date.now()}_${idx}`,
+        color: colorKey,
+        quantity: keepQty
+      });
+    }
+  });
+  item.customizations = synced;
+  item.customization = synced[0] || null;
+}
+
+function normalizeRetailCart() {
+  if (!Array.isArray(state.cart) || state.cart.length === 0) return;
+  const merged = [];
+  const byProdId = new Map();
+
+  state.cart.forEach(rawItem => {
+    if (!rawItem || (Number(rawItem.quantity) || 0) <= 0) return;
+    const baseId = getBaseProductIdForCart(rawItem);
+    const prod = getCatalogProductForCartItem(rawItem);
+    const colors = Array.isArray(prod?.colors) ? prod.colors.filter(Boolean) : [];
+    const cleanName = prod ? prod.name : String(rawItem.name || '').replace(/\s*\([^)]+\)\s*$/, '').trim() || rawItem.name;
+
+    const itemCopy = {
+      ...rawItem,
+      productId: prod ? prod.id : (rawItem.productId || baseId),
+      name: cleanName,
+      categoryName: (prod && prod.categoryName) || rawItem.categoryName || 'Colección',
+      quantity: Math.max(1, Number(rawItem.quantity) || 1)
+    };
+
+    if (colors.length > 0) {
+      itemCopy.id = prod.id;
+      itemCopy.colorBreakdown = getColorBreakdownForItem(rawItem, prod);
+      itemCopy.quantity = Object.values(itemCopy.colorBreakdown).reduce((s, v) => s + (Number(v) || 0), 0);
+      const firstActiveColor = Object.keys(itemCopy.colorBreakdown)[0];
+      itemCopy.selectedColor = firstActiveColor || colors[0];
+      if ((!itemCopy.image || !itemCopy.image.trim()) && typeof window.getProductImageForColor === 'function') {
+        const res = window.getProductImageForColor(prod, itemCopy.selectedColor);
+        if (res && res.src) itemCopy.image = res.src;
+      }
+    }
+
+    const incomingBatches = getCartItemCustomBatches(rawItem).map((b, idx) => ({
+      ...b,
+      id: b.id || `cust_${Date.now()}_${idx}`,
+      color: colors.length > 0 ? (b.color || itemCopy.selectedColor || colors[0]) : 'Estándar',
+      quantity: Math.max(1, Number(b.quantity) || Number(rawItem.quantity) || 1)
+    }));
+
+    const mergeKey = prod ? prod.id : itemCopy.id;
+    if (byProdId.has(mergeKey)) {
+      const target = byProdId.get(mergeKey);
+      if (colors.length > 0) {
+        target.colorBreakdown = target.colorBreakdown || {};
+        Object.entries(itemCopy.colorBreakdown).forEach(([c, q]) => {
+          target.colorBreakdown[c] = (Number(target.colorBreakdown[c]) || 0) + (Number(q) || 0);
+        });
+        target.quantity = Object.values(target.colorBreakdown).reduce((s, v) => s + (Number(v) || 0), 0);
+      } else {
+        target.quantity += itemCopy.quantity;
+      }
+      target.customizations = [...getCartItemCustomBatches(target), ...incomingBatches];
+      syncItemCustomBatchesLimits(target, prod);
+    } else {
+      itemCopy.customizations = incomingBatches;
+      syncItemCustomBatchesLimits(itemCopy, prod);
+      byProdId.set(mergeKey, itemCopy);
+      merged.push(itemCopy);
+    }
+  });
+
+  state.cart = merged;
+}
+
+window.updateCartItemColorQty = function (itemId, colorName, delta) {
+  normalizeRetailCart();
+  const idx = state.cart.findIndex(i => i.id === itemId || getBaseProductIdForCart(i) === itemId);
+  if (idx === -1) return;
+  const item = state.cart[idx];
+  const prod = getCatalogProductForCartItem(item);
+  const breakdown = getColorBreakdownForItem(item, prod) || {};
+  const nextQty = (Number(breakdown[colorName]) || 0) + delta;
+
+  if (nextQty <= 0) {
+    delete breakdown[colorName];
+  } else {
+    breakdown[colorName] = nextQty;
+  }
+
+  const totalQty = Object.values(breakdown).reduce((s, q) => s + (Number(q) || 0), 0);
+  if (totalQty <= 0) {
+    state.cart.splice(idx, 1);
+  } else {
+    item.colorBreakdown = breakdown;
+    item.quantity = totalQty;
+    if (delta > 0 && prod && typeof window.getProductImageForColor === 'function') {
+      const imgRes = window.getProductImageForColor(prod, colorName);
+      if (imgRes && imgRes.src) item.image = imgRes.src;
+      item.selectedColor = colorName;
+    } else if (!breakdown[item.selectedColor]) {
+      const firstC = Object.keys(breakdown)[0];
+      item.selectedColor = firstC || null;
+      if (firstC && prod && typeof window.getProductImageForColor === 'function') {
+        const imgRes = window.getProductImageForColor(prod, firstC);
+        if (imgRes && imgRes.src) item.image = imgRes.src;
+      }
+    }
+    syncItemCustomBatchesLimits(item, prod);
+  }
+
+  saveCart();
+  updateCartUI();
+};
+
+window.previewCartItemColor = function (itemId, colorName) {
+  const item = state.cart.find(i => i.id === itemId || getBaseProductIdForCart(i) === itemId);
+  if (!item) return;
+  const prod = getCatalogProductForCartItem(item);
+  if (prod && typeof window.getProductImageForColor === 'function') {
+    const imgRes = window.getProductImageForColor(prod, colorName);
+    if (imgRes && imgRes.src) {
+      item.image = imgRes.src;
+      item.selectedColor = colorName;
+      saveCart();
+      updateCartUI();
+    }
+  }
+};
+
+window.removeRetailCustomization = function (itemId, customId) {
+  const item = state.cart.find(i => i.id === itemId || getBaseProductIdForCart(i) === itemId);
+  if (!item) return;
+  const batches = getCartItemCustomBatches(item).filter(b => b.id !== customId);
+  item.customizations = batches;
+  item.customization = batches[0] || null;
+  saveCart();
+  updateCartUI();
+  showToast('Personalización quitada del ítem', 'fa-check');
+};
+
+// Estado de la hoja de personalización dentro del carrito minorista
+const retailCustomPickerState = {
+  itemId: null,
+  color: null,
+  qty: 1,
+  editCustomId: null
+};
+
+function getAvailableUnitsForCustom(item, catalogProd, editCustomId) {
+  const breakdown = getColorBreakdownForItem(item, catalogProd);
+  const batches = getCartItemCustomBatches(item).filter(b => !editCustomId || b.id !== editCustomId);
+  const used = {};
+  batches.forEach(b => {
+    const k = breakdown ? (b.color || Object.keys(breakdown)[0]) : 'Estándar';
+    used[k] = (used[k] || 0) + (Number(b.quantity) || 1);
+  });
+
+  if (breakdown) {
+    return Object.entries(breakdown).map(([color, totalQty]) => {
+      const usedQty = used[color] || 0;
+      return {
+        color,
+        total: Number(totalQty) || 0,
+        used: usedQty,
+        available: Math.max(0, (Number(totalQty) || 0) - usedQty)
+      };
+    });
+  }
+  const totalQty = Number(item.quantity) || 1;
+  const usedQty = used['Estándar'] || 0;
+  return [{
+    color: 'Estándar',
+    total: totalQty,
+    used: usedQty,
+    available: Math.max(0, totalQty - usedQty)
+  }];
+}
+
+function ensureRetailCustomSheet() {
+  const drawer = document.getElementById('cart-drawer');
+  if (!drawer) return null;
+  let sheet = document.getElementById('retail-custom-sheet');
+  if (!sheet) {
+    sheet = document.createElement('div');
+    sheet.id = 'retail-custom-sheet';
+    sheet.className = 'mr-custom-sheet';
+    sheet.setAttribute('aria-label', 'Configurar personalización');
+    drawer.appendChild(sheet);
+  }
+  return sheet;
+}
+
+function renderRetailCustomSheet() {
+  const sheet = ensureRetailCustomSheet();
+  if (!sheet) return;
+
+  const engravableItems = state.cart.filter(i => isProductEngravableForCart(i));
+  if (engravableItems.length === 0) {
+    closeRetailCustomPicker();
+    return;
+  }
+
+  let selectedItem = engravableItems.find(i => i.id === retailCustomPickerState.itemId) || engravableItems[0];
+  retailCustomPickerState.itemId = selectedItem.id;
+
+  const prod = getCatalogProductForCartItem(selectedItem);
+  const colorSlots = getAvailableUnitsForCustom(selectedItem, prod, retailCustomPickerState.editCustomId);
+
+  let selectedSlot = colorSlots.find(s => s.color === retailCustomPickerState.color && s.available > 0)
+    || colorSlots.find(s => s.available > 0)
+    || colorSlots[0];
+  retailCustomPickerState.color = selectedSlot ? selectedSlot.color : 'Estándar';
+
+  const maxAvail = selectedSlot ? selectedSlot.available : 0;
+  if (maxAvail <= 0) {
+    retailCustomPickerState.qty = 0;
+  } else {
+    retailCustomPickerState.qty = Math.max(1, Math.min(maxAvail, Number(retailCustomPickerState.qty) || 1));
+  }
+
+  const prodsHtml = engravableItems.map(item => {
+    const p = getCatalogProductForCartItem(item);
+    const slots = getAvailableUnitsForCustom(item, p, retailCustomPickerState.editCustomId);
+    const availSum = slots.reduce((s, x) => s + x.available, 0);
+    const isSel = item.id === selectedItem.id;
+    return `
+      <button type="button" class="mr-sheet-prod-opt ${isSel ? 'is-selected' : ''}" onclick="selectRetailCustomItem('${escapeHtml(item.id)}')">
+        ${item.image ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="mr-sheet-prod-thumb" />` : `<div class="mr-sheet-prod-thumb" style="display:flex;align-items:center;justify-content:center;color:#a1a1aa;"><i class="far fa-image"></i></div>`}
+        <div class="mr-sheet-prod-meta">
+          <div class="mr-sheet-prod-name">${escapeHtml(item.name)}</div>
+          <div class="mr-sheet-prod-sub">${item.quantity} u. en carrito · ${availSum > 0 ? `${availSum} sin grabar` : 'Todas grabadas'}</div>
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  const colorsHtml = colorSlots.map(slot => {
+    const isSel = slot.color === retailCustomPickerState.color;
+    const isStandard = slot.color === 'Estándar';
+    const sw = !isStandard && typeof window.getProductColorSwatch === 'function'
+      ? window.getProductColorSwatch(slot.color)
+      : { bg: '#71717a', border: '#52525b' };
+    return `
+      <button type="button" class="mr-sheet-color-opt ${isSel ? 'is-selected' : ''}" ${slot.available <= 0 ? 'disabled' : ''} onclick="selectRetailCustomColor('${escapeHtml(slot.color)}')">
+        ${!isStandard ? `<span class="mr-sheet-color-dot" style="background:${sw.bg};border-color:${sw.border};"></span>` : ''}
+        <span>${escapeHtml(slot.color)}</span>
+        <span class="mr-sheet-color-avail">(${slot.available > 0 ? `${slot.available} disp.` : 'completo'})</span>
+      </button>
+    `;
+  }).join('');
+
+  sheet.innerHTML = `
+    <div class="mr-custom-sheet-head">
+      <button type="button" class="mr-custom-sheet-back" onclick="closeRetailCustomPicker()" aria-label="Volver al carrito">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <div>
+        <h4 class="mr-custom-sheet-title">Personalizar producto</h4>
+        <div class="mr-custom-sheet-sub">Elegí qué producto, color y cuántas unidades grabar</div>
+      </div>
+    </div>
+
+    <div class="mr-custom-sheet-body">
+      <div class="mr-sheet-step">
+        <div class="mr-sheet-step-label"><span class="mr-sheet-step-num">1</span> Elegí el producto</div>
+        <div class="mr-sheet-prod-list">${prodsHtml}</div>
+      </div>
+
+      <div class="mr-sheet-step">
+        <div class="mr-sheet-step-label"><span class="mr-sheet-step-num">2</span> Elegí el color a personalizar</div>
+        <div class="mr-sheet-color-grid">${colorsHtml}</div>
+      </div>
+
+      <div class="mr-sheet-step">
+        <div class="mr-sheet-step-label"><span class="mr-sheet-step-num">3</span> ¿Cuántas unidades querés grabar?</div>
+        ${maxAvail > 0 ? `
+          <div class="mr-sheet-qty-box">
+            <div class="mr-sheet-qty-info">
+              Personalizando <strong>${retailCustomPickerState.qty}</strong> de <strong>${maxAvail}</strong> ${maxAvail === 1 ? 'unidad disponible' : 'unidades disponibles'}
+              ${retailCustomPickerState.color !== 'Estándar' ? `en <strong>${escapeHtml(retailCustomPickerState.color)}</strong>` : ''}.
+            </div>
+            <div class="mr-sheet-qty-controls">
+              <div class="qty-stepper">
+                <button type="button" class="qty-btn" onclick="stepRetailCustomQty(-1)" aria-label="Menos">−</button>
+                <span class="qty-value">${retailCustomPickerState.qty}</span>
+                <button type="button" class="qty-btn" onclick="stepRetailCustomQty(1)" aria-label="Más">+</button>
+              </div>
+              ${maxAvail > 1 && retailCustomPickerState.qty < maxAvail ? `<button type="button" class="mr-sheet-all-btn" onclick="setRetailCustomQtyAll(${maxAvail})">Todas (${maxAvail})</button>` : ''}
+            </div>
+          </div>
+        ` : `
+          <div class="mr-sheet-qty-info">Todas las unidades de este color ya están personalizadas. Podés editar o quitar un grabado desde el carrito, o sumar más unidades.</div>
+        `}
+      </div>
+    </div>
+
+    <div class="mr-custom-sheet-foot">
+      ${maxAvail > 0 ? `
+        <div class="mr-sheet-summary-line">
+          <strong>${retailCustomPickerState.qty}× ${escapeHtml(selectedItem.name)}</strong>${retailCustomPickerState.color !== 'Estándar' ? ` (${escapeHtml(retailCustomPickerState.color)})` : ''}
+        </div>
+      ` : ''}
+      <button type="button" class="mr-btn-primary" ${maxAvail <= 0 ? 'disabled' : ''} onclick="confirmRetailCustomPicker()">
+        <i class="fas fa-pen-nib"></i> Ir al taller y diseñar grabado
+      </button>
+    </div>
+  `;
+}
+
+window.openRetailCustomPicker = function (preselectedItemId = null, editCustomId = null) {
+  normalizeRetailCart();
+  const engravable = state.cart.filter(i => isProductEngravableForCart(i));
+  if (engravable.length === 0) {
+    showToast('No hay productos personalizables en tu carrito.', 'fa-info-circle');
+    return;
+  }
+  const target = (preselectedItemId && engravable.find(i => i.id === preselectedItemId || getBaseProductIdForCart(i) === preselectedItemId)) || engravable[0];
+  retailCustomPickerState.itemId = target.id;
+  retailCustomPickerState.editCustomId = editCustomId || null;
+
+  if (editCustomId) {
+    const existingBatch = getCartItemCustomBatches(target).find(b => b.id === editCustomId);
+    if (existingBatch) {
+      retailCustomPickerState.color = existingBatch.color || 'Estándar';
+      retailCustomPickerState.qty = Number(existingBatch.quantity) || 1;
+    }
+  } else {
+    const prod = getCatalogProductForCartItem(target);
+    const slots = getAvailableUnitsForCustom(target, prod, null);
+    const firstAvail = slots.find(s => s.available > 0) || slots[0];
+    retailCustomPickerState.color = firstAvail ? firstAvail.color : 'Estándar';
+    retailCustomPickerState.qty = firstAvail && firstAvail.available > 0 ? 1 : 0;
+  }
+
+  const sheet = ensureRetailCustomSheet();
+  renderRetailCustomSheet();
+  if (sheet) sheet.classList.add('active');
+};
+
+window.closeRetailCustomPicker = function () {
+  const sheet = document.getElementById('retail-custom-sheet');
+  if (sheet) sheet.classList.remove('active');
+  retailCustomPickerState.editCustomId = null;
+};
+
+window.selectRetailCustomItem = function (itemId) {
+  retailCustomPickerState.itemId = itemId;
+  retailCustomPickerState.editCustomId = null;
+  retailCustomPickerState.color = null;
+  retailCustomPickerState.qty = 1;
+  renderRetailCustomSheet();
+};
+
+window.selectRetailCustomColor = function (colorName) {
+  retailCustomPickerState.color = colorName;
+  retailCustomPickerState.qty = 1;
+  renderRetailCustomSheet();
+};
+
+window.stepRetailCustomQty = function (delta) {
+  retailCustomPickerState.qty = (Number(retailCustomPickerState.qty) || 1) + delta;
+  renderRetailCustomSheet();
+};
+
+window.setRetailCustomQtyAll = function (maxAvail) {
+  retailCustomPickerState.qty = maxAvail;
+  renderRetailCustomSheet();
+};
+
+window.confirmRetailCustomPicker = function () {
+  const item = state.cart.find(i => i.id === retailCustomPickerState.itemId);
+  if (!item || retailCustomPickerState.qty <= 0) return;
+  const baseId = getBaseProductIdForCart(item);
+  const payload = {
+    mode: 'retail',
+    cartItemId: item.id,
+    productId: baseId,
+    productName: item.name,
+    color: retailCustomPickerState.color || 'Estándar',
+    quantity: retailCustomPickerState.qty,
+    editCustomId: retailCustomPickerState.editCustomId || null,
+    returnUrl: window.location.pathname.split('/').pop() || 'catalogo.html',
+    ts: Date.now()
+  };
+  try {
+    localStorage.setItem('mates_rio_pending_cart_custom', JSON.stringify(payload));
+  } catch (e) { }
+  closeRetailCustomPicker();
+  closeCartDrawer();
+  const params = new URLSearchParams({
+    mate: baseId,
+    color: payload.color,
+    qty: String(payload.quantity),
+    mode: 'retail'
+  });
+  window.location.href = `personaliza-tu-mate.html?${params.toString()}`;
+};
+
 function updateCartUI() {
+  normalizeRetailCart();
   const badge = document.getElementById('cart-badge');
   const countTitle = document.getElementById('cart-count-title');
   const itemsContainer = document.getElementById('cart-items-container');
@@ -1087,6 +1586,7 @@ function updateCartUI() {
   if (!itemsContainer) return;
 
   if (!hasItems) {
+    closeRetailCustomPicker();
     itemsContainer.innerHTML = `
       <div class="cart-empty-message">
         <div class="empty-cart-icon-circle">
@@ -1102,74 +1602,154 @@ function updateCartUI() {
     return;
   }
 
-  itemsContainer.innerHTML = state.cart.map(item => {
+  // Barra superior rápida si hay productos personalizables sin grabar
+  let totalUnengraved = 0;
+  let engravableCount = 0;
+  state.cart.forEach(item => {
+    if (isProductEngravableForCart(item)) {
+      engravableCount++;
+      const prod = getCatalogProductForCartItem(item);
+      const slots = getAvailableUnitsForCustom(item, prod, null);
+      totalUnengraved += slots.reduce((s, x) => s + x.available, 0);
+    }
+  });
+
+  const topPersonalizeBarHtml = (engravableCount > 0 && totalUnengraved > 0) ? `
+    <button type="button" class="mr-cart-personalize-bar" onclick="openRetailCustomPicker()">
+      <span class="mr-cart-personalize-bar-left">
+        <span class="mr-cart-personalize-bar-icon"><i class="fas fa-pen-nib"></i></span>
+        <span class="mr-cart-personalize-bar-text">
+          <span class="mr-cart-personalize-bar-title">Personalizar productos del carrito</span>
+          <span class="mr-cart-personalize-bar-sub">Elegí producto, color y cantidad (${totalUnengraved} ${totalUnengraved === 1 ? 'unidad sin grabar' : 'unidades sin grabar'})</span>
+        </span>
+      </span>
+      <span class="mr-cart-personalize-bar-cta">Elegir</span>
+    </button>
+  ` : '';
+
+  itemsContainer.innerHTML = topPersonalizeBarHtml + state.cart.map(item => {
     const isRecentlyAdded = lastAddedProductId === item.id;
     const unitPrice = item.price;
     const itemTotal = item.price * item.quantity;
     const safeId = escapeHtml(item.id);
-    const rawName = String(item.name || '');
-    const selectedColor = item.selectedColor ? String(item.selectedColor).trim() : '';
-    const displayName = selectedColor
-      ? rawName.replace(new RegExp(`\\s*\\(${selectedColor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\)\\s*$`, 'i'), '').trim() || rawName
-      : rawName;
-    const safeDisplayName = escapeHtml(displayName);
+    const safeDisplayName = escapeHtml(item.name || '');
 
-    const baseModelId = String(item.productId || item.id || '').replace(/_custom_\d+$/, '').replace(/__[a-z0-9_-]+$/i, '');
-    const catalogProd = (typeof PRODUCTS_DATA !== 'undefined' && Array.isArray(PRODUCTS_DATA))
-      ? PRODUCTS_DATA.find(p => p.id === baseModelId || p.id === item.id)
-      : null;
+    const baseModelId = getBaseProductIdForCart(item);
+    const catalogProd = getCatalogProductForCartItem(item);
+    const allColors = Array.isArray(catalogProd?.colors) ? catalogProd.colors.filter(Boolean) : [];
+    const breakdown = allColors.length > 0 ? getColorBreakdownForItem(item, catalogProd) : null;
 
     const categoryLabel = (catalogProd && catalogProd.categoryName)
       || (item.categoryName && item.categoryName !== 'ACCESORIOS' ? item.categoryName : (item.categoryName || 'Colección'));
 
-    const isCustomizable = (catalogProd && catalogProd.category === 'mates')
-      || item.categoryName === 'MATES'
-      || String(baseModelId).startsWith('mate-')
-      || Boolean(catalogProd && catalogProd.specs && catalogProd.specs.virola);
+    const isCustomizable = isProductEngravableForCart(item);
+    const batches = getCartItemCustomBatches(item);
+    const slots = isCustomizable ? getAvailableUnitsForCustom(item, catalogProd, null) : [];
+    const unengravedCount = slots.reduce((s, x) => s + x.available, 0);
 
-    let variantHtml = '';
-    if (selectedColor) {
-      const sw = typeof window.getProductColorSwatch === 'function'
-        ? window.getProductColorSwatch(selectedColor)
-        : { bg: '#71717a', border: '#52525b' };
-      variantHtml = `
-        <div class="mr-cart-variant-row">
-          <span class="mr-cart-variant-chip">
-            <span class="mr-cart-color-dot" style="background:${sw.bg};border-color:${sw.border};"></span>
-            ${escapeHtml(selectedColor)}
-          </span>
+    // Bloque interactivo de pelotitas de colores + cantidades
+    let colorMatrixHtml = '';
+    if (allColors.length > 0 && breakdown) {
+      const dotsHtml = allColors.map(colorName => {
+        const qty = Number(breakdown[colorName]) || 0;
+        const sw = typeof window.getProductColorSwatch === 'function'
+          ? window.getProductColorSwatch(colorName)
+          : { bg: '#71717a', border: '#52525b' };
+        const safeColor = escapeHtml(colorName);
+        const onClickAction = qty > 0
+          ? `previewCartItemColor('${safeId}', '${safeColor}')`
+          : `updateCartItemColorQty('${safeId}', '${safeColor}', 1)`;
+        return `
+          <button type="button"
+            class="mr-color-dot-btn ${qty > 0 ? 'is-active' : 'is-zero'}"
+            style="background:${sw.bg};border-color:${sw.border};"
+            onclick="${onClickAction}"
+            title="${qty > 0 ? `${safeColor}: ${qty} u. (tocá para ver foto)` : `Sumar 1 en color ${safeColor}`}"
+            aria-label="${qty > 0 ? `${safeColor}: ${qty} unidades` : `Agregar color ${safeColor}`}">
+            ${qty > 0 ? `<span class="mr-color-dot-count">${qty}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      const activeRowsHtml = Object.entries(breakdown)
+        .filter(([, q]) => Number(q) > 0)
+        .map(([colorName, q]) => {
+          const sw = typeof window.getProductColorSwatch === 'function'
+            ? window.getProductColorSwatch(colorName)
+            : { bg: '#71717a', border: '#52525b' };
+          const safeColor = escapeHtml(colorName);
+          return `
+            <div class="mr-color-qty-row">
+              <button type="button" class="mr-color-qty-name" onclick="previewCartItemColor('${safeId}', '${safeColor}')" title="Ver foto en color ${safeColor}">
+                <span class="mr-cart-color-dot" style="background:${sw.bg};border-color:${sw.border};"></span>
+                <span>${safeColor}</span>
+              </button>
+              <div class="mr-color-mini-stepper" aria-label="Cantidad en ${safeColor}">
+                <button type="button" onclick="updateCartItemColorQty('${safeId}', '${safeColor}', -1)" aria-label="Restar ${safeColor}">−</button>
+                <span>${q}</span>
+                <button type="button" onclick="updateCartItemColorQty('${safeId}', '${safeColor}', 1)" aria-label="Sumar ${safeColor}">+</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      colorMatrixHtml = `
+        <div class="mr-color-matrix">
+          <div class="mr-color-matrix-head">
+            <span class="mr-color-matrix-label">Colores</span>
+            <span class="mr-color-matrix-hint">Tocá un color para sumar</span>
+          </div>
+          <div class="mr-color-dots-bar">${dotsHtml}</div>
+          <div class="mr-color-qty-rows">${activeRowsHtml}</div>
         </div>
       `;
     }
 
-    let customCtaHtml = '';
-    if (item.customization) {
-      const custSummary = item.customization.summary ? `<div>• ${escapeHtml(item.customization.summary)}</div>` : '';
-      const tplLine = item.customization.activeTemplateName ? `<div>• Plantilla: <b>${escapeHtml(item.customization.activeTemplateName)}</b></div>` : '';
-      const prodLabel = item.customization.productType
-        ? `Personalizado (${item.customization.productType})`
-        : `Virola: ${item.customization.typeName || 'Personalizada'}`;
-      customCtaHtml = `
-        <div class="cart-item-custom-badge">
-          <div class="custom-badge-header">
-            <span class="custom-badge-title"><i class="fas fa-wand-magic-sparkles"></i> ${escapeHtml(prodLabel)}</span>
-            <button type="button" class="btn-cart-edit-custom" onclick="goToPersonalizarMate('${escapeHtml(baseModelId)}')" title="Modificar diseño">Editar</button>
-          </div>
-          <div class="custom-badge-desc">
-            ${tplLine}
-            ${custSummary}
-            ${!custSummary && item.customization.text ? `<div>• Texto: "<b>${escapeHtml(item.customization.text)}</b>" <small>(${escapeHtml(item.customization.fontName || '')})</small></div>` : ''}
-            ${!custSummary && item.customization.graphicName ? `<div>• Motivo: <b>${escapeHtml(item.customization.graphicName)}</b></div>` : ''}
-            ${item.customization.uploadedFile ? `<div>• Logo: <b>${escapeHtml(item.customization.uploadedFile)}</b></div>` : ''}
-            ${item.customization.locationName ? `<div>• Ubicación: ${escapeHtml(item.customization.locationName)}</div>` : ''}
-          </div>
+    // Lotes personalizados aplicados en este producto
+    let customBatchesHtml = '';
+    if (batches.length > 0) {
+      customBatchesHtml = `
+        <div class="mr-custom-batches">
+          ${batches.map(b => {
+            const safeBatchId = escapeHtml(b.id);
+            const showColorDot = b.color && b.color !== 'Estándar';
+            const sw = showColorDot && typeof window.getProductColorSwatch === 'function'
+              ? window.getProductColorSwatch(b.color)
+              : { bg: '#71717a', border: '#52525b' };
+            const descText = b.activeTemplateName
+              ? `Plantilla: ${b.activeTemplateName}${b.text ? ` · "${b.text}"` : ''}`
+              : (b.summary || b.text || 'Diseño personalizado CNC');
+            return `
+              <div class="mr-custom-batch-card">
+                <div class="mr-custom-batch-head">
+                  <span class="mr-custom-batch-title">
+                    <i class="fas fa-wand-magic-sparkles"></i>
+                    <span>${b.quantity} u.</span>
+                    ${showColorDot ? `<span class="mr-cart-color-dot" style="background:${sw.bg};border-color:${sw.border};"></span><span>${escapeHtml(b.color)}</span>` : '<span>Personalizado</span>'}
+                  </span>
+                  <span class="mr-custom-batch-actions">
+                    <button type="button" class="mr-custom-batch-btn" onclick="openRetailCustomPicker('${safeId}', '${safeBatchId}')" title="Cambiar color, cantidad o diseño">Editar</button>
+                    <button type="button" class="mr-custom-batch-btn is-delete" onclick="removeRetailCustomization('${safeId}', '${safeBatchId}')" title="Quitar grabado">×</button>
+                  </span>
+                </div>
+                <div class="mr-custom-batch-desc">${escapeHtml(descText)}</div>
+              </div>
+            `;
+          }).join('')}
         </div>
       `;
-    } else if (isCustomizable) {
+    }
+
+    // Botón de personalizar (si quedan unidades sin grabar)
+    let customCtaHtml = '';
+    if (isCustomizable && unengravedCount > 0) {
+      const btnText = batches.length > 0
+        ? `Personalizar más (${unengravedCount} sin grabar)`
+        : 'Personalizar grabado';
       customCtaHtml = `
         <div class="cart-item-custom-cta">
-          <button type="button" class="btn-cart-customize" onclick="goToPersonalizarMate('${escapeHtml(baseModelId)}')" title="Personalizá la virola de este mate">
-            <span class="btn-cart-customize-label"><i class="fas fa-pen-nib"></i> Personalizar virola</span>
+          <button type="button" class="btn-cart-customize" onclick="openRetailCustomPicker('${safeId}')" title="Elegí color y cantidad para personalizar">
+            <span class="btn-cart-customize-label"><i class="fas fa-pen-nib"></i> ${btnText}</span>
             <span class="badge-mini-gold">Bonificado</span>
           </button>
         </div>
@@ -1192,20 +1772,23 @@ function updateCartUI() {
 
           <h5 class="cart-item-title" onclick="openQuickView('${escapeHtml(baseModelId)}'); closeCartDrawer();" title="${safeDisplayName}">${safeDisplayName}</h5>
 
-          ${variantHtml}
+          ${colorMatrixHtml}
+          ${customBatchesHtml}
           ${customCtaHtml}
 
           <div class="cart-item-bottom-row">
             <div class="cart-item-price-group">
               <span class="cart-item-total-price">${formatARS(itemTotal)}</span>
-              ${item.quantity > 1 ? `<span class="cart-item-unit-price">${formatARS(unitPrice)} c/u</span>` : ''}
+              ${item.quantity > 1 ? `<span class="cart-item-unit-price">${item.quantity} u. · ${formatARS(unitPrice)} c/u</span>` : ''}
             </div>
 
-            <div class="qty-stepper" aria-label="Cantidad">
-              <button type="button" class="qty-btn" onclick="updateCartQuantity('${safeId}', -1)" aria-label="Disminuir" title="Restar">−</button>
-              <span class="qty-value">${item.quantity}</span>
-              <button type="button" class="qty-btn" onclick="updateCartQuantity('${safeId}', 1)" aria-label="Aumentar" title="Sumar">+</button>
-            </div>
+            ${!colorMatrixHtml ? `
+              <div class="qty-stepper" aria-label="Cantidad">
+                <button type="button" class="qty-btn" onclick="updateCartQuantity('${safeId}', -1)" aria-label="Disminuir" title="Restar">−</button>
+                <span class="qty-value">${item.quantity}</span>
+                <button type="button" class="qty-btn" onclick="updateCartQuantity('${safeId}', 1)" aria-label="Aumentar" title="Sumar">+</button>
+              </div>
+            ` : ''}
           </div>
         </div>
       </div>
@@ -1223,6 +1806,7 @@ function openCartDrawer() {
 }
 
 function closeCartDrawer() {
+  closeRetailCustomPicker();
   document.getElementById('cart-drawer')?.classList.remove('active');
   document.getElementById('cart-drawer-overlay')?.classList.remove('active');
   document.documentElement.classList.remove('cart-drawer-open');
@@ -1231,10 +1815,28 @@ function closeCartDrawer() {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    const sheet = document.getElementById('retail-custom-sheet');
+    if (sheet && sheet.classList.contains('active')) {
+      closeRetailCustomPicker();
+      return;
+    }
     if (document.getElementById('cart-drawer')?.classList.contains('active')) {
       closeCartDrawer();
     }
   }
+});
+
+// Auto-abrir carrito si volvemos del taller de personalización (?openCart=1)
+document.addEventListener('DOMContentLoaded', () => {
+  try {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('openCart') === '1' && document.getElementById('cart-drawer')) {
+      setTimeout(() => {
+        updateCartUI();
+        openCartDrawer();
+      }, 280);
+    }
+  } catch (e) { }
 });
 
 // Coupon Handling
@@ -1458,11 +2060,13 @@ function checkoutWhatsApp(bypassUpsell = false) {
   msg += `📦 *DETALLE DEL PEDIDO:*\n`;
 
   state.cart.forEach((item) => {
-    msg += `• ${item.quantity}x ${item.name} (${formatARS(item.price * item.quantity)})\n`;
-    if (item.customization) {
-      const c = item.customization;
+    const colorDetail = formatCartColorBreakdown(item.colorBreakdown);
+    msg += `• ${item.quantity}x ${item.name}${colorDetail ? ` (${colorDetail})` : ''} (${formatARS(item.price * item.quantity)})\n`;
+    const batches = getCartItemCustomBatches(item);
+    batches.forEach((c) => {
       const titleType = c.productType || c.typeName || 'Grabado Personalizado';
-      msg += `  ✨ *Personalización (${titleType}):*\n`;
+      const colorPart = (c.color && c.color !== 'Estándar') ? ` · Color ${c.color}` : '';
+      msg += `  ✨ *Personalización (${c.quantity || 1} u.${colorPart} - ${titleType}):*\n`;
       if (c.activeTemplateName) msg += `     - Plantilla: ${c.activeTemplateName}\n`;
       if (c.summary) {
         msg += `     - Detalle: ${c.summary}\n`;
@@ -1473,7 +2077,7 @@ function checkoutWhatsApp(bypassUpsell = false) {
       if (c.uploadedFile) msg += `     - Logo/Archivo: ${c.uploadedFile}\n`;
       if (c.locationName) msg += `     - Ubicación: ${c.locationName}\n`;
       if (c.notes) msg += `     - Nota: ${c.notes}\n`;
-    }
+    });
   });
 
   msg += `\n💵 *Subtotal:* ${formatARS(subtotal)}`;
@@ -1722,21 +2326,23 @@ function updateCheckoutSummary() {
 
   const total = Math.max(0, subtotal - paymentDiscount + shippingCost);
 
-  const itemsSummaryHtml = state.cart.map(item => `
+  const itemsSummaryHtml = state.cart.map(item => {
+    const colorDetail = formatCartColorBreakdown(item.colorBreakdown);
+    const batches = getCartItemCustomBatches(item);
+    return `
     <div style="padding: 4px 0; border-bottom: 1px dashed var(--border-light);">
-      <div style="display: flex; justify-content: space-between;">
-        <span>${Number(item.quantity) || 1}x ${escapeHtml(item.name)}</span>
+      <div style="display: flex; justify-content: space-between; gap: 8px;">
+        <span>${Number(item.quantity) || 1}x ${escapeHtml(item.name)}${colorDetail ? ` <small style="color:#52525b;">(${escapeHtml(colorDetail)})</small>` : ''}</span>
         <b>${formatARS((Number(item.price) || 0) * (Number(item.quantity) || 1))}</b>
       </div>
-      ${item.customization ? `
+      ${batches.map(b => `
         <div style="font-size: 0.74rem; color: var(--accent-leather); margin-top: 2px;">
-          <i class="fas fa-magic"></i> Grabado: ${escapeHtml(item.customization.summary || item.customization.typeName || 'Personalizado')}
-          ${item.customization.text ? `("${escapeHtml(item.customization.text)}")` : ''}
-          ${item.customization.graphicName ? `[${escapeHtml(item.customization.graphicName)}]` : ''}
+          <i class="fas fa-magic"></i> Grabado (${b.quantity} u.${b.color && b.color !== 'Estándar' ? ` · ${escapeHtml(b.color)}` : ''}): ${escapeHtml(b.summary || b.typeName || 'Personalizado')}
         </div>
-      ` : ''}
+      `).join('')}
     </div>
-  `).join('');
+  `;
+  }).join('');
 
   summaryEl.innerHTML = `
     <div style="font-size: 0.85rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 4px;">
@@ -1838,15 +2444,17 @@ function processWebCheckout(e) {
   const isMercadoPago = paymentMethod === 'mercadopago';
   const cartSnapshot = state.cart.map(i => ({
     id: i.id,
-    productId: i.productId || String(i.id || '').replace(/_custom_\d+$/, '').replace(/__[a-z0-9_-]+$/i, ''),
+    productId: getBaseProductIdForCart(i),
     name: i.name,
     title: i.name,
     quantity: i.quantity,
     price: i.price,
-    unit_price: i.price
+    unit_price: i.price,
+    colorBreakdown: i.colorBreakdown || null,
+    customizations: getCartItemCustomBatches(i)
   }));
 
-  const firstCust = firstCustomItem && firstCustomItem.customization ? firstCustomItem.customization : null;
+  const firstCust = firstCustomItem ? getCartItemCustomBatches(firstCustomItem)[0] : null;
   const newOrder = {
     id: orderId,
     date: new Date().toLocaleDateString('es-AR'),
@@ -1854,7 +2462,10 @@ function processWebCheckout(e) {
     customerDni: dni,
     customerPhone: phone || (state.currentUser?.phone || ''),
     customerEmail: email || (state.currentUser?.email || ''),
-    items: state.cart.map(i => `${i.quantity}x ${i.name}`).join(', '),
+    items: state.cart.map(i => {
+      const cDet = formatCartColorBreakdown(i.colorBreakdown);
+      return `${i.quantity}x ${i.name}${cDet ? ` (${cDet})` : ''}`;
+    }).join(', '),
     itemsDetail: cartSnapshot,
     total: total,
     status: isMercadoPago ? "Pendiente de pago (Mercado Pago)" : "Confirmado - En preparación artesanal",
@@ -4726,29 +5337,64 @@ function filterPromosLive() {
   const _origAddToCart = window.addToCart;
   window.addToCart = function (productOrId, quantity = 1) {
     if (productOrId && typeof productOrId === 'object') {
+      normalizeRetailCart();
       const customItem = productOrId;
-      const itemId = customItem.id || ('custom_' + Date.now());
-      const addQty = Number(customItem.quantity) || 1;
-      const existing = !customItem.customization ? state.cart.find(i => i.id === itemId) : null;
+      const baseId = getBaseProductIdForCart(customItem);
+      const prod = getCatalogProductForCartItem(customItem);
+      const colors = Array.isArray(prod?.colors) ? prod.colors.filter(Boolean) : [];
+      const addQty = Math.max(1, Number(customItem.quantity) || 1);
+      const chosenColor = customItem.selectedColor || (colors.length > 0 ? colors[0] : null);
+      const itemId = prod ? prod.id : (customItem.id || ('custom_' + Date.now()));
+
+      const existing = state.cart.find(i => (prod && (i.id === prod.id || getBaseProductIdForCart(i) === prod.id)) || i.id === itemId);
       if (existing) {
-        existing.quantity += addQty;
+        if (colors.length > 0 && chosenColor) {
+          existing.colorBreakdown = getColorBreakdownForItem(existing, prod) || {};
+          existing.colorBreakdown[chosenColor] = (Number(existing.colorBreakdown[chosenColor]) || 0) + addQty;
+          existing.quantity = Object.values(existing.colorBreakdown).reduce((s, q) => s + (Number(q) || 0), 0);
+          existing.selectedColor = chosenColor;
+          if (customItem.image) existing.image = customItem.image;
+        } else {
+          existing.quantity += addQty;
+        }
+        if (customItem.customization) {
+          const batches = getCartItemCustomBatches(existing);
+          batches.push({
+            ...customItem.customization,
+            id: customItem.customization.id || ('cust_' + Date.now()),
+            color: chosenColor || 'Estándar',
+            quantity: addQty
+          });
+          existing.customizations = batches;
+          existing.customization = batches[0] || null;
+          syncItemCustomBatchesLimits(existing, prod);
+        }
       } else {
-        state.cart.push({
+        const cleanName = prod ? prod.name : (customItem.name || 'Producto Personalizado');
+        const newEntry = {
           id: itemId,
-          productId: customItem.productId || null,
-          name: customItem.name || 'Producto Personalizado',
-          price: Number(customItem.price) || 46500,
-          image: customItem.image || '',
-          categoryName: customItem.categoryName || 'PERSONALIZADO',
+          productId: prod ? prod.id : (customItem.productId || baseId),
+          name: cleanName,
+          price: Number(customItem.price) || (prod ? prod.price : 46500),
+          image: customItem.image || (prod ? prod.image : ''),
+          categoryName: (prod && prod.categoryName) || customItem.categoryName || 'PERSONALIZADO',
           quantity: addQty,
-          selectedColor: customItem.selectedColor || null,
+          selectedColor: chosenColor,
+          colorBreakdown: (colors.length > 0 && chosenColor) ? { [chosenColor]: addQty } : null,
+          customizations: customItem.customization ? [{
+            ...customItem.customization,
+            id: customItem.customization.id || ('cust_' + Date.now()),
+            color: chosenColor || 'Estándar',
+            quantity: addQty
+          }] : [],
           customization: customItem.customization || null
-        });
+        };
+        state.cart.push(newEntry);
       }
       lastAddedProductId = itemId;
       saveCart();
       updateCartUI();
-      showToast(`¡"${customItem.name}" agregado al carrito!`, 'fa-shopping-bag');
+      showToast(`¡"${prod ? prod.name : customItem.name}" agregado al carrito!`, 'fa-shopping-bag');
       openCartDrawer();
       return;
     }

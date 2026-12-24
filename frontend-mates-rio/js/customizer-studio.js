@@ -335,12 +335,39 @@ function initStudioEngine() {
 
   // 6. Inicializar flujo simplificado de 2 pasos (Paso 1: Tipo -> Paso 2: Producto -> Personalización [Propia | Plantillas])
   const modeFromUrl = urlParams.get('mode') || urlParams.get('modo');
+  const colorFromUrl = urlParams.get('color') || '';
+  const qtyFromUrl = parseInt(urlParams.get('qty') || '0', 10) || 0;
+
+  // Detectar si viene desde el selector de personalización de un carrito (Minorista o Mayorista B2B)
+  studio.pendingCartCustom = null;
+  try {
+    const rawPending = localStorage.getItem('mates_rio_pending_cart_custom');
+    if (rawPending) {
+      const parsed = JSON.parse(rawPending);
+      const isFresh = parsed && (!parsed.ts || (Date.now() - parsed.ts) < 2 * 60 * 60 * 1000);
+      const matchesUrl = parsed && (modeFromUrl === 'retail' || modeFromUrl === 'b2b') && (!mateFromUrl || parsed.productId === mateFromUrl);
+      if (isFresh && matchesUrl) {
+        studio.pendingCartCustom = {
+          ...parsed,
+          color: colorFromUrl || parsed.color || 'Estándar',
+          quantity: qtyFromUrl > 0 ? qtyFromUrl : (Number(parsed.quantity) || 1)
+        };
+        if (studio.pendingCartCustom.mode === 'b2b') {
+          studio.purchaseType = 'wholesale';
+        }
+        renderStudioCartContextBanner();
+      } else if (!isFresh) {
+        localStorage.removeItem('mates_rio_pending_cart_custom');
+      }
+    }
+  } catch (e) { }
+
   if (modeFromUrl === 'templates' || modeFromUrl === 'plantillas') {
     studio.editorSection = 'templates';
     studio.templateSubView = 'categories';
     studio.selectedTemplateCategory = null;
     goToStudioFlowStep('editor', { skipScroll: true });
-  } else if (modeFromUrl === 'editor' || modeFromUrl === 'custom' || mateFromUrl) {
+  } else if (modeFromUrl === 'editor' || modeFromUrl === 'custom' || modeFromUrl === 'retail' || modeFromUrl === 'b2b' || mateFromUrl) {
     studio.editorSection = 'custom';
     goToStudioFlowStep('editor', { skipScroll: true });
   } else if (prodFromUrl) {
@@ -351,6 +378,41 @@ function initStudioEngine() {
     goToStudioFlowStep('product', { skipScroll: true });
   }
 }
+
+function renderStudioCartContextBanner() {
+  const existing = document.getElementById('mr-studio-cart-context-bar');
+  if (existing) existing.remove();
+  const pending = studio.pendingCartCustom;
+  if (!pending) return;
+
+  const isB2B = pending.mode === 'b2b';
+  const colorTxt = (pending.color && pending.color !== 'Estándar') ? ` · Color ${pending.color}` : '';
+  const bar = document.createElement('div');
+  bar.id = 'mr-studio-cart-context-bar';
+  bar.className = 'mr-studio-cart-context-bar';
+  bar.innerHTML = `
+    <div class="mr-studio-cart-context-left">
+      <span class="mr-studio-cart-context-pill">${isB2B ? 'Carrito Mayorista B2B' : 'Mi Carrito'}</span>
+      <span>Personalizando <strong>${pending.quantity} ${pending.quantity === 1 ? 'unidad' : 'unidades'}</strong> de <strong>${pending.productName || studio.selectedMateId}</strong>${colorTxt}</span>
+    </div>
+    <button type="button" class="mr-studio-cart-context-cancel" onclick="cancelStudioCartContext()">Cancelar y volver</button>
+  `;
+  const mainEl = document.querySelector('main') || document.body;
+  mainEl.insertBefore(bar, mainEl.firstChild);
+}
+
+window.cancelStudioCartContext = function () {
+  const pending = studio.pendingCartCustom;
+  try { localStorage.removeItem('mates_rio_pending_cart_custom'); } catch (e) { }
+  studio.pendingCartCustom = null;
+  if (pending && pending.mode === 'b2b') {
+    window.location.href = 'mayorista.html?openCart=1';
+  } else if (pending && pending.returnUrl && pending.returnUrl !== 'personaliza-tu-mate.html') {
+    window.location.href = `${pending.returnUrl}?openCart=1`;
+  } else {
+    document.getElementById('mr-studio-cart-context-bar')?.remove();
+  }
+};
 
 // ==========================================================================
 // 2. NAVEGACIÓN Y TABS DEL RIBBON (WORD / PAINT CAD)
@@ -7260,6 +7322,77 @@ function finalizeAndAddToCart() {
       engravingFee: engravingFee
     }
   };
+
+  // Si venimos del selector de personalización de un carrito (Minorista o Mayorista B2B),
+  // asociar el grabado al producto/color/cantidad exactos sin duplicar unidades.
+  if (studio.pendingCartCustom) {
+    const pending = studio.pendingCartCustom;
+    const batchObj = {
+      ...cartItem.customization,
+      id: pending.editCustomId || ('cust_' + Date.now()),
+      color: pending.color || 'Estándar',
+      quantity: Math.max(1, Number(pending.quantity) || 1)
+    };
+
+    if (pending.mode === 'b2b') {
+      let b2bList = [];
+      try {
+        b2bList = JSON.parse(localStorage.getItem('mates_rio_b2b_cart') || '[]') || [];
+      } catch (e) { b2bList = []; }
+      const target = b2bList.find(i => i.id === pending.cartItemId || i.id === pending.productId || i.productId === pending.productId);
+      if (target) {
+        const list = Array.isArray(target.customizations) ? [...target.customizations] : [];
+        const exIdx = pending.editCustomId ? list.findIndex(b => b.id === pending.editCustomId) : -1;
+        if (exIdx >= 0) list[exIdx] = batchObj;
+        else list.push(batchObj);
+        target.customizations = list;
+        localStorage.setItem('mates_rio_b2b_cart', JSON.stringify(b2bList));
+      }
+      try { localStorage.removeItem('mates_rio_pending_cart_custom'); } catch (e) { }
+      studio.pendingCartCustom = null;
+      showNotificationToast(`¡Grabado guardado para ${batchObj.quantity} u. en tu Carrito Mayorista!`, 'fa-check-circle');
+      setTimeout(() => { window.location.href = 'mayorista.html?openCart=1'; }, 500);
+      return;
+    }
+
+    if (pending.mode === 'retail') {
+      let rCart = [];
+      try {
+        rCart = JSON.parse(localStorage.getItem('mates_rio_cart') || '[]') || [];
+      } catch (e) { rCart = []; }
+      const target = rCart.find(i =>
+        i.id === pending.cartItemId ||
+        i.id === pending.productId ||
+        i.productId === pending.productId
+      );
+      if (target) {
+        const list = Array.isArray(target.customizations)
+          ? [...target.customizations]
+          : (target.customization ? [{ ...target.customization, id: target.customization.id || 'legacy_custom', color: target.customization.color || target.selectedColor || 'Estándar', quantity: Number(target.customization.quantity) || 1 }] : []);
+        const exIdx = pending.editCustomId ? list.findIndex(b => b.id === pending.editCustomId) : -1;
+        if (exIdx >= 0) list[exIdx] = batchObj;
+        else list.push(batchObj);
+        target.customizations = list;
+        target.customization = list[0] || null;
+        localStorage.setItem('mates_rio_cart', JSON.stringify(rCart));
+        if (typeof state !== 'undefined' && Array.isArray(state.cart)) {
+          state.cart = rCart;
+        }
+      }
+      try { localStorage.removeItem('mates_rio_pending_cart_custom'); } catch (e) { }
+      studio.pendingCartCustom = null;
+      showNotificationToast(`¡Grabado guardado para ${batchObj.quantity} u. en tu carrito!`, 'fa-check-circle');
+      const retUrl = pending.returnUrl || 'catalogo.html';
+      if (retUrl === 'personaliza-tu-mate.html') {
+        document.getElementById('mr-studio-cart-context-bar')?.remove();
+        if (typeof updateCartUI === 'function') updateCartUI();
+        if (typeof openCartDrawer === 'function') setTimeout(openCartDrawer, 350);
+      } else {
+        setTimeout(() => { window.location.href = `${retUrl}?openCart=1`; }, 500);
+      }
+      return;
+    }
+  }
 
   // Agregar al carrito global si existe la función en app.js (ya muestra toast y abre el carrito)
   if (typeof addToCart === 'function') {
