@@ -701,57 +701,63 @@
 
   <!-- Shopping Cart Drawer Modal -->
   <div class="cart-drawer-overlay" id="cart-drawer-overlay" onclick="closeCartDrawer()"></div>
-  <aside class="cart-drawer" id="cart-drawer" aria-label="Carrito de compras">
-    <div class="cart-drawer-header">
-      <div class="cart-header-title">
-        <i class="fas fa-shopping-bag"></i>
-        <span>Mi Carrito</span>
-        <span class="cart-items-count" id="cart-count-title">(0)</span>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Carrito de Compras">
+    <div class="cart-header">
+      <div class="cart-header-title-group">
+        <div class="cart-header-icon-box">
+          <i class="fas fa-shopping-bag"></i>
+        </div>
+        <div>
+          <div class="cart-header-title-row">
+            <h3 class="cart-header-title">Mi Carrito</h3>
+          </div>
+          <span class="cart-items-counter-sub" id="cart-count-title">0 productos</span>
+        </div>
       </div>
-      <button class="cart-close-btn" onclick="closeCartDrawer()" aria-label="Cerrar carrito">
+      <button type="button" class="cart-close-btn" onclick="closeCartDrawer()" aria-label="Cerrar carrito" title="Cerrar">
         <i class="fas fa-times"></i>
       </button>
     </div>
 
-    <div class="free-shipping-progress">
-      <div class="progress-msg" id="free-shipping-text">
-        ¡Agregá <strong>$ 80.000</strong> más para tener <b>ENVÍO GRATIS</b>!
+    <div class="mr-cart-progress" id="free-shipping-strip" hidden>
+      <div class="mr-cart-progress-head" id="free-shipping-text">
+        <span><i class="fas fa-truck-fast"></i> Envío gratis superando <b>$ 60.000</b></span>
       </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="free-shipping-bar" style="width: 0%;"></div>
-      </div>
-    </div>
-
-    <div class="cart-drawer-body" id="cart-items-container">
-      <div class="cart-empty-state">
-        <i class="fas fa-shopping-basket"></i>
-        <p>Tu carrito está vacío</p>
-        <a href="catalogo.html" class="btn btn-primary btn-sm" onclick="closeCartDrawer()">Explorar Catálogo</a>
+      <div class="mr-cart-progress-track">
+        <div class="mr-cart-progress-fill" id="free-shipping-bar"></div>
       </div>
     </div>
 
-    <div class="cart-drawer-footer" id="cart-drawer-footer">
-      <div class="cart-totals-summary">
-        <div class="summary-line">
-          <span>Subtotal:</span>
-          <strong id="cart-subtotal">$ 0</strong>
+    <div class="cart-items-list" id="cart-items-container">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+    <div class="cart-footer" id="cart-footer" hidden>
+      <div class="mr-cart-summary">
+        <div class="mr-cart-summary-total">
+          <span class="mr-cart-total-label">Total</span>
+          <span class="mr-cart-total-val" id="cart-total">$ 0</span>
         </div>
-        <div class="summary-line discount-line" id="cart-discount-row" style="display: none;">
-          <span id="discount-label">Descuento:</span>
-          <strong id="cart-discount-val">-$ 0</strong>
-        </div>
-        <div class="summary-line total-line">
-          <span>Total Estimado:</span>
-          <strong id="cart-total">$ 0</strong>
+        <div class="mr-cart-savings-pill">
+          <span class="mr-cart-savings-pill-label"><i class="fas fa-bolt"></i> Con transferencia (10% OFF)</span>
+          <span class="mr-cart-savings-pill-val" id="cart-transfer-total">$ 0</span>
         </div>
       </div>
 
       <div class="cart-checkout-actions">
-        <button class="btn btn-primary btn-checkout-main" onclick="openWebCheckout()">
-          <i class="fas fa-credit-card"></i> Iniciar Compra Online
+        <button type="button" class="mr-btn-primary btn-checkout-main" onclick="openWebCheckout()">
+          <i class="fas fa-lock"></i> Iniciar compra online
         </button>
-        <button class="btn btn-whatsapp-secondary" onclick="checkoutWhatsApp()" title="Atención y pedido por WhatsApp">
-          <i class="fab fa-whatsapp"></i> Finalizar Pedido por WhatsApp
+
+        <button type="button" class="mr-btn-whatsapp btn-whatsapp-secondary" onclick="checkoutWhatsApp()" title="Atención y pedido por WhatsApp">
+          <i class="fab fa-whatsapp"></i> Finalizar por WhatsApp
+        </button>
+      </div>
+
+      <div class="cart-footer-security-row">
+        <span><i class="fas fa-shield-alt"></i> Compra segura</span>
+        <button type="button" onclick="confirmClearCart()" class="cart-clear-link" title="Vaciar todos los productos">
+          Vaciar carrito
         </button>
       </div>
     </div>

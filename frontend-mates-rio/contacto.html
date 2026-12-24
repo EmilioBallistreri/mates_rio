@@ -634,45 +634,64 @@
 
   <!-- Sliding Cart Drawer -->
   <div class="cart-drawer-overlay" id="cart-drawer-overlay" onclick="closeCartDrawer()"></div>
-  <aside class="cart-drawer cart-drawer-simplified" id="cart-drawer" aria-label="Carrito de Compras">
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Carrito de Compras">
     <div class="cart-header">
       <div class="cart-header-title-group">
         <div class="cart-header-icon-box">
           <i class="fas fa-shopping-bag"></i>
         </div>
         <div>
-          <h3 class="cart-header-title">Mi Carrito</h3>
-          <span class="cart-items-counter-sub" id="cart-count-title">(0 productos)</span>
+          <div class="cart-header-title-row">
+            <h3 class="cart-header-title">Mi Carrito</h3>
+          </div>
+          <span class="cart-items-counter-sub" id="cart-count-title">0 productos</span>
         </div>
       </div>
-      <button class="cart-close-btn" onclick="closeCartDrawer()" aria-label="Cerrar carrito" title="Cerrar">
+      <button type="button" class="cart-close-btn" onclick="closeCartDrawer()" aria-label="Cerrar carrito" title="Cerrar">
         <i class="fas fa-times"></i>
       </button>
     </div>
-    <div class="cart-items-list" id="cart-items-container"></div>
-    <div class="cart-footer" id="cart-footer">
-      <div class="cart-summary-card">
-        <div class="cart-totals-row total-final">
-          <span class="row-label-total">Total a pagar</span>
-          <span class="row-val-total" id="cart-total">$ 0</span>
+
+    <div class="mr-cart-progress" id="free-shipping-strip" hidden>
+      <div class="mr-cart-progress-head" id="free-shipping-text">
+        <span><i class="fas fa-truck-fast"></i> Envío gratis superando <b>$ 60.000</b></span>
+      </div>
+      <div class="mr-cart-progress-track">
+        <div class="mr-cart-progress-fill" id="free-shipping-bar"></div>
+      </div>
+    </div>
+
+    <div class="cart-items-list" id="cart-items-container">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+    <div class="cart-footer" id="cart-footer" hidden>
+      <div class="mr-cart-summary">
+        <div class="mr-cart-summary-total">
+          <span class="mr-cart-total-label">Total</span>
+          <span class="mr-cart-total-val" id="cart-total">$ 0</span>
         </div>
-        <small class="transfer-savings-hint"
-          style="display: block; margin-top: 6px; font-size: 0.8rem; text-align: right;">
-          <i class="fas fa-bolt"></i> 10% OFF pagando por Transferencia Bancaria
-        </small>
+        <div class="mr-cart-savings-pill">
+          <span class="mr-cart-savings-pill-label"><i class="fas fa-bolt"></i> Con transferencia (10% OFF)</span>
+          <span class="mr-cart-savings-pill-val" id="cart-transfer-total">$ 0</span>
+        </div>
       </div>
+
       <div class="cart-checkout-actions">
-        <button class="btn btn-primary btn-checkout-main" onclick="openWebCheckout()">
-          <i class="fas fa-credit-card"></i> Iniciar Compra Online
+        <button type="button" class="mr-btn-primary btn-checkout-main" onclick="openWebCheckout()">
+          <i class="fas fa-lock"></i> Iniciar compra online
         </button>
-        <button class="btn btn-whatsapp-secondary" onclick="checkoutWhatsApp()">
-          <i class="fab fa-whatsapp"></i> Finalizar Pedido por WhatsApp
+
+        <button type="button" class="mr-btn-whatsapp btn-whatsapp-secondary" onclick="checkoutWhatsApp()" title="Atención y pedido por WhatsApp">
+          <i class="fab fa-whatsapp"></i> Finalizar por WhatsApp
         </button>
       </div>
+
       <div class="cart-footer-security-row">
-        <span><i class="fas fa-shield-alt"></i> Compra Segura</span>
-        <span>•</span>
-        <button onclick="confirmClearCart()" class="cart-clear-link">Vaciar carrito</button>
+        <span><i class="fas fa-shield-alt"></i> Compra segura</span>
+        <button type="button" onclick="confirmClearCart()" class="cart-clear-link" title="Vaciar todos los productos">
+          Vaciar carrito
+        </button>
       </div>
     </div>
   </aside>

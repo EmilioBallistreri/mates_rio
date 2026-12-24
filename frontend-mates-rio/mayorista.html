@@ -1223,40 +1223,6 @@
     body.wholesale-page.theme-inverted .ws-qty-input {
       color: #111111 !important;
     }
-
-    body.wholesale-page.theme-light #b2b-cart-drawer,
-    body.wholesale-page.theme-inverted #b2b-cart-drawer {
-      background: #ffffff !important;
-      color: #111111 !important;
-      border-left: 1.5px solid rgba(0, 0, 0, 0.14) !important;
-    }
-
-    body.wholesale-page.theme-light #b2b-cart-drawer .cart-header,
-    body.wholesale-page.theme-light #b2b-cart-drawer .cart-footer,
-    body.wholesale-page.theme-inverted #b2b-cart-drawer .cart-header,
-    body.wholesale-page.theme-inverted #b2b-cart-drawer .cart-footer {
-      background: #f8f8f8 !important;
-      border-color: rgba(0, 0, 0, 0.12) !important;
-    }
-
-    body.wholesale-page.theme-light #b2b-cart-drawer .cart-header-title,
-    body.wholesale-page.theme-light #b2b-cart-drawer .cart-close-btn,
-    body.wholesale-page.theme-light #b2b-cart-drawer .row-label-total,
-    body.wholesale-page.theme-light #b2b-cart-drawer .row-val-total,
-    body.wholesale-page.theme-light #b2b-cart-drawer .cart-clear-link,
-    body.wholesale-page.theme-inverted #b2b-cart-drawer .cart-header-title,
-    body.wholesale-page.theme-inverted #b2b-cart-drawer .cart-close-btn,
-    body.wholesale-page.theme-inverted #b2b-cart-drawer .row-label-total,
-    body.wholesale-page.theme-inverted #b2b-cart-drawer .row-val-total,
-    body.wholesale-page.theme-inverted #b2b-cart-drawer .cart-clear-link {
-      color: #111111 !important;
-    }
-
-    body.wholesale-page.theme-light #b2b-cart-drawer .cart-summary-card,
-    body.wholesale-page.theme-inverted #b2b-cart-drawer .cart-summary-card {
-      background: #ffffff !important;
-      border-color: rgba(0, 0, 0, 0.14) !important;
-    }
   </style>
   <script>
     (function () {
@@ -1693,60 +1659,69 @@
        CARRITO DE COMPRAS MAYORISTA INDEPENDIENTE (DRAWER EXCLUSIVO B2B)
        ========================================================================== -->
   <div class="cart-drawer-overlay" id="b2b-cart-overlay" onclick="closeB2BCartDrawer()"></div>
-  <aside class="cart-drawer cart-drawer-simplified" id="b2b-cart-drawer" aria-label="Carrito de Compras Mayorista"
-    style="background: #111111; color: #ffffff; border-left: 1.5px solid rgba(255,255,255,0.22);">
-    <div class="cart-header" style="background: #000000; border-bottom: 1px solid rgba(255,255,255,0.18);">
+  <aside class="cart-drawer" id="b2b-cart-drawer" aria-label="Carrito de Compras Mayorista">
+    <div class="cart-header">
       <div class="cart-header-title-group">
-        <div class="cart-header-icon-box" style="background: #ffffff; color: #000000;">
+        <div class="cart-header-icon-box">
           <i class="fas fa-boxes-packing"></i>
         </div>
         <div>
-          <h3 class="cart-header-title" style="color: #ffffff;">Carrito Mayorista</h3>
-          <span class="cart-items-counter-sub" id="b2b-cart-count-title" style="color: rgba(255,255,255,0.75);">(0
-            unidades)</span>
+          <div class="cart-header-title-row">
+            <h3 class="cart-header-title">Carrito Mayorista</h3>
+            <span class="cart-b2b-pill">B2B</span>
+          </div>
+          <span class="cart-items-counter-sub" id="b2b-cart-count-title">0 unidades</span>
         </div>
       </div>
-      <button class="cart-close-btn" onclick="closeB2BCartDrawer()" aria-label="Cerrar carrito mayorista"
-        style="color: #ffffff;">
+      <button type="button" class="cart-close-btn" onclick="closeB2BCartDrawer()" aria-label="Cerrar carrito mayorista" title="Cerrar">
         <i class="fas fa-times"></i>
       </button>
     </div>
 
-    <div class="cart-items-list" id="b2b-cart-items-container" style="padding: 16px;">
+    <div class="mr-cart-progress" id="b2b-min-strip" hidden>
+      <div class="mr-cart-progress-head" id="b2b-min-text">
+        <span><i class="fas fa-layer-group"></i> Mínimo mayorista: <b>5 unidades</b></span>
+      </div>
+      <div class="mr-cart-progress-track">
+        <div class="mr-cart-progress-fill" id="b2b-min-bar"></div>
+      </div>
+    </div>
+
+    <div class="cart-items-list" id="b2b-cart-items-container">
       <!-- Items del carrito mayorista -->
     </div>
 
-    <div class="cart-footer" id="b2b-cart-footer"
-      style="background: #000000; border-top: 1px solid rgba(255,255,255,0.18);">
-      <div class="cart-summary-card" style="background: #141414; border: 1px solid rgba(255,255,255,0.2);">
-        <div class="cart-totals-row total-final" style="color: #ffffff;">
-          <span class="row-label-total" style="color: #ffffff;">Total Mayorista</span>
-          <span class="row-val-total" id="b2b-cart-total" style="color: #ffffff;">$ 0</span>
+    <div class="cart-footer" id="b2b-cart-footer" hidden>
+      <div class="mr-cart-summary">
+        <div class="mr-cart-summary-subrow">
+          <span>Unidades en el pedido</span>
+          <strong id="b2b-cart-units-summary">0 u.</strong>
         </div>
-        <small
-          style="display: block; margin-top: 4px; font-size: 0.76rem; color: rgba(255,255,255,0.75); text-align: right;">
-          Carrito independiente exclusivo para compras mayoristas
-        </small>
+        <div class="mr-cart-summary-total">
+          <span class="mr-cart-total-label">Total Mayorista</span>
+          <span class="mr-cart-total-val" id="b2b-cart-total">$ 0</span>
+        </div>
+        <div class="mr-cart-savings-pill" id="b2b-savings-pill" style="display: none;">
+          <span class="mr-cart-savings-pill-label"><i class="fas fa-tag"></i> Ahorro vs. minorista</span>
+          <span class="mr-cart-savings-pill-val" id="b2b-savings-val">$ 0</span>
+        </div>
       </div>
 
-      <div class="cart-checkout-actions" style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px;">
-        <div id="b2b-min-warning-box"></div>
-        <button type="button" class="btn-ws-submit" id="btn-b2b-confirm-checkout" style="margin-top: 0; height: 46px; font-size: 0.86rem;"
+      <div class="cart-checkout-actions">
+        <button type="button" class="btn-ws-submit mr-btn-primary" id="btn-b2b-confirm-checkout"
           onclick="openB2BCheckoutWizard()">
-          <i class="fas fa-check-circle"></i> Confirmar Pedido Mayorista
+          <i class="fas fa-check-circle"></i> Confirmar pedido mayorista
         </button>
-        <button type="button" class="btn btn-whatsapp" style="width: 100%; height: 44px; font-weight: 800;"
+        <button type="button" class="mr-btn-whatsapp"
           onclick="checkoutB2BWhatsApp()">
-          <i class="fab fa-whatsapp"></i> Enviar Pedido Mayorista por WhatsApp
+          <i class="fab fa-whatsapp"></i> Enviar pedido por WhatsApp
         </button>
       </div>
 
-      <div class="cart-footer-security-row" style="color: rgba(255,255,255,0.7); margin-top: 10px;">
-        <span><i class="fas fa-boxes-packing"></i> Pedido Mayorista B2B</span>
-        <span>•</span>
-        <button type="button" onclick="clearB2BCart()" class="cart-clear-link"
-          style="color: #111111; text-decoration: underline;">
-          Vaciar carrito mayorista
+      <div class="cart-footer-security-row">
+        <span><i class="fas fa-boxes-packing"></i> Canal Mayorista B2B</span>
+        <button type="button" onclick="clearB2BCart()" class="cart-clear-link">
+          Vaciar carrito
         </button>
       </div>
     </div>
@@ -2189,16 +2164,29 @@
     function openB2BCartDrawer() {
       document.getElementById('b2b-cart-overlay')?.classList.add('active');
       document.getElementById('b2b-cart-drawer')?.classList.add('active');
+      document.documentElement.classList.add('cart-drawer-open');
+      document.body.classList.add('cart-drawer-open');
     }
 
     function closeB2BCartDrawer() {
       document.getElementById('b2b-cart-overlay')?.classList.remove('active');
       document.getElementById('b2b-cart-drawer')?.classList.remove('active');
+      document.documentElement.classList.remove('cart-drawer-open');
+      document.body.classList.remove('cart-drawer-open');
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.getElementById('b2b-cart-drawer')?.classList.contains('active')) {
+        closeB2BCartDrawer();
+      }
+    });
 
     function updateB2BCartUI() {
       const totalUnits = b2bCart.reduce((acc, item) => acc + (item.quantity || 0), 0);
       const totalAmount = b2bCart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+      const totalRetail = b2bCart.reduce((acc, item) => acc + ((item.retailPrice || item.price) * item.quantity), 0);
+      const totalSavings = Math.max(0, totalRetail - totalAmount);
+      const hasItems = b2bCart.length > 0;
 
       const badge = document.getElementById('b2b-cart-badge');
       if (badge) badge.textContent = totalUnits;
@@ -2207,94 +2195,134 @@
       if (bannerCount) bannerCount.textContent = totalUnits;
 
       const countTitle = document.getElementById('b2b-cart-count-title');
-      if (countTitle) countTitle.textContent = `(${totalUnits} unidades en total)`;
+      if (countTitle) countTitle.textContent = `${totalUnits} ${totalUnits === 1 ? 'unidad' : 'unidades'}`;
+
+      const unitsSummary = document.getElementById('b2b-cart-units-summary');
+      if (unitsSummary) unitsSummary.textContent = `${totalUnits} ${totalUnits === 1 ? 'unidad' : 'unidades'}`;
 
       const totalEl = document.getElementById('b2b-cart-total');
       if (totalEl) totalEl.textContent = formatB2BARS(totalAmount);
 
-      // Verificación de mínimo de compra mayorista (mínimo 5 unidades en total)
-      const warningBox = document.getElementById('b2b-min-warning-box');
-      const checkoutBtn = document.getElementById('btn-b2b-confirm-checkout');
-      if (warningBox) {
-        if (b2bCart.length === 0) {
-          warningBox.innerHTML = '';
-          if (checkoutBtn) {
-            checkoutBtn.disabled = true;
-            checkoutBtn.style.opacity = '0.5';
-            checkoutBtn.style.cursor = 'not-allowed';
-          }
-        } else if (totalUnits < B2B_MIN_UNITS) {
-          const missing = B2B_MIN_UNITS - totalUnits;
-          warningBox.innerHTML = `
-            <div style="background: #fffbeb; border: 1.5px solid #fef08a; border-radius: 8px; padding: 10px 12px; font-size: 0.8rem; color: #854d0e; display: flex; align-items: center; gap: 8px;">
-              <i class="fas fa-exclamation-triangle" style="font-size: 1.1rem; flex-shrink: 0; color: #d97706;"></i>
-              <div>
-                <strong>Mínimo de compra mayorista: 5 unidades en total</strong>.<br />
-                Tenés ${totalUnits} u. en tu carrito (agregá <b>${missing} ${missing === 1 ? 'unidad más' : 'unidades más'}</b> para habilitar el pedido).
-              </div>
-            </div>
-          `;
-          if (checkoutBtn) {
-            checkoutBtn.disabled = true;
-            checkoutBtn.style.opacity = '0.5';
-            checkoutBtn.style.cursor = 'not-allowed';
-          }
+      const savingsPill = document.getElementById('b2b-savings-pill');
+      const savingsVal = document.getElementById('b2b-savings-val');
+      if (savingsPill && savingsVal) {
+        if (totalSavings > 0) {
+          savingsVal.textContent = formatB2BARS(totalSavings);
+          savingsPill.style.display = 'flex';
         } else {
-          warningBox.innerHTML = `
-            <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 8px; padding: 8px 12px; font-size: 0.78rem; color: #166534; display: flex; align-items: center; gap: 8px;">
-              <i class="fas fa-circle-check" style="font-size: 1rem; flex-shrink: 0; color: #16a34a;"></i>
-              <div>
-                <strong>¡Mínimo mayorista alcanzado!</strong> Tenés ${totalUnits} unidades con precio mayorista por volumen aplicado.
-              </div>
-            </div>
-          `;
-          if (checkoutBtn) {
-            checkoutBtn.disabled = false;
-            checkoutBtn.style.opacity = '1';
-            checkoutBtn.style.cursor = 'pointer';
-          }
+          savingsPill.style.display = 'none';
         }
+      }
+
+      const footerEl = document.getElementById('b2b-cart-footer');
+      if (footerEl) footerEl.hidden = !hasItems;
+
+      // Barra superior de progreso hacia el mínimo mayorista (5 unidades)
+      const minStrip = document.getElementById('b2b-min-strip');
+      const minText = document.getElementById('b2b-min-text');
+      const minBar = document.getElementById('b2b-min-bar');
+      const checkoutBtn = document.getElementById('btn-b2b-confirm-checkout');
+
+      if (minStrip) minStrip.hidden = !hasItems;
+
+      if (!hasItems) {
+        if (checkoutBtn) checkoutBtn.disabled = true;
+      } else if (totalUnits < B2B_MIN_UNITS) {
+        const missing = B2B_MIN_UNITS - totalUnits;
+        const pct = Math.max(12, Math.min(95, Math.round((totalUnits / B2B_MIN_UNITS) * 100)));
+        if (minStrip) {
+          minStrip.classList.remove('is-complete');
+          minStrip.classList.add('is-warning');
+        }
+        if (minText) {
+          minText.innerHTML = `<span><i class="fas fa-layer-group"></i> Sumá <b>${missing} ${missing === 1 ? 'unidad más' : 'unidades más'}</b> (mínimo ${B2B_MIN_UNITS} u.)</span><span>${totalUnits}/${B2B_MIN_UNITS}</span>`;
+        }
+        if (minBar) minBar.style.width = `${pct}%`;
+        if (checkoutBtn) checkoutBtn.disabled = true;
+      } else {
+        if (minStrip) {
+          minStrip.classList.remove('is-warning');
+          minStrip.classList.add('is-complete');
+        }
+        if (minText) {
+          minText.innerHTML = `<span><i class="fas fa-circle-check"></i> <b>Mínimo mayorista alcanzado</b> · Precio por volumen activo</span><span>${totalUnits} u.</span>`;
+        }
+        if (minBar) minBar.style.width = '100%';
+        if (checkoutBtn) checkoutBtn.disabled = false;
       }
 
       const container = document.getElementById('b2b-cart-items-container');
       if (!container) return;
 
-      if (b2bCart.length === 0) {
+      if (!hasItems) {
         container.innerHTML = `
-          <div style="text-align: center; padding: 48px 16px; color: #111111;">
-            <i class="fas fa-boxes-packing" style="font-size: 2.6rem; margin-bottom: 12px; color: #71717a;"></i>
-            <h4 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 6px; color: #111111;">Tu Carrito Mayorista está vacío</h4>
-            <p style="font-size: 0.84rem; color: #52525b;">Seleccioná productos de la lista mayorista (mínimo 5 u. en total) para armar tu pedido.</p>
+          <div class="cart-empty-message">
+            <div class="empty-cart-icon-circle">
+              <i class="fas fa-boxes-packing"></i>
+            </div>
+            <h4 class="empty-cart-title">Tu carrito mayorista está vacío</h4>
+            <p class="empty-cart-subtitle">Agregá productos de la lista mayorista (mínimo ${B2B_MIN_UNITS} unidades combinables) para armar tu pedido B2B.</p>
+            <button type="button" class="cart-empty-cta" onclick="closeB2BCartDrawer()">
+              Ver lista mayorista <i class="fas fa-arrow-right"></i>
+            </button>
           </div>
         `;
         return;
       }
 
+      const allProds = typeof PRODUCTS_DATA !== 'undefined' && Array.isArray(PRODUCTS_DATA) ? PRODUCTS_DATA : [];
+
       container.innerHTML = b2bCart.map(item => {
         const discountPct = getWholesaleTierDiscountPct(item.quantity);
-        const colorDetail = formatB2BColorBreakdown(item.colorBreakdown);
-        const imgHtml = item.image
-          ? `<img src="${item.image}" alt="${item.name}" style="width: 56px; height: 56px; object-fit: contain; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 6px; padding: 3px; flex-shrink: 0;" />`
-          : `<div style="width: 56px; height: 56px; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #a1a1aa; font-size: 1.15rem; flex-shrink: 0;" title="No posee imagen"><i class="far fa-image"></i></div>`;
-        return `
-          <div style="display: flex; gap: 12px; align-items: center; padding: 12px; background: #f8f9fa; border: 1px solid #e4e4e7; border-radius: 10px; margin-bottom: 10px; color: #111111;">
-            ${imgHtml}
-            <div style="flex: 1; min-width: 0;">
-              <div style="font-size: 0.86rem; font-weight: 800; color: #111111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.name}</div>
-              ${colorDetail ? `<div style="font-size: 0.72rem; color: #3f3f46; font-weight: 600; margin-top: 2px;">Colores: ${colorDetail}</div>` : ''}
-              <div style="font-size: 0.78rem; color: #52525b; margin: 2px 0 6px;">
-                ${formatB2BARS(item.price)} c/u • Subtotal: <b style="color: #111111;">${formatB2BARS(item.price * item.quantity)}</b>
-                ${discountPct > 0 ? `<span style="background: #111111; color: #ffffff; padding: 1px 6px; border-radius: 4px; font-size: 0.68rem; margin-left: 4px; font-weight: 800;">${discountPct}% OFF</span>` : ''}
+        const prodMatch = allProds.find(p => p.id === item.id);
+        const catLabel = (prodMatch && prodMatch.categoryName) ? prodMatch.categoryName : 'Mayorista B2B';
+
+        let colorChipsHtml = '';
+        if (item.colorBreakdown && typeof item.colorBreakdown === 'object') {
+          const entries = Object.entries(item.colorBreakdown).filter(([, q]) => Number(q) > 0);
+          if (entries.length > 0) {
+            colorChipsHtml = `
+              <div class="mr-cart-variant-row">
+                ${entries.map(([colorName, q]) => {
+                  const sw = typeof window.getProductColorSwatch === 'function'
+                    ? window.getProductColorSwatch(colorName)
+                    : { bg: '#71717a', border: '#52525b' };
+                  return `<span class="mr-cart-variant-chip"><span class="mr-cart-color-dot" style="background:${sw.bg};border-color:${sw.border};"></span>${colorName} ×${q}</span>`;
+                }).join('')}
               </div>
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <div style="display: inline-flex; align-items: center; background: #ffffff; border: 1px solid #d4d4d8; border-radius: 6px;">
-                  <button type="button" onclick="updateB2BCartItemQty('${item.id}', -1)" style="width: 26px; height: 26px; color: #111111; font-weight: 800;">−</button>
-                  <span style="padding: 0 8px; font-size: 0.82rem; font-weight: 800; color: #111111;">${item.quantity}</span>
-                  <button type="button" onclick="updateB2BCartItemQty('${item.id}', 1)" style="width: 26px; height: 26px; color: #111111; font-weight: 800;">+</button>
-                </div>
-                <button type="button" onclick="removeB2BCartItem('${item.id}')" style="margin-left: auto; color: #dc2626; font-size: 0.8rem;" title="Quitar">
-                  <i class="fas fa-trash-alt"></i>
+            `;
+          }
+        }
+
+        const imgHtml = item.image
+          ? `<img src="${item.image}" alt="${item.name}" />`
+          : `<div class="mr-b2b-no-img" title="No posee imagen"><i class="far fa-image"></i></div>`;
+
+        return `
+          <div class="mr-b2b-item">
+            <div class="mr-b2b-thumb">${imgHtml}</div>
+            <div class="mr-b2b-info">
+              <div class="mr-b2b-head">
+                <span class="mr-b2b-eyebrow">${catLabel}</span>
+                <button type="button" class="mr-b2b-remove" onclick="removeB2BCartItem('${item.id}')" title="Quitar ${item.name}" aria-label="Quitar producto">
+                  <i class="far fa-trash-alt"></i>
                 </button>
+              </div>
+              <div class="mr-b2b-title" title="${item.name}">${item.name}</div>
+              ${colorChipsHtml}
+              <div class="mr-b2b-foot">
+                <div class="mr-b2b-price-group">
+                  <span class="mr-b2b-total-price">${formatB2BARS(item.price * item.quantity)}</span>
+                  <span class="mr-b2b-unit-price">
+                    ${formatB2BARS(item.price)} c/u
+                    ${discountPct > 0 ? `<span class="mr-b2b-tier-badge">${discountPct}% OFF</span>` : ''}
+                  </span>
+                </div>
+                <div class="mr-b2b-stepper" aria-label="Cantidad">
+                  <button type="button" onclick="updateB2BCartItemQty('${item.id}', -1)" aria-label="Restar unidad">−</button>
+                  <span>${item.quantity}</span>
+                  <button type="button" onclick="updateB2BCartItemQty('${item.id}', 1)" aria-label="Sumar unidad">+</button>
+                </div>
               </div>
             </div>
           </div>

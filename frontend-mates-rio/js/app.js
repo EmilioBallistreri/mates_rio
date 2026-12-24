@@ -1025,6 +1025,9 @@ function updateCartUI() {
   const subtotalEl = document.getElementById('cart-subtotal');
   const shippingEl = document.getElementById('cart-shipping-amount');
   const totalEl = document.getElementById('cart-total');
+  const transferEl = document.getElementById('cart-transfer-total');
+  const footerEl = document.getElementById('cart-footer');
+  const meterStrip = document.getElementById('free-shipping-strip');
   const meterText = document.getElementById('free-shipping-text');
   const meterBar = document.getElementById('free-shipping-bar');
 
@@ -1033,62 +1036,66 @@ function updateCartUI() {
   if (badge) badge.textContent = totalCount;
   const floatingCount = document.getElementById('floating-cart-badge') || document.getElementById('floating-cart-count');
   if (floatingCount) floatingCount.textContent = totalCount;
-  if (countTitle) countTitle.textContent = `(${totalCount} ${totalCount === 1 ? 'producto' : 'productos'})`;
+  if (countTitle) countTitle.textContent = `${totalCount} ${totalCount === 1 ? 'producto' : 'productos'}`;
 
-  // Subtotal calculation
+  // Subtotal & transfer calculation
   const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const transferTotal = Math.round(subtotal * 0.9);
   if (subtotalEl) subtotalEl.textContent = formatARS(subtotal);
+  if (totalEl) totalEl.textContent = formatARS(subtotal);
+  if (transferEl) transferEl.textContent = formatARS(transferTotal);
 
-  // Free shipping meter
+  const hasItems = state.cart.length > 0;
+  if (footerEl) footerEl.hidden = !hasItems;
+  if (meterStrip) meterStrip.hidden = !hasItems;
+
+  // Free shipping progress strip
+  const isFreeShipping = subtotal >= CONFIG.freeShippingThreshold;
   if (meterText && meterBar) {
-    if (subtotal === 0) {
-      meterText.innerHTML = `<i class="fas fa-truck-fast"></i> ¡Sumá <b>${formatARS(CONFIG.freeShippingThreshold)}</b> para <b>ENVÍO GRATIS</b>!`;
+    if (meterStrip) {
+      meterStrip.classList.toggle('is-complete', hasItems && isFreeShipping);
+    }
+    if (!hasItems) {
+      meterText.innerHTML = `<span><i class="fas fa-truck-fast"></i> Envío gratis superando <b>${formatARS(CONFIG.freeShippingThreshold)}</b></span>`;
       meterBar.style.width = '0%';
-      meterBar.style.background = 'linear-gradient(90deg, var(--accent-gold) 0%, #27ae60 100%)';
-    } else if (subtotal >= CONFIG.freeShippingThreshold) {
-      meterText.innerHTML = `<span style="color: #27ae60; font-weight: 700;"><i class="fas fa-check-circle"></i> ¡Tenés ENVÍO GRATIS a todo el país!</span>`;
+    } else if (isFreeShipping) {
+      meterText.innerHTML = `<span><i class="fas fa-circle-check"></i> ¡Tenés <b>envío gratis</b> a todo el país!</span><span>100%</span>`;
       meterBar.style.width = '100%';
-      meterBar.style.background = '#27ae60';
     } else {
       const remaining = CONFIG.freeShippingThreshold - subtotal;
-      const pct = Math.min(100, Math.round((subtotal / CONFIG.freeShippingThreshold) * 100));
-      meterText.innerHTML = `<i class="fas fa-truck-fast"></i> ¡Te faltan <b>${formatARS(remaining)}</b> para <b>ENVÍO GRATIS</b>!`;
+      const pct = Math.min(99, Math.max(8, Math.round((subtotal / CONFIG.freeShippingThreshold) * 100)));
+      meterText.innerHTML = `<span><i class="fas fa-truck-fast"></i> Te faltan <b>${formatARS(remaining)}</b> para envío gratis</span><span>${pct}%</span>`;
       meterBar.style.width = `${pct}%`;
-      meterBar.style.background = 'linear-gradient(90deg, var(--accent-gold) 0%, #27ae60 100%)';
     }
   }
 
-  // Calculate shipping preview
-  const isFreeShipping = subtotal >= CONFIG.freeShippingThreshold;
+  // Shipping preview (if present on legacy views)
   if (shippingEl) {
     if (subtotal === 0) {
       shippingEl.textContent = 'A calcular';
       shippingEl.style.color = 'inherit';
     } else if (isFreeShipping) {
-      shippingEl.innerHTML = `<b style="color: #27ae60;"><i class="fas fa-check"></i> ¡GRATIS!</b>`;
-      shippingEl.style.color = '#27ae60';
+      shippingEl.innerHTML = `<b style="color: #16a34a;"><i class="fas fa-check"></i> Gratis</b>`;
+      shippingEl.style.color = '#16a34a';
     } else {
-      shippingEl.innerHTML = `<span style="font-size: 0.85rem; color: var(--text-secondary);">Calculado según tu zona</span>`;
+      shippingEl.innerHTML = `<span style="font-size: 0.82rem; color: var(--text-secondary);">Según tu zona</span>`;
       shippingEl.style.color = 'inherit';
     }
   }
 
-  // Final Total
-  if (totalEl) totalEl.textContent = formatARS(subtotal);
-
   // Render items
   if (!itemsContainer) return;
 
-  if (state.cart.length === 0) {
+  if (!hasItems) {
     itemsContainer.innerHTML = `
       <div class="cart-empty-message">
         <div class="empty-cart-icon-circle">
           <i class="fas fa-shopping-bag"></i>
         </div>
         <h4 class="empty-cart-title">Tu carrito está vacío</h4>
-        <p class="empty-cart-subtitle">Descubrí nuestros mates imperiales de autor, termos y combos completos con 3 cuotas sin interés.</p>
-        <button class="btn btn-primary" onclick="closeCartDrawer(); if (document.getElementById('catalogo')) { document.getElementById('catalogo').scrollIntoView({behavior: 'smooth'}); } else { window.location.href = 'catalogo.html'; }">
-          <i class="fas fa-shopping-bag"></i> Explorar Catálogo
+        <p class="empty-cart-subtitle">Elegí tus mates, termos, bombillas o combos favoritos. 10% OFF abonando por transferencia.</p>
+        <button type="button" class="cart-empty-cta" onclick="closeCartDrawer(); if (document.getElementById('catalogo')) { document.getElementById('catalogo').scrollIntoView({behavior: 'smooth'}); } else { window.location.href = 'catalogo.html'; }">
+          Explorar catálogo <i class="fas fa-arrow-right"></i>
         </button>
       </div>
     `;
@@ -1099,9 +1106,42 @@ function updateCartUI() {
     const isRecentlyAdded = lastAddedProductId === item.id;
     const unitPrice = item.price;
     const itemTotal = item.price * item.quantity;
+    const safeId = escapeHtml(item.id);
+    const rawName = String(item.name || '');
+    const selectedColor = item.selectedColor ? String(item.selectedColor).trim() : '';
+    const displayName = selectedColor
+      ? rawName.replace(new RegExp(`\\s*\\(${selectedColor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\)\\s*$`, 'i'), '').trim() || rawName
+      : rawName;
+    const safeDisplayName = escapeHtml(displayName);
 
-    const isCustomizable = item.categoryName === 'MATES' || item.id.startsWith('mate-') || (typeof PRODUCTS_DATA !== 'undefined' && PRODUCTS_DATA.find(p => p.id === (item.productId || item.id))?.specs?.virola);
     const baseModelId = String(item.productId || item.id || '').replace(/_custom_\d+$/, '').replace(/__[a-z0-9_-]+$/i, '');
+    const catalogProd = (typeof PRODUCTS_DATA !== 'undefined' && Array.isArray(PRODUCTS_DATA))
+      ? PRODUCTS_DATA.find(p => p.id === baseModelId || p.id === item.id)
+      : null;
+
+    const categoryLabel = (catalogProd && catalogProd.categoryName)
+      || (item.categoryName && item.categoryName !== 'ACCESORIOS' ? item.categoryName : (item.categoryName || 'Colección'));
+
+    const isCustomizable = (catalogProd && catalogProd.category === 'mates')
+      || item.categoryName === 'MATES'
+      || String(baseModelId).startsWith('mate-')
+      || Boolean(catalogProd && catalogProd.specs && catalogProd.specs.virola);
+
+    let variantHtml = '';
+    if (selectedColor) {
+      const sw = typeof window.getProductColorSwatch === 'function'
+        ? window.getProductColorSwatch(selectedColor)
+        : { bg: '#71717a', border: '#52525b' };
+      variantHtml = `
+        <div class="mr-cart-variant-row">
+          <span class="mr-cart-variant-chip">
+            <span class="mr-cart-color-dot" style="background:${sw.bg};border-color:${sw.border};"></span>
+            ${escapeHtml(selectedColor)}
+          </span>
+        </div>
+      `;
+    }
+
     let customCtaHtml = '';
     if (item.customization) {
       const custSummary = item.customization.summary ? `<div>• ${escapeHtml(item.customization.summary)}</div>` : '';
@@ -1112,8 +1152,8 @@ function updateCartUI() {
       customCtaHtml = `
         <div class="cart-item-custom-badge">
           <div class="custom-badge-header">
-            <span class="custom-badge-title"><i class="fas fa-magic"></i> ${escapeHtml(prodLabel)}</span>
-            <button type="button" class="btn-cart-edit-custom" onclick="goToPersonalizarMate('${escapeHtml(baseModelId)}')" title="Modificar diseño"><i class="fas fa-edit"></i> Editar</button>
+            <span class="custom-badge-title"><i class="fas fa-wand-magic-sparkles"></i> ${escapeHtml(prodLabel)}</span>
+            <button type="button" class="btn-cart-edit-custom" onclick="goToPersonalizarMate('${escapeHtml(baseModelId)}')" title="Modificar diseño">Editar</button>
           </div>
           <div class="custom-badge-desc">
             ${tplLine}
@@ -1129,29 +1169,30 @@ function updateCartUI() {
       customCtaHtml = `
         <div class="cart-item-custom-cta">
           <button type="button" class="btn-cart-customize" onclick="goToPersonalizarMate('${escapeHtml(baseModelId)}')" title="Personalizá la virola de este mate">
-            <i class="fas fa-magic"></i> Personalizar Virola <span class="badge-mini-gold">¡Bonificado!</span>
+            <span class="btn-cart-customize-label"><i class="fas fa-pen-nib"></i> Personalizar virola</span>
+            <span class="badge-mini-gold">Bonificado</span>
           </button>
         </div>
       `;
     }
 
     return `
-      <div class="cart-item ${isRecentlyAdded ? 'recently-added' : ''}" id="cart-item-${item.id}">
-        <div class="cart-item-img-wrap" onclick="openQuickView('${item.id}'); closeCartDrawer();" title="Ver detalle de ${item.name}">
-          ${item.image ? `<img src="${item.image}" alt="${item.name}" class="cart-item-img" />` : `<div class="cart-item-no-img" title="No tiene imagen"><i class="far fa-image"></i></div>`}
-          <span class="cart-item-zoom-icon"><i class="fas fa-search-plus"></i></span>
+      <div class="cart-item ${isRecentlyAdded ? 'recently-added' : ''}" id="cart-item-${safeId}">
+        <div class="cart-item-img-wrap" onclick="openQuickView('${escapeHtml(baseModelId)}'); closeCartDrawer();" title="Ver detalle de ${safeDisplayName}">
+          ${item.image ? `<img src="${item.image}" alt="${safeDisplayName}" class="cart-item-img" />` : `<div class="cart-item-no-img" title="No tiene imagen"><i class="far fa-image"></i></div>`}
         </div>
 
         <div class="cart-item-info">
           <div class="cart-item-header-row">
-            <span class="cart-item-category">${item.categoryName || 'Colección'}</span>
-            <button class="cart-item-remove-btn" onclick="removeFromCart('${item.id}')" title="Eliminar ${item.name}" aria-label="Eliminar producto">
+            <span class="cart-item-category">${escapeHtml(categoryLabel)}</span>
+            <button type="button" class="cart-item-remove-btn" onclick="removeFromCart('${safeId}')" title="Quitar ${safeDisplayName}" aria-label="Quitar producto">
               <i class="far fa-trash-alt"></i>
             </button>
           </div>
 
-          <h5 class="cart-item-title" onclick="openQuickView('${item.id}'); closeCartDrawer();" title="${item.name}">${item.name}</h5>
+          <h5 class="cart-item-title" onclick="openQuickView('${escapeHtml(baseModelId)}'); closeCartDrawer();" title="${safeDisplayName}">${safeDisplayName}</h5>
 
+          ${variantHtml}
           ${customCtaHtml}
 
           <div class="cart-item-bottom-row">
@@ -1160,10 +1201,10 @@ function updateCartUI() {
               ${item.quantity > 1 ? `<span class="cart-item-unit-price">${formatARS(unitPrice)} c/u</span>` : ''}
             </div>
 
-            <div class="qty-stepper">
-              <button class="qty-btn" onclick="updateCartQuantity('${item.id}', -1)" aria-label="Disminuir" title="Restar">-</button>
+            <div class="qty-stepper" aria-label="Cantidad">
+              <button type="button" class="qty-btn" onclick="updateCartQuantity('${safeId}', -1)" aria-label="Disminuir" title="Restar">−</button>
               <span class="qty-value">${item.quantity}</span>
-              <button class="qty-btn" onclick="updateCartQuantity('${item.id}', 1)" aria-label="Aumentar" title="Sumar">+</button>
+              <button type="button" class="qty-btn" onclick="updateCartQuantity('${safeId}', 1)" aria-label="Aumentar" title="Sumar">+</button>
             </div>
           </div>
         </div>
@@ -1177,14 +1218,24 @@ function updateCartUI() {
 function openCartDrawer() {
   document.getElementById('cart-drawer')?.classList.add('active');
   document.getElementById('cart-drawer-overlay')?.classList.add('active');
-  document.body.style.overflow = 'hidden';
+  document.documentElement.classList.add('cart-drawer-open');
+  document.body.classList.add('cart-drawer-open');
 }
 
 function closeCartDrawer() {
   document.getElementById('cart-drawer')?.classList.remove('active');
   document.getElementById('cart-drawer-overlay')?.classList.remove('active');
-  document.body.style.overflow = '';
+  document.documentElement.classList.remove('cart-drawer-open');
+  document.body.classList.remove('cart-drawer-open');
 }
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('cart-drawer')?.classList.contains('active')) {
+      closeCartDrawer();
+    }
+  }
+});
 
 // Coupon Handling
 function applyCoupon() {

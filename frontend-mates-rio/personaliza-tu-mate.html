@@ -1119,18 +1119,20 @@
        CART DRAWER
        ========================================================================== -->
   <div class="cart-drawer-overlay" id="cart-drawer-overlay" onclick="closeCartDrawer()"></div>
-  <aside class="cart-drawer" id="cart-drawer" aria-label="Carrito de compras lateral">
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Carrito de Compras">
     <div class="cart-header">
       <div class="cart-header-title-group">
         <div class="cart-header-icon-box">
           <i class="fas fa-shopping-bag"></i>
         </div>
         <div>
-          <h3 class="cart-header-title">Mi Carrito</h3>
-          <span class="cart-items-counter-sub" id="cart-count-title">(0 productos)</span>
+          <div class="cart-header-title-row">
+            <h3 class="cart-header-title">Mi Carrito</h3>
+          </div>
+          <span class="cart-items-counter-sub" id="cart-count-title">0 productos</span>
         </div>
       </div>
-      <button class="cart-close-btn" onclick="closeCartDrawer()" aria-label="Cerrar carrito" title="Cerrar">
+      <button type="button" class="cart-close-btn" onclick="closeCartDrawer()" aria-label="Cerrar carrito" title="Cerrar">
         <i class="fas fa-times"></i>
       </button>
     </div>
@@ -1140,67 +1142,46 @@
       <span id="cart-added-banner-text">¡Producto agregado con éxito!</span>
     </div>
 
-    <div class="free-shipping-meter">
-      <div class="meter-text" id="free-shipping-text">
-        <i class="fas fa-truck-fast"></i> ¡Sumá más productos para tener <b>ENVÍO GRATIS</b>!
+    <div class="mr-cart-progress" id="free-shipping-strip" hidden>
+      <div class="mr-cart-progress-head" id="free-shipping-text">
+        <span><i class="fas fa-truck-fast"></i> Envío gratis superando <b>$ 60.000</b></span>
       </div>
-      <div class="meter-bar-track">
-        <div class="meter-bar-fill" id="free-shipping-bar"></div>
+      <div class="mr-cart-progress-track">
+        <div class="mr-cart-progress-fill" id="free-shipping-bar"></div>
       </div>
     </div>
 
     <div class="cart-items-list" id="cart-items-container">
-      <!-- Populated via JS -->
+      <!-- Populated dynamically via JS -->
     </div>
 
-    <div class="cart-drawer-footer">
-      <div class="cart-tools-accordion">
-        <button type="button" class="cart-tool-btn" id="btn-toggle-shipping" onclick="toggleCartTool('shipping')">
-          <span><i class="fas fa-truck"></i> Calcular costo de envío por Código Postal</span>
-          <i class="fas fa-chevron-down arrow" id="arrow-shipping"></i>
-        </button>
-      </div>
-
-      <div class="cart-tool-collapse" id="collapse-shipping">
-        <div class="shipping-calc-wrap">
-          <input type="text" id="cart-cp-input" placeholder="Tu Código Postal (ej: 5111)" maxlength="8" />
-          <button class="btn btn-outline-dark shipping-calc-btn" onclick="calculateShippingCP()">Calcular</button>
+    <div class="cart-footer" id="cart-footer" hidden>
+      <div class="mr-cart-summary">
+        <div class="mr-cart-summary-total">
+          <span class="mr-cart-total-label">Total</span>
+          <span class="mr-cart-total-val" id="cart-total">$ 0</span>
         </div>
-        <div id="cart-cp-result" class="tool-feedback-msg"></div>
-      </div>
-
-      <div class="cart-summary-totals">
-        <div class="summary-line">
-          <span>Subtotal</span>
-          <span class="value" id="cart-subtotal">$ 0</span>
-        </div>
-        <div class="summary-line">
-          <span>Costo de envío</span>
-          <span class="value" id="cart-shipping-amount">A calcular</span>
-        </div>
-        <div class="summary-line total">
-          <div style="display: flex; flex-direction: column;">
-            <span>Total a pagar</span>
-            <small style="font-size: 0.72rem; color: #27ae60; font-weight: 600;"><i class="fas fa-bolt"></i> 10% OFF
-              extra con transferencia</small>
-          </div>
-          <span class="value" id="cart-total">$ 0</span>
+        <div class="mr-cart-savings-pill">
+          <span class="mr-cart-savings-pill-label"><i class="fas fa-bolt"></i> Con transferencia (10% OFF)</span>
+          <span class="mr-cart-savings-pill-val" id="cart-transfer-total">$ 0</span>
         </div>
       </div>
 
       <div class="cart-checkout-actions">
-        <button class="btn btn-primary btn-checkout-main" onclick="openWebCheckout()">
-          <i class="fas fa-lock"></i> Iniciar Compra Online
+        <button type="button" class="mr-btn-primary btn-checkout-main" onclick="openWebCheckout()">
+          <i class="fas fa-lock"></i> Iniciar compra online
         </button>
-        <button class="btn btn-whatsapp-secondary" onclick="checkoutWhatsApp()" title="Atención y pedido por WhatsApp">
-          <i class="fab fa-whatsapp"></i> Finalizar Pedido por WhatsApp
+
+        <button type="button" class="mr-btn-whatsapp btn-whatsapp-secondary" onclick="checkoutWhatsApp()" title="Atención y pedido por WhatsApp">
+          <i class="fab fa-whatsapp"></i> Finalizar por WhatsApp
         </button>
       </div>
 
-      <div class="cart-footer-links">
-        <button onclick="closeCartDrawer()" class="cart-continue-link">Continuar personalizando</button>
-        <span class="sep">•</span>
-        <button onclick="confirmClearCart()" class="cart-clear-link">Vaciar carrito</button>
+      <div class="cart-footer-security-row">
+        <span><i class="fas fa-shield-alt"></i> Compra segura</span>
+        <button type="button" onclick="confirmClearCart()" class="cart-clear-link" title="Vaciar todos los productos">
+          Vaciar carrito
+        </button>
       </div>
     </div>
   </aside>
