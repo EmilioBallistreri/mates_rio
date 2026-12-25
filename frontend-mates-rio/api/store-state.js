@@ -27,12 +27,11 @@ const PUBLIC_CATALOG_KEYS = [
 const PRIVATE_ADMIN_KEYS = [
   'supplierPurchases',
   'wholesaleClients',
-  'wholesaleAccounts',
   'auditLog'
 ];
 
 // Claves donde los clientes pueden anexar registros nuevos, pero solo el admin puede leer la lista completa
-const CUSTOMER_APPEND_KEYS = ['orders', 'wholesaleOrders', 'usersDb'];
+const CUSTOMER_APPEND_KEYS = ['orders', 'wholesaleOrders', 'usersDb', 'wholesaleAccounts'];
 
 const ADMIN_ONLY_WRITE_KEYS = [...PUBLIC_CATALOG_KEYS, ...PRIVATE_ADMIN_KEYS];
 const ALLOWED_KEYS = [...PUBLIC_CATALOG_KEYS, ...PRIVATE_ADMIN_KEYS, ...CUSTOMER_APPEND_KEYS];
@@ -217,15 +216,61 @@ function sanitizeIncomingCustomerUser(user) {
   };
 }
 
+// Sanitiza altas públicas de cuentas mayoristas (comercios)
+function sanitizeIncomingWholesaleAccount(acc) {
+  if (!acc || typeof acc !== 'object') return null;
+  const id = String(acc.id || '').trim().slice(0, 80);
+  const businessName = String(acc.businessName || acc.ownerName || '').trim().slice(0, 140);
+  if (!id || !businessName) return null;
+
+  return {
+    id,
+    businessName,
+    ownerName: String(acc.ownerName || businessName).trim().slice(0, 120),
+    city: String(acc.city || acc.location || '').trim().slice(0, 100),
+    location: String(acc.location || acc.city || '').trim().slice(0, 120),
+    phone: String(acc.phone || '').trim().slice(0, 40),
+    createdAt: acc.createdAt || new Date().toISOString()
+  };
+}
+
+// Descuento seguro de inventario del lado del servidor para órdenes nuevas por transferencia
+function deductInventoryForTransferOrders(inventoryObj, newlyAddedOrders) {
+  if (!inventoryObj || typeof inventoryObj !== 'object' || !Array.isArray(newlyAddedOrders) || newlyAddedOrders.length === 0) {
+    return;
+  }
+  for (const order of newlyAddedOrders) {
+    if (!order || typeof order !== 'object') continue;
+    const payMethod = String(order.paymentMethod || '').toLowerCase();
+    // Para Mercado Pago el stock se descuenta únicamente en el webhook oficial al aprobarse el pago
+    if (payMethod.includes('mercado')) continue;
+    const orderItems = Array.isArray(order.itemsDetail)
+      ? order.itemsDetail
+      : (Array.isArray(order.items) ? order.items : []);
+    for (const it of orderItems) {
+      if (!it || typeof it !== 'object') continue;
+      const baseId = String(it.productId || it.id || '')
+        .replace(/_custom_\d+$/, '')
+        .replace(/__[a-z0-9_-]+$/i, '');
+      const qty = Math.max(1, parseInt(it.quantity || it.qty, 10) || 1);
+      if (baseId && inventoryObj[baseId] && typeof inventoryObj[baseId].stock === 'number') {
+        inventoryObj[baseId].stock = Math.max(0, inventoryObj[baseId].stock - qty);
+        inventoryObj[baseId].inStock = inventoryObj[baseId].stock > 0;
+      }
+    }
+  }
+}
+
 // Fusión segura para claves públicas de clientes (solo agrega entradas nuevas, case-insensitive en email, sin borrar previos)
 function safeMergeCustomerArray(existingArr, incomingArr, idField, sanitizerFn, maxNewPerReq = 10) {
   const base = Array.isArray(existingArr) ? [...existingArr] : [];
-  if (!Array.isArray(incomingArr)) return { merged: base, added: 0 };
+  if (!Array.isArray(incomingArr)) return { merged: base, added: 0, addedItems: [] };
 
   const normKey = (v) => (idField === 'email' ? String(v || '').trim().toLowerCase() : String(v || '').trim());
   const existingKeys = new Set(base.map((x) => x && normKey(x[idField])).filter(Boolean));
 
   let added = 0;
+  const addedItems = [];
   for (const rawItem of incomingArr) {
     if (added >= maxNewPerReq) break;
     const item = typeof sanitizerFn === 'function' ? sanitizerFn(rawItem) : rawItem;
@@ -234,11 +279,12 @@ function safeMergeCustomerArray(existingArr, incomingArr, idField, sanitizerFn, 
     if (key && !existingKeys.has(key)) {
       base.unshift(item);
       existingKeys.add(key);
+      addedItems.push(item);
       added++;
     }
   }
 
-  return { merged: base.slice(0, 1000), added };
+  return { merged: base.slice(0, 1000), added, addedItems };
 }
 
 // Consulta ultra liviana (~100 bytes) para polling sin descargar el JSON completo
@@ -695,11 +741,12 @@ async function handler(req, res) {
         }
       });
     } else {
-      // Visitante/cliente sin sesión admin: solo se permite anexar pedidos sanitizados o registros de cliente
+      // Visitante/cliente sin sesión admin: solo se permite anexar pedidos sanitizados o registros de cliente/comercio
       if (Array.isArray(patch.orders)) {
         const resMerge = safeMergeCustomerArray(current.orders, patch.orders, 'id', sanitizeIncomingCustomerOrder, 5);
         if (resMerge.added > 0) {
           current.orders = resMerge.merged;
+          deductInventoryForTransferOrders(current.inventory, resMerge.addedItems);
           changed = true;
         }
       }
@@ -707,6 +754,7 @@ async function handler(req, res) {
         const resMerge = safeMergeCustomerArray(current.wholesaleOrders, patch.wholesaleOrders, 'id', sanitizeIncomingCustomerOrder, 5);
         if (resMerge.added > 0) {
           current.wholesaleOrders = resMerge.merged;
+          deductInventoryForTransferOrders(current.inventory, resMerge.addedItems);
           changed = true;
         }
       }
@@ -714,6 +762,13 @@ async function handler(req, res) {
         const resMerge = safeMergeCustomerArray(current.usersDb, patch.usersDb, 'email', sanitizeIncomingCustomerUser, 3);
         if (resMerge.added > 0) {
           current.usersDb = resMerge.merged;
+          changed = true;
+        }
+      }
+      if (Array.isArray(patch.wholesaleAccounts)) {
+        const resMerge = safeMergeCustomerArray(current.wholesaleAccounts, patch.wholesaleAccounts, 'id', sanitizeIncomingWholesaleAccount, 3);
+        if (resMerge.added > 0) {
+          current.wholesaleAccounts = resMerge.merged;
           changed = true;
         }
       }
@@ -747,13 +802,20 @@ async function handler(req, res) {
             });
           } else {
             if (Array.isArray(patch.orders)) {
-              freshClean.orders = safeMergeCustomerArray(freshClean.orders, patch.orders, 'id', sanitizeIncomingCustomerOrder, 5).merged;
+              const r1 = safeMergeCustomerArray(freshClean.orders, patch.orders, 'id', sanitizeIncomingCustomerOrder, 5);
+              freshClean.orders = r1.merged;
+              deductInventoryForTransferOrders(freshClean.inventory, r1.addedItems);
             }
             if (Array.isArray(patch.wholesaleOrders)) {
-              freshClean.wholesaleOrders = safeMergeCustomerArray(freshClean.wholesaleOrders, patch.wholesaleOrders, 'id', sanitizeIncomingCustomerOrder, 5).merged;
+              const r2 = safeMergeCustomerArray(freshClean.wholesaleOrders, patch.wholesaleOrders, 'id', sanitizeIncomingCustomerOrder, 5);
+              freshClean.wholesaleOrders = r2.merged;
+              deductInventoryForTransferOrders(freshClean.inventory, r2.addedItems);
             }
             if (Array.isArray(patch.usersDb)) {
               freshClean.usersDb = safeMergeCustomerArray(freshClean.usersDb, patch.usersDb, 'email', sanitizeIncomingCustomerUser, 3).merged;
+            }
+            if (Array.isArray(patch.wholesaleAccounts)) {
+              freshClean.wholesaleAccounts = safeMergeCustomerArray(freshClean.wholesaleAccounts, patch.wholesaleAccounts, 'id', sanitizeIncomingWholesaleAccount, 3).merged;
             }
           }
           freshClean.version = freshPrev + 1;

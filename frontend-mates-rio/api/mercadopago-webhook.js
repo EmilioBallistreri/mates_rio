@@ -135,13 +135,16 @@ module.exports = async function handler(req, res) {
         order.paidAt = order.paidAt || new Date().toISOString();
         updated = true;
 
-        // Descontar stock una sola vez en inventario
-        if (!wasPaid && state.inventory && typeof state.inventory === 'object' && Array.isArray(order.items)) {
-          order.items.forEach((it) => {
+        // Descontar stock una sola vez en inventario (minorista usa itemsDetail[], mayorista usa items[])
+        const orderItems = Array.isArray(order.itemsDetail)
+          ? order.itemsDetail
+          : (Array.isArray(order.items) ? order.items : []);
+        if (!wasPaid && state.inventory && typeof state.inventory === 'object' && orderItems.length > 0) {
+          orderItems.forEach((it) => {
             const baseId = String(it.productId || it.id || '')
               .replace(/_custom_\d+$/, '')
               .replace(/__[a-z0-9_-]+$/i, '');
-            const qty = Math.max(1, parseInt(it.quantity, 10) || 1);
+            const qty = Math.max(1, parseInt(it.quantity || it.qty, 10) || 1);
             if (baseId && state.inventory[baseId] && typeof state.inventory[baseId].stock === 'number') {
               state.inventory[baseId].stock = Math.max(0, state.inventory[baseId].stock - qty);
               state.inventory[baseId].inStock = state.inventory[baseId].stock > 0;

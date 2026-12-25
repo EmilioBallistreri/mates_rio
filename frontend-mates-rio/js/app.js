@@ -1896,16 +1896,16 @@ function calculateShippingCP() {
   resultEl.innerHTML = `
     <div style="font-size: 0.8rem; margin-top: 8px; display: flex; flex-direction: column; gap: 4px;">
       <div style="display: flex; justify-content: space-between;">
-        <span>📍 Retiro en Showroom CABA:</span>
+        <span>📍 Retiro en Taller (Río Ceballos, Córdoba):</span>
         <b style="color: #27ae60;">GRATIS</b>
       </div>
       <div style="display: flex; justify-content: space-between;">
-        <span>📦 Correo Argentino (Sucursal):</span>
-        <b>${formatARS(4200)}</b>
+        <span>📦 Correo / Logística 24-48 hs (Córdoba):</span>
+        <b>${formatARS(2500)}</b>
       </div>
       <div style="display: flex; justify-content: space-between;">
-        <span>🚚 Andreani Express (Domicilio):</span>
-        <b>${formatARS(5500)}</b>
+        <span>🚚 Andreani Nacional (Domicilio):</span>
+        <b>${formatARS(6900)}</b>
       </div>
     </div>
   `;
@@ -1928,11 +1928,15 @@ function triggerCheckoutUpsell(checkoutType, onConfirmCallback) {
     return;
   }
 
-  const upsellCandidateIds = ['acc-1', 'yerba-1', 'acc-2', 'yerba-2', 'acc-3'];
-  const cartIds = new Set(state.cart.map(item => item.id));
+  const cartBaseIds = new Set(state.cart.map(item => getBaseProductIdForCart(item)));
 
   const availableCandidates = (typeof PRODUCTS_DATA !== 'undefined' && Array.isArray(PRODUCTS_DATA))
-    ? PRODUCTS_DATA.filter(p => upsellCandidateIds.includes(p.id) && !cartIds.has(p.id))
+    ? PRODUCTS_DATA.filter(p =>
+        p && p.inStock !== false &&
+        (p.category === 'accesorios' || p.category === 'yerbas') &&
+        !cartBaseIds.has(p.id) &&
+        Boolean(p.image)
+      ).slice(0, 6)
     : [];
 
   if (availableCandidates.length === 0) {
@@ -2425,8 +2429,11 @@ function processWebCheckout(e) {
   }
 
   const total = Math.max(0, subtotal - paymentDiscount + shippingAmount);
-  const hasCustomization = state.cart.some(i => i.customization);
-  const firstCustomItem = state.cart.find(i => i.customization);
+  const allCustomBatches = state.cart.flatMap(i =>
+    getCartItemCustomBatches(i).map(b => ({ ...b, productId: getBaseProductIdForCart(i), productName: i.name }))
+  );
+  const hasCustomization = allCustomBatches.length > 0;
+  const firstCust = allCustomBatches[0] || null;
 
   // Save address into logged in user profile for future purchases
   if (state.currentUser) {
@@ -2454,7 +2461,6 @@ function processWebCheckout(e) {
     customizations: getCartItemCustomBatches(i)
   }));
 
-  const firstCust = firstCustomItem ? getCartItemCustomBatches(firstCustomItem)[0] : null;
   const newOrder = {
     id: orderId,
     date: new Date().toLocaleDateString('es-AR'),
@@ -2477,7 +2483,7 @@ function processWebCheckout(e) {
     paymentMethod: isMercadoPago ? 'Mercado Pago (Tarjetas/Dinero)' : 'Transferencia Bancaria (10% OFF)',
     hasCustomEngraving: hasCustomization,
     engravingDetails: firstCust ? {
-      summary: firstCust.summary || '',
+      summary: allCustomBatches.map(b => `${b.quantity || 1}u ${b.productName || ''}${b.color && b.color !== 'Estándar' ? ` (${b.color})` : ''}: ${b.summary || b.activeTemplateName || b.text || 'Personalizado'}`).join(' | '),
       productType: firstCust.productType || '',
       template: firstCust.activeTemplateName || '',
       text: firstCust.text || '',
@@ -2486,7 +2492,8 @@ function processWebCheckout(e) {
       font: firstCust.fontName || '',
       location: firstCust.locationName || firstCust.location || '',
       uploadedFile: firstCust.uploadedFile || '',
-      notes: firstCust.notes || ''
+      notes: firstCust.notes || '',
+      batches: allCustomBatches
     } : null
   };
 

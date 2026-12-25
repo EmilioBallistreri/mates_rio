@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css?v=20261223-ux" />
+  <link rel="stylesheet" href="=20261224" />
 
   <style>
     /* ==========================================================================
@@ -1749,7 +1749,7 @@
   </footer>
 
   <!-- Scripts -->
-  <script src="js/products.js?v=20261223-mayorista"></script>
+  <script src="=20261224"></script>
   <script>
     // ==========================================================================
     // LÓGICA DE TIENDA MAYORISTA Y CARRITO MAYORISTA INDEPENDIENTE (B2B)
@@ -3713,7 +3713,14 @@
       if (waBtn) {
         const lines = b2bCart.map(i => {
           const cText = formatB2BColorBreakdown(i.colorBreakdown);
-          return `• ${i.quantity}x ${i.name}${cText ? ` [${cText}]` : ''} (${formatB2BARS(i.price * i.quantity)})`;
+          const batches = getB2BItemCustomBatches(i);
+          let line = `• ${i.quantity}x ${i.name}${cText ? ` [${cText}]` : ''} (${formatB2BARS(i.price * i.quantity)})`;
+          if (batches.length > 0) {
+            line += '\n' + batches.map(b =>
+              `   ✨ Grabado (${b.quantity} u.${b.color && b.color !== 'Estándar' ? ` · ${b.color}` : ''}): ${b.summary || b.activeTemplateName || b.text || 'Personalizado'}`
+            ).join('\n');
+          }
+          return line;
         }).join('\n');
         const msg = `¡Hola Mates Río! Acabo de confirmar mi *Pedido Mayorista #${orderId}*:\n\n` +
           `🏢 *Empresa / Comercio:* ${company}\n` +
@@ -4343,8 +4350,8 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Mercado Pago SDK & Checkout (no bloqueante para carga inmediata) -->
-  <script src="js/mercadopago-checkout.js?v=20261223-mayorista"></script>
-  <script src="js/app.js?v=20261223-ux"></script>
+  <script src="=20261224"></script>
+  <script src="=20261224"></script>
   <script src="https://sdk.mercadopago.com/js/v2" async defer></script>
 </body>
 

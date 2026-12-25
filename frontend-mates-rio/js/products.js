@@ -5706,7 +5706,9 @@ window.syncProductsFromStorage = syncProductsFromStorage;
       prevValue !== value
     ) {
       const mappedKey = KEY_MAP[key];
-      if (mappedKey) {
+      const CUSTOMER_SYNC_KEYS = new Set(['orders', 'wholesaleOrders', 'usersDb', 'wholesaleAccounts']);
+      const canSyncKey = Boolean(getAdminAuthToken()) || CUSTOMER_SYNC_KEYS.has(mappedKey);
+      if (mappedKey && canSyncKey) {
         try {
           pendingPatch[mappedKey] = JSON.parse(value);
         } catch (e) {

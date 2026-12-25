@@ -303,6 +303,7 @@ begin
       coalesce(nullif(o ->> 'total', '')::numeric, 0),
       coalesce((o ->> 'hasCustomEngraving')::boolean, false),
       case
+        when jsonb_typeof(o -> 'itemsDetail') = 'array' then o -> 'itemsDetail'
         when jsonb_typeof(o -> 'items') = 'array' then o -> 'items'
         when o ? 'items' then to_jsonb(o ->> 'items')
         else '[]'::jsonb
