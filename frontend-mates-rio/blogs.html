@@ -192,8 +192,11 @@
     }
     .blog-duration-tag {
       position: absolute;
-      bottom: 12px;
+      top: 12px;
       right: 12px;
+      bottom: auto;
+      z-index: 3;
+      pointer-events: none;
       background: rgba(0,0,0,0.75);
       color: #ffffff;
       font-size: 0.72rem;
@@ -748,6 +751,20 @@
       </div>
     </div>
   </footer>
+
+  <!-- Botones Flotantes de Carrito y WhatsApp (Consistentes con toda la web) -->
+  <button class="floating-cart-btn" id="floating-cart-btn" onclick="openCartDrawer()" aria-label="Abrir Carrito de Compras" title="Ver Carrito de Compras">
+    <div class="floating-cart-icon-wrap">
+      <i class="fas fa-shopping-bag"></i>
+    </div>
+    <span class="floating-cart-badge" id="floating-cart-badge">0</span>
+  </button>
+
+  <a href="https://wa.me/5493513830111?text=Hola%20Mates%20R%C3%ADo%2C%20vi%20sus%20videos%20y%20quiero%20hacer%20una%20consulta"
+    target="_blank" rel="noopener noreferrer" class="floating-wsp-contact-btn" id="floating-wsp-contact-btn"
+    aria-label="Contactar por WhatsApp" title="Escribinos por WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </a>
 
   <!-- ==========================================================================
        CART DRAWER & OVERLAY

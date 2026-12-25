@@ -450,7 +450,7 @@ function renderCategoriesGrid() {
       <img src="${catImg}" alt="${cat.name}" class="category-card-bg" loading="lazy" />
       <div class="category-card-overlay"></div>
       <div class="category-card-content category-card-content-clean">
-        <h3 class="category-name">${cat.name}</h3>
+        <h3 class="category-name">${String(cat.name || '').replace(/\//g, '/<wbr>')}</h3>
       </div>
     </div>
   `;

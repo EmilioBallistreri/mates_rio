@@ -289,7 +289,9 @@
     .ws-img-color-tag {
       position: absolute;
       left: 8px;
-      bottom: 8px;
+      top: 8px;
+      bottom: auto;
+      z-index: 3;
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -462,7 +464,7 @@
       font-weight: 600;
       color: #52525b;
       margin-bottom: 6px;
-      text-align: right;
+      text-align: left;
     }
 
     .ws-color-list {
@@ -698,9 +700,16 @@
         display: flex !important;
         flex-wrap: nowrap !important;
         overflow-x: auto !important;
-        padding-bottom: 6px !important;
+        padding-bottom: 4px !important;
         gap: 8px !important;
         -webkit-overflow-scrolling: touch !important;
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+      }
+
+      .ws-filter-pills::-webkit-scrollbar,
+      .ws-filters-bar::-webkit-scrollbar {
+        display: none !important;
       }
 
       .ws-filter-pill {
@@ -727,7 +736,8 @@
 
       .ws-img-color-tag {
         left: 5px;
-        bottom: 5px;
+        top: 5px;
+        bottom: auto;
         padding: 2px 6px;
         font-size: 0.6rem;
       }
@@ -774,8 +784,9 @@
       }
 
       .ws-colors-hint {
-        font-size: 0.62rem !important;
+        font-size: 0.64rem !important;
         margin-bottom: 5px !important;
+        text-align: left !important;
       }
 
       .ws-color-list {
@@ -1728,11 +1739,11 @@
   </aside>
 
   <!-- Footer -->
-  <footer class="site-footer" style="background: #ffffff; border-top: 1px solid #e4e4e7;">
+  <footer class="site-footer" style="background: #0a0a0a !important; border-top: 1px solid rgba(255,255,255,0.12) !important;">
     <div class="container">
-      <div class="footer-bottom-bar" style="border-top: none; padding: 24px 0; color: #111111;">
-        <span>© 2026 Mates Río • Tienda Mayorista Oficial • Río Ceballos, Córdoba</span>
-        <a href="index.html" style="color: #111111; font-weight: 700; text-decoration: underline;">Volver a Tienda Minorista</a>
+      <div class="footer-bottom-bar" style="border-top: none; padding: 22px 0; color: rgba(255,255,255,0.82) !important; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; text-align: center;">
+        <span style="color: rgba(255,255,255,0.82) !important;">© 2026 Mates Río • Tienda Mayorista Oficial • Río Ceballos, Córdoba</span>
+        <a href="index.html" style="color: #ffffff !important; font-weight: 700; text-decoration: underline;">Volver a Tienda Minorista</a>
       </div>
     </div>
   </footer>

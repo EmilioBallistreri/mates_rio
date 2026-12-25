@@ -24443,6 +24443,235 @@ body.wholesale-page #b2b-cart-drawer .cart-clear-link:hover {
   background: rgba(255, 255, 255, 0.12);
 }
 
+/* ==========================================================================
+   PULIDO RESPONSIVE MOBILE (<= 768px): CONTINUIDAD, SIN SUPERPOSICIONES NI CORTES
+   ========================================================================== */
+.tab-label-mobile {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* 1. Botones flotantes unificados, alineados y sin superposición con Subir arriba */
+  .floating-whatsapp-container,
+  .floating-wsp-contact-btn {
+    bottom: 14px !important;
+    right: 14px !important;
+  }
+
+  .floating-whatsapp-btn,
+  .floating-wsp-contact-btn {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    font-size: 1.45rem !important;
+  }
+
+  body .floating-cart-btn,
+  body.theme-light .floating-cart-btn,
+  body.theme-inverted .floating-cart-btn,
+  body #floating-cart-btn {
+    bottom: 68px !important;
+    right: 14px !important;
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  body .floating-cart-btn .floating-cart-icon-wrap,
+  body #floating-cart-btn .floating-cart-icon-wrap {
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1.05rem !important;
+  }
+
+  body .floating-cart-btn .floating-cart-badge,
+  body #floating-cart-btn .floating-cart-badge {
+    top: -4px !important;
+    right: -4px !important;
+    min-width: 20px !important;
+    height: 20px !important;
+    font-size: 0.68rem !important;
+  }
+
+  body .back-to-top-btn,
+  body #back-to-top-btn {
+    bottom: 124px !important;
+    right: 18px !important;
+    width: 38px !important;
+    height: 38px !important;
+    font-size: 0.85rem !important;
+    z-index: 980 !important;
+  }
+
+  /* 2. Inicio: evitar recorte en "BOMBILLAS/BOMBILLONES" en grilla de 2 columnas */
+  .categories-grid .category-card {
+    padding: 10px 8px !important;
+  }
+
+  .categories-grid .category-name {
+    font-size: clamp(0.76rem, 3.55vw, 1.02rem) !important;
+    line-height: 1.18 !important;
+    letter-spacing: 0.01em !important;
+    white-space: normal !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    text-align: center !important;
+    max-width: 100% !important;
+    padding: 0 4px !important;
+  }
+
+  /* 3. Catálogo minorista: grilla de 2 columnas consistente con Inicio y Mayorista */
+  #products-grid.products-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  #products-grid .product-card {
+    border-radius: 12px !important;
+    overflow: hidden !important;
+  }
+
+  #products-grid .product-image-wrap {
+    height: 158px !important;
+    min-height: 158px !important;
+    aspect-ratio: auto !important;
+    padding: 8px !important;
+  }
+
+  #products-grid .product-info {
+    padding: 10px 8px 10px !important;
+    gap: 5px !important;
+  }
+
+  #products-grid .product-title {
+    font-size: 0.8rem !important;
+    line-height: 1.25 !important;
+    min-height: 2.5em !important;
+    margin-bottom: 2px !important;
+  }
+
+  #products-grid .product-price {
+    font-size: 0.98rem !important;
+  }
+
+  #products-grid .transfer-discount-text,
+  #products-grid .installments-text {
+    font-size: 0.65rem !important;
+    line-height: 1.25 !important;
+  }
+
+  #products-grid .card-color-swatches {
+    gap: 4px !important;
+    margin: 2px 0 !important;
+  }
+
+  #products-grid .card-color-dot {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  #products-grid .add-to-cart-btn {
+    height: 36px !important;
+    min-height: 36px !important;
+    font-size: 0.68rem !important;
+    padding: 0 6px !important;
+  }
+
+  /* Píldoras de categorías del catálogo envueltas prolijamente (sin corte lateral) */
+  .category-filter-pills {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    gap: 6px !important;
+    justify-content: flex-start !important;
+    padding-bottom: 2px !important;
+  }
+
+  .category-filter-pills .filter-pill {
+    padding: 7px 11px !important;
+    font-size: 0.72rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* 4. Promos: limpiar botones extra del header en móvil para no cortar "MATES RÍO" y lucir combos a ancho completo */
+  body.page-promos .header-right .btn-header-back-compact,
+  body.page-promos .header-right .theme-toggle-btn,
+  body.page-promos .header-right .instagram-btn,
+  body .btn-header-back-compact {
+    display: none !important;
+  }
+
+  body.page-promos #products-grid.products-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* 5. Personalizador: ocultar flotantes para no tapar controles, lienzo arriba y pestañas sin "..." */
+  body.page-customizer .floating-whatsapp-container,
+  body.page-customizer .floating-cart-btn,
+  body.page-customizer #floating-cart-btn,
+  body.page-customizer .back-to-top-btn,
+  body.page-customizer #back-to-top-btn {
+    display: none !important;
+  }
+
+  body.page-customizer .tab-label-desktop {
+    display: none !important;
+  }
+
+  body.page-customizer .tab-label-mobile {
+    display: inline !important;
+  }
+
+  body.page-customizer .ribbon-tabs-strip {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    padding: 6px !important;
+  }
+
+  body.page-customizer .ribbon-tab-btn {
+    padding: 9px 6px !important;
+    font-size: 0.74rem !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+
+  body.page-customizer #studio-panel-custom.studio-panel-custom {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  body.page-customizer #studio-panel-custom #studio-main-stage {
+    order: -1 !important;
+  }
+
+  body.page-customizer #studio-panel-custom #studio-ribbon {
+    order: 1 !important;
+  }
+
+  body.page-customizer .stage-top-right-finish-btn {
+    display: none !important;
+  }
+
+  body.page-customizer .studio-canvas-wrap {
+    min-height: 280px !important;
+    height: min(335px, 84vw) !important;
+  }
+}
+
+
 
 
 

@@ -215,6 +215,12 @@
     .btn-header-back-compact {
       flex-shrink: 0;
     }
+    @media (max-width: 768px) {
+      .btn-header-back-compact,
+      .header-right .theme-toggle-btn {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body class="page-promos theme-light theme-inverted">
@@ -590,14 +596,25 @@
         </div>
       </div>
 
-      <!-- Combo Category Filter Chips -->
-      <div class="promos-filter-chips" style="display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px;">
+      <!-- Combo Category Filter Chips (auto-ocultos si hay 1 solo combo activo) -->
+      <div class="promos-filter-chips" id="promos-filter-chips" style="display: none; flex-wrap: wrap; gap: 8px; margin: 0 0 26px;">
         <button type="button" class="filter-pill active" onclick="setPromoSubfilter('all', this)"><img src="assets/images/icons-cat/cat_promos.svg" alt="" class="mono-cat-icon-img" /> Todos los Combos</button>
         <button type="button" class="filter-pill" onclick="setPromoSubfilter('termo', this)"><img src="assets/images/icons-cat/cat_termos.svg" alt="" class="mono-cat-icon-img" /> Con Termo</button>
         <button type="button" class="filter-pill" onclick="setPromoSubfilter('imperial', this)"><img src="assets/images/icons-cat/cat_mates.svg" alt="" class="mono-cat-icon-img" /> Sets Imperiales</button>
         <button type="button" class="filter-pill" onclick="setPromoSubfilter('canasta', this)"><img src="assets/images/icons-cat/cat_equipos.svg" alt="" class="mono-cat-icon-img" /> Con Canasta / Matera</button>
-        <button type="button" class="filter-pill" onclick="setPromoSubfilter('under-80k', this)"><img src="https://api.iconify.design/lucide/tag.svg" alt="" class="mono-cat-icon-img" /> Hasta $80.000</button>
+        <button type="button" class="filter-pill" onclick="setPromoSubfilter('under-80k', this)"><i class="fas fa-tag" style="font-size: 0.78rem;"></i> Hasta $80.000</button>
       </div>
+      <script>
+        document.addEventListener('DOMContentLoaded', () => {
+          setTimeout(() => {
+            const chips = document.getElementById('promos-filter-chips');
+            const promosCount = (typeof PRODUCTS_DATA !== 'undefined' && Array.isArray(PRODUCTS_DATA))
+              ? PRODUCTS_DATA.filter(p => p.category === 'promos').length
+              : 0;
+            if (chips && promosCount > 1) chips.style.display = 'flex';
+          }, 120);
+        });
+      </script>
 
       <!-- Products Grid (Populated dynamically via app.js) -->
       <div class="products-grid" id="products-grid">
