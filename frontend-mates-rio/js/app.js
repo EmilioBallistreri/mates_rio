@@ -2889,30 +2889,43 @@ function processWebCheckout(e) {
       if (mpSection) mpSection.style.display = 'none';
     }
 
-    // Actualizar subtítulo e inyectar botón destacado de WhatsApp para notificar y terminar la gestión
+    // Actualizar subtítulo e inyectar/actualizar botón único destacado de WhatsApp para notificar y terminar la gestión
     const modalP = successModal.querySelector('h3 + p');
     if (modalP) {
       modalP.textContent = 'Tu pedido quedó registrado. Enviános el detalle por WhatsApp con un clic para terminar la gestión y coordinar tu envío.';
     }
 
-    let waNotifyBox = document.getElementById('success-wa-notify-box');
-    const modalBox = successModal.querySelector('.modal-box');
-    if (modalBox) {
-      if (!waNotifyBox) {
-        waNotifyBox = document.createElement('div');
-        waNotifyBox.id = 'success-wa-notify-box';
-        waNotifyBox.style.cssText = 'margin: 0 0 14px; text-align: center;';
-        const closeBtnRow = modalBox.querySelector('button[onclick="closeOrderSuccess()"]');
-        if (closeBtnRow) modalBox.insertBefore(waNotifyBox, closeBtnRow);
-        else modalBox.appendChild(waNotifyBox);
+    // Ocultar cualquier botón estático heredado de WhatsApp para evitar duplicados
+    successModal.querySelectorAll('a.btn-whatsapp').forEach((legacyLink) => {
+      if (legacyLink.id !== 'success-btn-whatsapp-order') {
+        legacyLink.style.display = 'none';
       }
-      waNotifyBox.innerHTML = `
-        <a id="success-btn-whatsapp-order" href="${waOrderUrl}" target="_blank" rel="noopener noreferrer"
-          class="btn"
-          style="width: 100%; height: 48px; border-radius: 10px; background: #16a34a; color: #ffffff; font-weight: 800; font-size: 0.9rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; box-shadow: 0 6px 18px rgba(22, 163, 74, 0.25);">
-          <i class="fab fa-whatsapp" style="font-size: 1.15rem;"></i> Enviar pedido por WhatsApp y terminar gestión
-        </a>
-      `;
+    });
+
+    const existingWaBtn = successModal.querySelector('#success-btn-whatsapp-order');
+    if (existingWaBtn) {
+      existingWaBtn.href = waOrderUrl;
+      existingWaBtn.style.display = 'inline-flex';
+    } else {
+      let waNotifyBox = document.getElementById('success-wa-notify-box');
+      const modalBox = successModal.querySelector('.modal-box, .modal-card');
+      if (modalBox) {
+        if (!waNotifyBox) {
+          waNotifyBox = document.createElement('div');
+          waNotifyBox.id = 'success-wa-notify-box';
+          waNotifyBox.style.cssText = 'margin: 0 0 12px; text-align: center;';
+          const closeBtnRow = modalBox.querySelector('button[onclick="closeOrderSuccess()"]');
+          if (closeBtnRow) modalBox.insertBefore(waNotifyBox, closeBtnRow);
+          else modalBox.appendChild(waNotifyBox);
+        }
+        waNotifyBox.innerHTML = `
+          <a id="success-btn-whatsapp-order" href="${waOrderUrl}" target="_blank" rel="noopener noreferrer"
+            class="btn"
+            style="width: 100%; min-height: 48px; height: auto; padding: 11px 16px; border-radius: 10px; background: #16a34a; color: #ffffff; font-weight: 800; font-size: 0.88rem; line-height: 1.25; white-space: normal; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; box-shadow: 0 6px 18px rgba(22, 163, 74, 0.25);">
+            <i class="fab fa-whatsapp" style="font-size: 1.15rem; flex-shrink: 0;"></i> <span>Enviar pedido por WhatsApp</span>
+          </a>
+        `;
+      }
     }
 
     // En Transferencia Bancaria, abrir WhatsApp automáticamente dentro del gesto del usuario
