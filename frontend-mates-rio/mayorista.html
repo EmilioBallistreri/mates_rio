@@ -3708,37 +3708,49 @@
         setTimeout(launchMp, 1000);
       }
 
-      // WhatsApp receipt
+      // WhatsApp notification completa (datos del cliente, ubicación, lista detallada, colores y diseños personalizados)
       const waBtn = document.getElementById('b2b-btn-whatsapp-receipt');
-      if (waBtn) {
-        const lines = b2bCart.map(i => {
-          const cText = formatB2BColorBreakdown(i.colorBreakdown);
-          const batches = getB2BItemCustomBatches(i);
-          let line = `• ${i.quantity}x ${i.name}${cText ? ` [${cText}]` : ''} (${formatB2BARS(i.price * i.quantity)})`;
-          if (batches.length > 0) {
-            line += '\n' + batches.map(b =>
-              `   ✨ Grabado (${b.quantity} u.${b.color && b.color !== 'Estándar' ? ` · ${b.color}` : ''}): ${b.summary || b.activeTemplateName || b.text || 'Personalizado'}`
-            ).join('\n');
-          }
-          return line;
-        }).join('\n');
-        const msg = `¡Hola Mates Río! Acabo de confirmar mi *Pedido Mayorista #${orderId}*:\n\n` +
-          `🏢 *Empresa / Comercio:* ${company}\n` +
-          `👤 *Responsable:* ${name}\n` +
-          `📋 *CUIT/DNI:* ${cuit}\n` +
-          `📍 *Destino:* ${city}, ${province} (${address})\n` +
-          `🚚 *Logística / Despacho:* ${shippingLabel}\n` +
-          `💳 *Medio de Pago:* ${newOrder.paymentMethod}\n\n` +
-          `📦 *Detalle del Pedido (${totalUnits} u.):*\n${lines}\n\n` +
-          `💰 *Total a Abonar:* ${formatB2BARS(totalFinal)}`;
+      const lines = b2bCart.map(i => {
+        const cText = formatB2BColorBreakdown(i.colorBreakdown);
+        const batches = getB2BItemCustomBatches(i);
+        let line = `• ${i.quantity}x ${i.name}${cText ? ` (${cText})` : ''} — ${formatB2BARS(i.price * i.quantity)} (${formatB2BARS(i.price)} c/u)`;
+        if (batches.length > 0) {
+          line += '\n' + batches.map(b => {
+            let bLine = `  ✨ *Personalización (${b.quantity} u.${b.color && b.color !== 'Estándar' ? ` · Color ${b.color}` : ''}):* ${b.summary || b.activeTemplateName || b.text || 'Personalizado'}`;
+            if (b.designPreviewUrl) bLine += `\n     - 🖼️ Ver diseño personalizado: ${b.designPreviewUrl}`;
+            return bLine;
+          }).join('\n');
+        }
+        return line;
+      }).join('\n');
 
+      const waB2BMsg = `🧉 *NUEVO PEDIDO MAYORISTA WEB - MATES RÍO*\n` +
+        `Hola! Realicé un pedido mayorista por la web (*#${orderId}*) y quiero terminar la gestión:\n\n` +
+        `👤 *DATOS DEL CLIENTE:*\n` +
+        `• Nombre completo: ${name}\n` +
+        `• Comercio / Razón Social: ${company || name}\n` +
+        `• Teléfono: ${phone}\n` +
+        `• CUIT / DNI: ${cuit}\n` +
+        `• Email: ${email}\n\n` +
+        `📍 *UBICACIÓN Y ENVÍO:*\n` +
+        `• Dirección / Ubicación: ${address}, ${city}, ${province}${zip ? ` (CP ${zip})` : ''}\n` +
+        `• Logística / Despacho: ${shippingLabel}\n\n` +
+        `📦 *DETALLE DEL PEDIDO (${totalUnits} unidades):*\n${lines}\n\n` +
+        `💳 *RESUMEN DE PAGO:*\n` +
+        `• Medio de pago: ${newOrder.paymentMethod}\n` +
+        `✅ *TOTAL A ABONAR: ${formatB2BARS(totalFinal)}*\n\n` +
+        `Quedo atento/a para terminar la gestión, coordinar el pago y el envío. ¡Muchas gracias!`;
+      const waB2BUrl = `https://wa.me/5493513830111?text=${encodeURIComponent(waB2BMsg)}`;
+
+      if (waBtn) {
         waBtn.onclick = () => {
-          window.open(`https://wa.me/5493513830111?text=${encodeURIComponent(msg)}`, '_blank');
+          window.open(waB2BUrl, '_blank');
         };
       }
 
       if (!isMP) {
         clearB2BCart();
+        window.open(waB2BUrl, '_blank');
       }
       closeB2BCheckoutWizard();
 

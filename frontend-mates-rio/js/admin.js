@@ -1918,6 +1918,28 @@ function openOrderDetailModal(orderId) {
           ${ed.uploadedFile ? `<li>• <b>Archivo Adjunto:</b> <code>${escapeHtml(ed.uploadedFile)}</code></li>` : ''}
           ${ed.notes ? `<li>• <b>Notas del Cliente:</b> <em>"${escapeHtml(ed.notes)}"</em></li>` : ''}
         </ul>
+        ${(() => {
+          const urls = [];
+          if (ed.designPreviewUrl) urls.push({ label: 'Vista previa del diseño', url: ed.designPreviewUrl });
+          if (Array.isArray(ed.batches)) {
+            ed.batches.forEach((b, idx) => {
+              if (b && b.designPreviewUrl && !urls.some(u => u.url === b.designPreviewUrl)) {
+                urls.push({ label: `Diseño ${idx + 1} (${b.quantity || 1} u.${b.color && b.color !== 'Estándar' ? ` · ${b.color}` : ''})`, url: b.designPreviewUrl });
+              }
+            });
+          }
+          if (urls.length === 0) return '';
+          return `
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
+              ${urls.map(u => `
+                <a href="${escapeHtml(u.url)}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; text-decoration: none; color: #111111; font-size: 0.76rem; font-weight: 700;">
+                  <img src="${escapeHtml(u.url)}" alt="${escapeHtml(u.label)}" style="width: 42px; height: 42px; object-fit: contain; border-radius: 5px; border: 1px solid #ececef; background: #ffffff;" />
+                  <span><i class="fas fa-external-link-alt" style="margin-right: 4px;"></i>${escapeHtml(u.label)}</span>
+                </a>
+              `).join('')}
+            </div>
+          `;
+        })()}
       </div>
     ` : ''}
 

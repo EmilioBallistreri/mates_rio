@@ -2035,37 +2035,47 @@ function handleUpsellQuickAdd(productId) {
 }
 
 // ==========================================================================
-// CHECKOUT VIA WHATSAPP (ARGENTINE CONVERSION STANDARD)
+// NOTIFICACIÓN DE PEDIDO POR WHATSAPP (COMPLETA CON DATOS, UBICACIÓN Y DISEÑO)
 // ==========================================================================
-function checkoutWhatsApp(bypassUpsell = false) {
-  if (state.cart.length === 0) {
-    showToast('Tu carrito está vacío. Agregá productos para continuar.', 'fa-exclamation-triangle');
-    return;
-  }
+function buildRetailOrderWhatsAppMessage(opts) {
+  const {
+    orderId = '',
+    customerName = '',
+    customerPhone = '',
+    customerEmail = '',
+    customerDni = '',
+    address = '',
+    shippingLabel = '',
+    paymentMethod = 'Transferencia Bancaria (10% OFF)',
+    items = [],
+    subtotal = 0,
+    discountAmount = 0,
+    discountLabel = '',
+    shippingCost = 0,
+    isFreeShipping = false,
+    total = 0
+  } = opts || {};
 
-  if (!bypassUpsell && !checkoutUpsellSeen) {
-    triggerCheckoutUpsell('whatsapp', () => checkoutWhatsApp(true));
-    return;
-  }
+  let msg = `🧉 *NUEVO PEDIDO WEB - MATES RÍO*\n`;
+  msg += `Hola! Realicé un pedido por la web${orderId ? ` (*#${orderId}*)` : ''} y quiero terminar la gestión:\n\n`;
 
-  const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  const isFreeShipping = subtotal >= CONFIG.freeShippingThreshold || (state.activeCoupon && COUPONS[state.activeCoupon]?.freeShipping);
-  const shippingAmount = isFreeShipping ? 0 : CONFIG.shippingCost;
+  msg += `👤 *DATOS DEL CLIENTE:*\n`;
+  msg += `• Nombre completo: ${customerName || '-'}\n`;
+  msg += `• Teléfono: ${customerPhone || '-'}\n`;
+  if (customerEmail) msg += `• Email: ${customerEmail}\n`;
+  if (customerDni) msg += `• DNI: ${customerDni}\n`;
 
-  let discountAmount = 0;
-  if (state.activeCoupon && COUPONS[state.activeCoupon]?.discount > 0) {
-    discountAmount = Math.round(subtotal * COUPONS[state.activeCoupon].discount);
-  }
+  msg += `\n📍 *UBICACIÓN Y ENVÍO:*\n`;
+  msg += `• Dirección / Ubicación: ${address || 'A coordinar'}\n`;
+  if (shippingLabel) msg += `• Despacho elegido: ${shippingLabel}\n`;
 
-  const total = subtotal - discountAmount + shippingAmount;
-
-  // Build formatted message
-  let msg = `🧉 *¡HOLA MATES RÍO! Quiero confirmar mi pedido desde la Tienda Online:*\n\n`;
-  msg += `📦 *DETALLE DEL PEDIDO:*\n`;
-
-  state.cart.forEach((item) => {
+  msg += `\n📦 *DETALLE DEL PEDIDO:*\n`;
+  (items || []).forEach((item) => {
+    const qty = Math.max(1, Number(item.quantity) || 1);
+    const unitPrice = Number(item.price || item.unit_price) || 0;
     const colorDetail = formatCartColorBreakdown(item.colorBreakdown);
-    msg += `• ${item.quantity}x ${item.name}${colorDetail ? ` (${colorDetail})` : ''} (${formatARS(item.price * item.quantity)})\n`;
+    msg += `• ${qty}x ${item.name || item.title}${colorDetail ? ` (${colorDetail})` : ''} — ${formatARS(unitPrice * qty)}${qty > 1 ? ` (${formatARS(unitPrice)} c/u)` : ''}\n`;
+
     const batches = getCartItemCustomBatches(item);
     batches.forEach((c) => {
       const titleType = c.productType || c.typeName || 'Grabado Personalizado';
@@ -2078,30 +2088,274 @@ function checkoutWhatsApp(bypassUpsell = false) {
         if (c.text) msg += `     - Texto: "${c.text}"${c.fontName ? ` (${c.fontName})` : ''}\n`;
         if (c.graphicName) msg += `     - Motivo: ${c.graphicName}\n`;
       }
-      if (c.uploadedFile) msg += `     - Logo/Archivo: ${c.uploadedFile}\n`;
-      if (c.locationName) msg += `     - Ubicación: ${c.locationName}\n`;
+      if (c.uploadedFile) msg += `     - Archivo/Logo: ${c.uploadedFile}\n`;
+      if (c.locationName || c.location) msg += `     - Ubicación grabado: ${c.locationName || c.location}\n`;
       if (c.notes) msg += `     - Nota: ${c.notes}\n`;
+      if (c.designPreviewUrl) msg += `     - 🖼️ Ver diseño personalizado: ${c.designPreviewUrl}\n`;
     });
   });
 
-  msg += `\n💵 *Subtotal:* ${formatARS(subtotal)}`;
+  msg += `\n💳 *RESUMEN DE PAGO:*\n`;
+  msg += `• Subtotal: ${formatARS(subtotal)}\n`;
   if (discountAmount > 0) {
-    msg += `\n🏷️ *Descuento (${state.activeCoupon}):* -${formatARS(discountAmount)}`;
+    msg += `• Descuento${discountLabel ? ` (${discountLabel})` : ''}: -${formatARS(discountAmount)}\n`;
   }
-  msg += `\n🚚 *Envío:* ${isFreeShipping ? 'GRATIS' : formatARS(shippingAmount)}`;
-  msg += `\n✨ *TOTAL A PAGAR:* ${formatARS(total)}\n\n`;
+  msg += `• Envío: ${isFreeShipping || shippingCost === 0 ? 'GRATIS' : formatARS(shippingCost)}\n`;
+  msg += `• Medio de pago: ${paymentMethod}\n`;
+  msg += `✅ *TOTAL A ABONAR: ${formatARS(total)}*\n\n`;
+  msg += `Quedo atento/a para terminar la gestión, coordinar el pago y el envío. ¡Muchas gracias!`;
 
+  return msg;
+}
+
+function buildWhatsAppOrderUrl(msg) {
+  return `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+}
+
+function ensureQuickWhatsAppModal() {
+  let modal = document.getElementById('quick-wa-checkout-modal');
+  if (modal) return modal;
+
+  modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.id = 'quick-wa-checkout-modal';
+  modal.innerHTML = `
+    <div class="modal-box modal-box-padded" style="max-width: 500px; text-align: left;">
+      <button type="button" class="modal-close-icon" onclick="closeQuickWhatsAppModal()" aria-label="Cerrar">
+        <i class="fas fa-times"></i>
+      </button>
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+        <div style="width: 40px; height: 40px; border-radius: 10px; background: #ecfdf5; color: #16a34a; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;">
+          <i class="fab fa-whatsapp"></i>
+        </div>
+        <div>
+          <h3 style="font-family: var(--font-heading); font-size: 1.18rem; font-weight: 800; margin: 0; color: #111111;">Terminar pedido por WhatsApp</h3>
+          <p style="font-size: 0.78rem; color: #71717a; margin: 2px 0 0;">Completá tus datos para que enviemos el pedido listo con tu ubicación.</p>
+        </div>
+      </div>
+
+      <form id="quick-wa-checkout-form" onsubmit="submitQuickWhatsAppOrder(event)" style="display: flex; flex-direction: column; gap: 11px; margin-top: 12px;">
+        <div class="form-group" style="margin: 0;">
+          <label class="form-label" style="font-weight: 700; font-size: 0.8rem;">Nombre completo *</label>
+          <input type="text" id="qwa-name" required class="form-input" placeholder="Ej: Juan Pérez" />
+        </div>
+        <div class="form-group" style="margin: 0;">
+          <label class="form-label" style="font-weight: 700; font-size: 0.8rem;">Número de teléfono / WhatsApp *</label>
+          <input type="tel" id="qwa-phone" required class="form-input" placeholder="Ej: 351 555-1234" />
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group" style="margin: 0;">
+            <label class="form-label" style="font-weight: 700; font-size: 0.8rem;">Provincia *</label>
+            <select id="qwa-province" required class="form-input">
+              <option value="Córdoba">Córdoba</option>
+              <option value="Buenos Aires">Buenos Aires</option>
+              <option value="CABA">CABA</option>
+              <option value="Santa Fe">Santa Fe</option>
+              <option value="Mendoza">Mendoza</option>
+              <option value="Tucumán">Tucumán</option>
+              <option value="Salta">Salta</option>
+              <option value="Entre Ríos">Entre Ríos</option>
+              <option value="Misiones">Misiones</option>
+              <option value="Chaco">Chaco</option>
+              <option value="Corrientes">Corrientes</option>
+              <option value="San Juan">San Juan</option>
+              <option value="San Luis">San Luis</option>
+              <option value="Neuquén">Neuquén</option>
+              <option value="Río Negro">Río Negro</option>
+              <option value="Chubut">Chubut</option>
+              <option value="La Pampa">La Pampa</option>
+              <option value="Catamarca">Catamarca</option>
+              <option value="La Rioja">La Rioja</option>
+              <option value="Santiago del Estero">Santiago del Estero</option>
+              <option value="Jujuy">Jujuy</option>
+              <option value="Formosa">Formosa</option>
+              <option value="Santa Cruz">Santa Cruz</option>
+              <option value="Tierra del Fuego">Tierra del Fuego</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin: 0;">
+            <label class="form-label" style="font-weight: 700; font-size: 0.8rem;">Ciudad / Localidad *</label>
+            <input type="text" id="qwa-city" required class="form-input" placeholder="Ej: Río Ceballos" />
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 10px;">
+          <div class="form-group" style="margin: 0;">
+            <label class="form-label" style="font-weight: 700; font-size: 0.8rem;">Dirección (calle y número) *</label>
+            <input type="text" id="qwa-address" required class="form-input" placeholder="Ej: Av. San Martín 1234" />
+          </div>
+          <div class="form-group" style="margin: 0;">
+            <label class="form-label" style="font-weight: 700; font-size: 0.8rem;">C.P. *</label>
+            <input type="text" id="qwa-zip" required class="form-input" placeholder="5111" />
+          </div>
+        </div>
+        <div class="form-group" style="margin: 0;">
+          <label class="form-label" style="font-weight: 700; font-size: 0.8rem;">Medio de pago preferido</label>
+          <select id="qwa-payment" class="form-input">
+            <option value="transferencia">Transferencia Bancaria (10% OFF)</option>
+            <option value="mercadopago">Mercado Pago / Tarjetas</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn" style="width: 100%; height: 46px; border-radius: 10px; background: #16a34a; color: #ffffff; font-weight: 800; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; border: none; cursor: pointer;">
+          <i class="fab fa-whatsapp" style="font-size: 1.1rem;"></i> Enviar pedido por WhatsApp
+        </button>
+      </form>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  return modal;
+}
+
+window.closeQuickWhatsAppModal = function () {
+  document.getElementById('quick-wa-checkout-modal')?.classList.remove('active');
+  document.body.style.overflow = '';
+};
+
+window.submitQuickWhatsAppOrder = function (e) {
+  if (e) e.preventDefault();
+  if (state.cart.length === 0) {
+    closeQuickWhatsAppModal();
+    return;
+  }
+
+  const name = document.getElementById('qwa-name')?.value.trim() || '';
+  const phone = document.getElementById('qwa-phone')?.value.trim() || '';
+  const province = document.getElementById('qwa-province')?.value || 'Córdoba';
+  const city = document.getElementById('qwa-city')?.value.trim() || '';
+  const address = document.getElementById('qwa-address')?.value.trim() || '';
+  const zip = document.getElementById('qwa-zip')?.value.trim() || '';
+  const payChoice = document.getElementById('qwa-payment')?.value || 'transferencia';
+
+  if (!name || !phone || !city || !address) {
+    showToast('Completá nombre, teléfono, ciudad y dirección para enviar el pedido.', 'fa-exclamation-triangle');
+    return;
+  }
+
+  const orderId = 'RIO-' + Math.floor(1000 + Math.random() * 9000);
+  const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const isFreeShipping = subtotal >= CONFIG.freeShippingThreshold;
+  const isTransfer = payChoice === 'transferencia';
+  const discountAmount = isTransfer ? Math.round(subtotal * CONFIG.transferDiscountRate) : 0;
+  const shippingCost = isFreeShipping ? 0 : (province === 'Córdoba' ? 2500 : 6900);
+  const shippingLabel = province === 'Córdoba' ? 'Envío Córdoba 24/48 hs' : 'Envío Nacional Andreani';
+  const paymentMethodLabel = isTransfer ? 'Transferencia Bancaria (10% OFF)' : 'Mercado Pago / Tarjetas';
+  const total = Math.max(0, subtotal - discountAmount + shippingCost);
+  const fullAddress = `${address}, ${city}, ${province}${zip ? ` (CP ${zip})` : ''}`;
+
+  const allCustomBatches = state.cart.flatMap(i =>
+    getCartItemCustomBatches(i).map(b => ({ ...b, productId: getBaseProductIdForCart(i), productName: i.name }))
+  );
+  const firstCust = allCustomBatches[0] || null;
+
+  const cartSnapshot = state.cart.map(i => ({
+    id: i.id,
+    productId: getBaseProductIdForCart(i),
+    name: i.name,
+    title: i.name,
+    quantity: i.quantity,
+    price: i.price,
+    unit_price: i.price,
+    colorBreakdown: i.colorBreakdown || null,
+    customizations: getCartItemCustomBatches(i)
+  }));
+
+  const newOrder = {
+    id: orderId,
+    date: new Date().toLocaleDateString('es-AR'),
+    customerName: name,
+    customerPhone: phone,
+    customerEmail: state.currentUser?.email || '',
+    items: state.cart.map(i => {
+      const cDet = formatCartColorBreakdown(i.colorBreakdown);
+      return `${i.quantity}x ${i.name}${cDet ? ` (${cDet})` : ''}`;
+    }).join(', '),
+    itemsDetail: cartSnapshot,
+    total,
+    status: 'Pedido iniciado por WhatsApp - Pendiente de gestión',
+    address: fullAddress,
+    shippingZone: shippingLabel,
+    shippingCost,
+    paymentMethod: paymentMethodLabel,
+    hasCustomEngraving: allCustomBatches.length > 0,
+    engravingDetails: firstCust ? {
+      summary: allCustomBatches.map(b => `${b.quantity || 1}u ${b.productName || ''}${b.color && b.color !== 'Estándar' ? ` (${b.color})` : ''}: ${b.summary || b.activeTemplateName || b.text || 'Personalizado'}`).join(' | '),
+      productType: firstCust.productType || '',
+      template: firstCust.activeTemplateName || '',
+      text: firstCust.text || '',
+      technique: firstCust.typeName || 'Láser CNC HD',
+      font: firstCust.fontName || '',
+      location: firstCust.locationName || firstCust.location || '',
+      uploadedFile: firstCust.uploadedFile || '',
+      designPreviewUrl: firstCust.designPreviewUrl || '',
+      notes: firstCust.notes || '',
+      batches: allCustomBatches
+    } : null
+  };
+
+  // Guardar orden en estado local y sincronizar automáticamente a Supabase (public.ventas)
+  state.orders.unshift(newOrder);
+  localStorage.setItem('mates_rio_orders', JSON.stringify(state.orders));
+
+  const msg = buildRetailOrderWhatsAppMessage({
+    orderId,
+    customerName: name,
+    customerPhone: phone,
+    customerEmail: state.currentUser?.email || '',
+    address: fullAddress,
+    shippingLabel,
+    paymentMethod: paymentMethodLabel,
+    items: state.cart,
+    subtotal,
+    discountAmount,
+    discountLabel: isTransfer ? '10% OFF Transferencia' : '',
+    shippingCost,
+    isFreeShipping,
+    total
+  });
+
+  state.cart = [];
+  saveCart();
+  updateCartUI();
+  closeQuickWhatsAppModal();
+
+  window.open(buildWhatsAppOrderUrl(msg), '_blank');
+  showToast(`¡Pedido #${orderId} registrado y listo en WhatsApp!`, 'fa-check-circle');
+};
+
+function checkoutWhatsApp(bypassUpsell = false) {
+  if (state.cart.length === 0) {
+    showToast('Tu carrito está vacío. Agregá productos para continuar.', 'fa-exclamation-triangle');
+    return;
+  }
+
+  if (!bypassUpsell && !checkoutUpsellSeen) {
+    triggerCheckoutUpsell('whatsapp', () => checkoutWhatsApp(true));
+    return;
+  }
+
+  closeCartDrawer();
+  const modal = ensureQuickWhatsAppModal();
+
+  // Precargar datos si el cliente ya tiene sesión o dirección guardada
   if (state.currentUser) {
-    msg += `👤 *Cliente:* ${state.currentUser.name}\n`;
-    msg += `📞 *Teléfono:* ${state.currentUser.phone || '-'}\n`;
+    const nEl = document.getElementById('qwa-name');
+    const pEl = document.getElementById('qwa-phone');
+    if (nEl && !nEl.value) nEl.value = state.currentUser.name || '';
+    if (pEl && !pEl.value) pEl.value = state.currentUser.phone || '';
+    if (state.currentUser.address) {
+      const pr = document.getElementById('qwa-province');
+      const ct = document.getElementById('qwa-city');
+      const ad = document.getElementById('qwa-address');
+      const zp = document.getElementById('qwa-zip');
+      if (pr && state.currentUser.address.province) pr.value = state.currentUser.address.province;
+      if (ct && !ct.value) ct.value = state.currentUser.address.city || '';
+      if (ad && !ad.value) ad.value = state.currentUser.address.street || '';
+      if (zp && !zp.value) zp.value = state.currentUser.address.zip || '';
+    }
   }
 
-  msg += `👉 ¿Cómo coordinamos el pago (Transferencia con 10% OFF o Mercado Pago) y el envío? ¡Muchas gracias!`;
-
-  const encodedMsg = encodeURIComponent(msg);
-  const url = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodedMsg}`;
-
-  window.open(url, '_blank');
+  modal.classList.add('active');
+  document.body.style.overflow = 'hidden';
 }
 
 // ==========================================================================
@@ -2492,10 +2746,31 @@ function processWebCheckout(e) {
       font: firstCust.fontName || '',
       location: firstCust.locationName || firstCust.location || '',
       uploadedFile: firstCust.uploadedFile || '',
+      designPreviewUrl: firstCust.designPreviewUrl || '',
       notes: firstCust.notes || '',
       batches: allCustomBatches
     } : null
   };
+
+  // Armar mensaje completo de notificación por WhatsApp ANTES de vaciar el carrito
+  const waOrderMsg = buildRetailOrderWhatsAppMessage({
+    orderId,
+    customerName: name,
+    customerPhone: phone || (state.currentUser?.phone || ''),
+    customerEmail: email || (state.currentUser?.email || ''),
+    customerDni: dni,
+    address: `${address}, ${city}, ${province} (CP ${zip})`,
+    shippingLabel: shippingName,
+    paymentMethod: newOrder.paymentMethod,
+    items: state.cart,
+    subtotal,
+    discountAmount: paymentDiscount,
+    discountLabel: paymentDiscount > 0 ? '10% OFF Transferencia' : '',
+    shippingCost: shippingAmount,
+    isFreeShipping,
+    total
+  });
+  const waOrderUrl = buildWhatsAppOrderUrl(waOrderMsg);
 
   state.orders.unshift(newOrder);
   localStorage.setItem('mates_rio_orders', JSON.stringify(state.orders));
@@ -2612,6 +2887,37 @@ function processWebCheckout(e) {
     } else {
       if (transferSection) transferSection.style.display = 'block';
       if (mpSection) mpSection.style.display = 'none';
+    }
+
+    // Actualizar subtítulo e inyectar botón destacado de WhatsApp para notificar y terminar la gestión
+    const modalP = successModal.querySelector('h3 + p');
+    if (modalP) {
+      modalP.textContent = 'Tu pedido quedó registrado. Enviános el detalle por WhatsApp con un clic para terminar la gestión y coordinar tu envío.';
+    }
+
+    let waNotifyBox = document.getElementById('success-wa-notify-box');
+    const modalBox = successModal.querySelector('.modal-box');
+    if (modalBox) {
+      if (!waNotifyBox) {
+        waNotifyBox = document.createElement('div');
+        waNotifyBox.id = 'success-wa-notify-box';
+        waNotifyBox.style.cssText = 'margin: 0 0 14px; text-align: center;';
+        const closeBtnRow = modalBox.querySelector('button[onclick="closeOrderSuccess()"]');
+        if (closeBtnRow) modalBox.insertBefore(waNotifyBox, closeBtnRow);
+        else modalBox.appendChild(waNotifyBox);
+      }
+      waNotifyBox.innerHTML = `
+        <a id="success-btn-whatsapp-order" href="${waOrderUrl}" target="_blank" rel="noopener noreferrer"
+          class="btn"
+          style="width: 100%; height: 48px; border-radius: 10px; background: #16a34a; color: #ffffff; font-weight: 800; font-size: 0.9rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; box-shadow: 0 6px 18px rgba(22, 163, 74, 0.25);">
+          <i class="fab fa-whatsapp" style="font-size: 1.15rem;"></i> Enviar pedido por WhatsApp y terminar gestión
+        </a>
+      `;
+    }
+
+    // En Transferencia Bancaria, abrir WhatsApp automáticamente dentro del gesto del usuario
+    if (!isMercadoPago) {
+      window.open(waOrderUrl, '_blank');
     }
 
     successModal.classList.add('active');

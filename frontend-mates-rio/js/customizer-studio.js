@@ -7269,7 +7269,104 @@ function setPurchaseType(type) {
 }
 
 // Finalizar y agregar al carrito
-function finalizeAndAddToCart() {
+// Capturar vista previa PNG nítida del lienzo actual y subirla a Supabase Storage
+// para poder compartir el link de la imagen del diseño por WhatsApp y en el Panel Admin.
+async function captureAndUploadStudioPreviewPng(modelId) {
+  try {
+    const svg = document.getElementById('virola-studio-svg');
+    if (!svg) return '';
+
+    const clone = svg.cloneNode(true);
+    clone.querySelectorAll('.virola-handle, .virola-snapping-guides-layer, .virola-sel-box, [data-ui-only="true"]').forEach(el => el.remove());
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', '800');
+    clone.setAttribute('height', '800');
+
+    // Inlinear imágenes locales (<image href="...">) a DataURL para que el canvas no se bloquee
+    const svgImages = [...clone.querySelectorAll('image')];
+    for (const imgEl of svgImages) {
+      const href = imgEl.getAttribute('href') || imgEl.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || '';
+      if (href && !href.startsWith('data:')) {
+        try {
+          const resp = await fetch(href);
+          if (resp.ok) {
+            const blob = await resp.blob();
+            const dUrl = await new Promise((resolve) => {
+              const reader = new FileReader();
+              reader.onloadend = () => resolve(reader.result || '');
+              reader.onerror = () => resolve('');
+              reader.readAsDataURL(blob);
+            });
+            if (dUrl) {
+              imgEl.setAttribute('href', dUrl);
+              imgEl.removeAttributeNS('http://www.w3.org/1999/xlink', 'href');
+            }
+          }
+        } catch (e) { }
+      }
+    }
+
+    const svgStr = new XMLSerializer().serializeToString(clone);
+    const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    const blobUrl = URL.createObjectURL(svgBlob);
+
+    const pngDataUrl = await new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 800;
+          canvas.height = 800;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, 800, 800);
+          ctx.drawImage(img, 0, 0, 800, 800);
+          URL.revokeObjectURL(blobUrl);
+          resolve(canvas.toDataURL('image/png'));
+        } catch (err) {
+          URL.revokeObjectURL(blobUrl);
+          resolve('');
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(blobUrl);
+        resolve('');
+      };
+      img.src = blobUrl;
+    });
+
+    if (!pngDataUrl) return '';
+
+    // Subir al endpoint público restringido (timeout 4.5s para no demorar la UX si no hay red)
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 4500) : null;
+    try {
+      const endpoint = (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http'))
+        ? `${window.location.origin}/api/upload-custom-design`
+        : '/api/upload-custom-design';
+      const uploadRes = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dataUrl: pngDataUrl, productId: modelId || studio.activeProduct }),
+        signal: controller ? controller.signal : undefined
+      });
+      if (timer) clearTimeout(timer);
+      if (uploadRes.ok) {
+        const json = await uploadRes.json();
+        if (json && json.success && json.url) {
+          return json.url;
+        }
+      }
+    } catch (e) {
+      if (timer) clearTimeout(timer);
+    }
+    return '';
+  } catch (e) {
+    return '';
+  }
+}
+
+async function finalizeAndAddToCart() {
   const prod = PRODUCTS_CATALOG[studio.activeProduct];
   const model = prod.models.find(m => m.id === studio.selectedMateId) || prod.models[0];
 
@@ -7287,6 +7384,9 @@ function finalizeAndAddToCart() {
     }
   });
   const customSummary = summaryParts.join(' | ') || 'Diseño personalizado CNC';
+
+  showNotificationToast('Guardando vista previa de tu diseño...', 'fa-wand-magic-sparkles');
+  const designPreviewUrl = await captureAndUploadStudioPreviewPng(model.id);
 
   const engravingFee = studio.items.length > 0 ? Math.max(0, Number(studio.retailEngravingFee) || 0) : 0;
   const finalPrice = (Number(model.price) || 0) + engravingFee;
@@ -7315,6 +7415,7 @@ function finalizeAndAddToCart() {
       fontName: textItems[0] ? (textItems[0].font || 'Cinzel') : '',
       graphicName: iconItems.map(ic => ic.name).filter(Boolean).join(', '),
       uploadedFile: uploadedItem ? (uploadedItem.name || 'Imagen personalizada') : '',
+      designPreviewUrl: designPreviewUrl || '',
       location: locationLabel,
       locationName: locationLabel,
       itemsCount: studio.items.length,
